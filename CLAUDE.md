@@ -15,6 +15,12 @@ Gestão do quiosque FINI Pátio Petrópolis (franquia de balas): estoque, balas 
 - **Extensão do Chrome** `extensao-catalogo-fini/` (v2, desde 23/11/2026): lê o catálogo do portal SULTS (`fini.sults.com.br`) e monta o carrinho. Lê tudo de uma vez (`PF('mainDatagridWVar').paginator.setRowsPerPage`), confere o código do cartão (`#input-<id>-jsf`) contra o da foto e devolve `totalPortal`; o carrinho usa `changeQnt<id>RmtCmd()` (DEFINE a quantidade, não soma). O app recusa extensão 1.x e leitura com menos itens que `totalPortal`. Instalação: `extensao-catalogo-fini/LEIA-ME.md`.
 - `fini_vendas_diarias/{AAAA-MM}` → `dias.DD.{vendas,tc}` é lido pelo **Contas a Pagar Fini** (repo `contasapagar-fini`) para preencher vendas diárias. Não mudar esse formato sem ajustar lá também.
 
+## Automação do projeto (`.claude/`)
+- **Skill `conferir-estoque`**: teste com banco falso de todas as abas (390/1440 px, largura, fotos) e dos fluxos de Itens, Balas, Catálogo, Vínculos e Sugestão. `bash .claude/skills/conferir-estoque/scripts/preparar.sh` e depois `node .claude/skills/conferir-estoque/scripts/conferir.js`. Extensão do Chrome: `scripts/extensao.js`.
+- **Skill `publicar-versao`** (só quando pedirem): `versao.py subir DESCRICAO` sobe a versão nos 4 lugares; `versao.py conferir` confere.
+- **Hooks** (`.claude/settings.json`): depois de editar o `estoque.html` checa a sintaxe; antes de `git push` bloqueia sintaxe quebrada, versão desencontrada ou sistema alterado sem subir versão, e avisa sobre `style` solto.
+- **Subagente `guardiao-dados`**: revisa diffs que gravam no Firestore (backup, merge, contrato com o Contas a Pagar) antes de publicar.
+
 ## Fluxo de trabalho
 - Editar → extrair o `<script>` e validar com `node --check` → testar com dados de teste, nunca na coleção real → commit em português.
 - Publicação: GitHub Pages da `main` (https://marcelomreidogado-cmd.github.io/EstoqueFini/), automática a cada push (1–2 min). Ao mudar a versão, atualizar `FINI_BUILD`, `APP_VERSION`, o `<title>` e o parâmetro `v` do `index.html`.
