@@ -110,6 +110,17 @@ async function nova(browser, w, h, aba, opts = {}) {
     await ctx.close();
   }
 
+  // Banco lento (celular com internet ruim): digitar enquanto a contagem ainda carrega não pode perder nada
+  {
+    const lento = `;(()=>{const f0=firebase.firestore;firebase.firestore=()=>{const f=f0();const c0=f.collection;f.collection=n=>{const c=c0(n);const d0=c.doc;c.doc=id=>{const d=d0(id);const g=d.get;d.get=()=>new Promise(r=>setTimeout(()=>r(g()),1800));return d};return c};return f}})();`;
+    const { ctx, page, erros } = await nova(browser, 390, 844, "estoque", { extra: lento });
+    const campo = page.getByLabel("Quantidade de AGUA MINERAL S/ GAS 500ML", { exact: true });
+    await campo.click(); await campo.fill("5"); await campo.press("Enter");
+    await campo.click(); await campo.fill("3"); await campo.press("Enter");
+    await page.waitForTimeout(3500);
+    rel.fluxos.bancoLento = { valor: await campo.inputValue(), erros };
+    await ctx.close();
+  }
   // Fluxo Balas
   {
     const { ctx, page, erros } = await nova(browser, 390, 844, "balas");
@@ -199,6 +210,7 @@ async function nova(browser, w, h, aba, opts = {}) {
     conferir(it.depoisSalvar === "4", `Itens: depois de salvar a tela mostra ${JSON.stringify(it.depoisSalvar)} (deveria manter 4)`);
     conferir(it.gravado && it.gravado.rascunho === false && it.gravado.agua === "4", `Itens: banco gravou ${JSON.stringify(it.gravado)}`);
     conferir(it.aposSalvarSoma === "6", `Itens: somar 2 depois de salvar deu ${it.aposSalvarSoma}`);
+    conferir(f.bancoLento && f.bancoLento.valor === "8", `Banco lento: digitar 5 e 3 enquanto carregava deu ${f.bancoLento && JSON.stringify(f.bancoLento.valor)} (esperado 8)`);
     conferir(ba.gravado && ba.gravado.liquido === "1,980" && ba.gravado.rascunho === false, `Balas: gravou ${JSON.stringify(ba.gravado)} (líquido esperado 1,980)`);
     conferir(ba.anomaliaMostrada > 0, "Balas: peso de 50 kg não mostrou aviso");
     conferir(f.catalogoV1 && f.catalogoV1.total === 6, "Catálogo: aceitou a extensão antiga 1.x");
@@ -210,6 +222,7 @@ async function nova(browser, w, h, aba, opts = {}) {
   rel.falhas = falhas; rel.saida = OUT; rel.abas = MODS;
   fs.writeFileSync(`${OUT}/relatorio.json`, JSON.stringify(rel, null, 2));
   await browser.close(); servidor.close();
+  if (falhas.length && !RAPIDO) console.log("Detalhe dos fluxos:", JSON.stringify(Object.fromEntries(Object.entries(rel.fluxos).map(([k, v]) => [k, { ...v, texto: undefined, dialogs: (v.dialogs || []).map(d => String(d).slice(0, 120)) }])), null, 1));
   console.log(falhas.length ? `FALHOU (${falhas.length}):\n- ` + falhas.join("\n- ") : `TUDO OK: ${MODS.length} abas em 390 e 1440 px${RAPIDO ? "" : " + fluxos de Itens, Balas, Catálogo, Vínculos e Sugestão"}`);
   console.log(`Fotos e relatório: ${OUT}`);
   process.exit(falhas.length ? 1 : 0);

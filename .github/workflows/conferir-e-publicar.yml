@@ -22,10 +22,10 @@ jobs:
       CI: "true"
       ESTOQUE_QA_CACHE: ${{ github.workspace }}/../qa-cache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
       - name: Sintaxe do estoque.html
         run: bash .claude/hooks/checar-sintaxe.sh
       - name: Versão igual nos 4 lugares
@@ -38,7 +38,7 @@ jobs:
         run: node .claude/skills/conferir-estoque/scripts/extensao.js
       - name: Guardar fotos e relatório
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: conferencia-${{ github.run_number }}
           path: conferencia
@@ -61,7 +61,7 @@ jobs:
           if [ "$tipo" != "workflow" ]; then
             echo "::notice::Pages está em '$tipo' (publica direto da main). Para publicar só depois da conferência, mude Settings › Pages › Source para 'GitHub Actions'."
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.modo.outputs.tipo == 'workflow'
       - name: Montar o site
         if: steps.modo.outputs.tipo == 'workflow'

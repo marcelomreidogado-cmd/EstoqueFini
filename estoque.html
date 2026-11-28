@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V59</title>
+<title>FINI Petrópolis · Gestão V60</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -316,9 +316,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "27/11/2026 - V59_COMPENSACAO_FERIADO";
+const FINI_BUILD = "28/11/2026 - V60_CARGA_SEGURA";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "27/11/2026 · V59_COMPENSACAO_FERIADO";
+const APP_VERSION = "28/11/2026 · V60_CARGA_SEGURA";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2408,6 +2408,7 @@ function useLocalDraft25(col, id, blank) {
         setStatus("load");
         setErro(null);
         setSalva(false);
+        const revisaoInicio = revisaoRef.current;
         (async () => { try {
             let remoto = null;
             if (navigator.onLine) {
@@ -2420,12 +2421,18 @@ function useLocalDraft25(col, id, blank) {
             let next = clone25(JSON.parse(blankJson));
             if (remoto) next = mesclarProfundo(next, remoto);
             if (local) next = mesclarProfundo(next, local);
-            dataRef.current = next;
-            setData(next);
-            const emEdicao = Boolean(local || (remoto && remoto.rascunho));
+            // Se a pessoa digitou enquanto carregava, o que está na tela vence (aplicado na fila do React,
+            // depois de qualquer edição ainda pendente).
+            const editou = revisaoRef.current !== revisaoInicio;
+            setData(atual => {
+                const final = editou ? mesclarProfundo(next, atual) : next;
+                dataRef.current = final;
+                if (editou || (!local && remoto && remoto.rascunho)) { try { localStorage.setItem(storageKey, JSON.stringify(final)); } catch (e) { /* sem espaço */ } }
+                return final;
+            });
+            const emEdicao = Boolean(editou || local || (remoto && remoto.rascunho));
             setDirty(emEdicao);
-            setSalva(Boolean(remoto && remoto.rascunho === false && !local));
-            if (!local && remoto && remoto.rascunho) localStorage.setItem(storageKey, JSON.stringify(next));
+            setSalva(Boolean(remoto && remoto.rascunho === false && !local && !editou));
             setStatus(navigator.onLine ? "ok" : "offline");
         }
         catch (e) {
@@ -3733,3 +3740,4 @@ catch (e) {
 <!-- Versao V56 2026-11-15: polimento visual - numeros na fonte do sistema, seletores da escala legiveis, cabecalho TC (qtd.) -->
 <!-- Versao V57 2026-11-23: catalogo protegido contra leitura misturada do portal; contagens mantem os numeros apos salvar; layout das contagens e do catalogo no celular; ~420 linhas de codigo antigo removidas -->
 <!-- Versao V58 2026-11-23: exige extensao 2.x (leitura completa do portal, conferida por cartao); pedido no preco/unidade do portal; filtro de vinculos sem compra no portal -->
+<!-- Versao V60 2026-11-28: contagem digitada enquanto o banco ainda carrega nao se perde mais (mescla na fila do React) -->
