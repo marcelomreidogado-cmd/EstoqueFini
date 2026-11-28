@@ -35,17 +35,23 @@ jobs:
             exit 0
           fi
           openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_SENHA -in "/tmp/fini-$DATA.json.gz" -out "/tmp/fini-$DATA.json.gz.enc"
-          # Guarda no ramo "backups" (separado do site), um arquivo por semana.
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Guarda no ramo "backups" (separado do site), um arquivo por semana — numa pasta à parte,
+          # para não trocar o ramo da pasta principal (o passo seguinte usa os scripts da main).
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/bk
           if git ls-remote --exit-code --heads origin backups >/dev/null; then
-            git fetch -q --depth=1 origin backups && git switch -q backups
+            git fetch -q --depth=1 origin backups
+            git worktree add -q --detach /tmp/bk FETCH_HEAD
           else
-            git switch -q --orphan backups && git rm -rq --cached . 2>/dev/null || true; find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-            printf '# Backups do Estoque FINI\n\nArquivos criptografados (AES-256). Como abrir: veja RESTAURAR-BACKUP.md no ramo main.\n' > README.md
+            git worktree add -q --detach /tmp/bk
+            git -C /tmp/bk checkout -q --orphan novo-backups
+            git -C /tmp/bk rm -rq --cached . ; find /tmp/bk -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            printf '# Backups do Estoque FINI\n\nArquivos criptografados (AES-256). Como abrir: veja RESTAURAR-BACKUP.md no ramo main.\n' > /tmp/bk/README.md
           fi
-          mkdir -p backups && cp "/tmp/fini-$DATA.json.gz.enc" backups/
-          git add -A && git commit -qm "Backup semanal $DATA" && git push -q origin backups
+          mkdir -p /tmp/bk/backups && cp "/tmp/fini-$DATA.json.gz.enc" /tmp/bk/backups/
+          git -C /tmp/bk add -A && git -C /tmp/bk commit -qm "Backup semanal $DATA" && git -C /tmp/bk push -q origin HEAD:refs/heads/backups
+          git worktree remove --force /tmp/bk
           TAM=$(du -h "/tmp/fini-$DATA.json.gz.enc" | cut -f1)
           echo "status=ok: Backup semanal guardado (backups/fini-$DATA.json.gz.enc, $TAM, criptografado)." >> "$GITHUB_OUTPUT"
       - name: Conferência dos dados
