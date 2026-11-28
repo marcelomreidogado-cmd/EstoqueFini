@@ -110,6 +110,18 @@ async function nova(browser, w, h, aba, opts = {}) {
     await ctx.close();
   }
 
+  // Aparelho lento: timers atrasados não podem reabrir o campo depois de "Corrigir" + Enter
+  {
+    const timersLentos = `;(()=>{const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st(f,(ms||0)<5?400:ms,...a);})();`;
+    const { ctx, page, erros } = await nova(browser, 390, 844, "estoque", { extra: timersLentos });
+    await page.waitForTimeout(1200);
+    const campo = page.getByLabel("Quantidade de AGUA MINERAL S/ GAS 500ML", { exact: true });
+    await campo.click(); await campo.fill("8"); await campo.press("Enter"); await page.waitForTimeout(300);
+    await page.getByRole("button", { name: /^Corrigir quantidade de AGUA MINERAL S\/ GAS 500ML$/i }).click();
+    await campo.fill("4"); await campo.press("Enter"); await page.waitForTimeout(900);
+    rel.fluxos.aparelhoLento = { valor: await campo.inputValue(), focado: await campo.evaluate(e => e === document.activeElement), erros };
+    await ctx.close();
+  }
   // Banco lento (celular com internet ruim): digitar enquanto a contagem ainda carrega não pode perder nada
   {
     const lento = `;(()=>{const f0=firebase.firestore;firebase.firestore=()=>{const f=f0();const c0=f.collection;f.collection=n=>{const c=c0(n);const d0=c.doc;c.doc=id=>{const d=d0(id);const g=d.get;d.get=()=>new Promise(r=>setTimeout(()=>r(g()),1800));return d};return c};return f}})();`;
@@ -210,6 +222,7 @@ async function nova(browser, w, h, aba, opts = {}) {
     conferir(it.depoisSalvar === "4", `Itens: depois de salvar a tela mostra ${JSON.stringify(it.depoisSalvar)} (deveria manter 4)`);
     conferir(it.gravado && it.gravado.rascunho === false && it.gravado.agua === "4", `Itens: banco gravou ${JSON.stringify(it.gravado)}`);
     conferir(it.aposSalvarSoma === "6", `Itens: somar 2 depois de salvar deu ${it.aposSalvarSoma}`);
+    conferir(f.aparelhoLento && f.aparelhoLento.valor === "4" && !f.aparelhoLento.focado, `Aparelho lento: depois de Corrigir 4 + Enter o campo ficou ${JSON.stringify(f.aparelhoLento)}`);
     conferir(f.bancoLento && f.bancoLento.valor === "8", `Banco lento: digitar 5 e 3 enquanto carregava deu ${f.bancoLento && JSON.stringify(f.bancoLento.valor)} (esperado 8)`);
     conferir(ba.gravado && ba.gravado.liquido === "1,980" && ba.gravado.rascunho === false, `Balas: gravou ${JSON.stringify(ba.gravado)} (líquido esperado 1,980)`);
     conferir(ba.anomaliaMostrada > 0, "Balas: peso de 50 kg não mostrou aviso");
