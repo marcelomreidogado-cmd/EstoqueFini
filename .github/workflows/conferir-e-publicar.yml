@@ -1,0 +1,79 @@
+# A cada envio para a main: confere o sistema com banco falso e só então publica o site.
+# Publicação pelo Actions só vale quando Settings › Pages › Source = "GitHub Actions".
+# Enquanto estiver "Deploy from a branch", o GitHub publica sozinho e este fluxo só confere e avisa.
+name: Conferir e publicar
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: conferir-publicar-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      ESTOQUE_QA_CACHE: ${{ github.workspace }}/../qa-cache
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Sintaxe do estoque.html
+        run: bash .claude/hooks/checar-sintaxe.sh
+      - name: Versão igual nos 4 lugares
+        run: python3 .claude/skills/publicar-versao/scripts/versao.py conferir
+      - name: Preparar teste (React 18 + Chromium)
+        run: bash .claude/skills/conferir-estoque/scripts/preparar.sh
+      - name: Conferir todas as abas e fluxos (banco falso)
+        run: node .claude/skills/conferir-estoque/scripts/conferir.js --saida conferencia
+      - name: Testar a extensão do Chrome (portal simulado)
+        run: node .claude/skills/conferir-estoque/scripts/extensao.js
+      - name: Guardar fotos e relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conferencia-${{ github.run_number }}
+          path: conferencia
+          retention-days: 14
+  publicar:
+    needs: conferir
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Ver como o Pages está configurado
+        id: modo
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          tipo=$(curl -s -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("build_type",""))' || true)
+          echo "tipo=$tipo" >> "$GITHUB_OUTPUT"
+          if [ "$tipo" != "workflow" ]; then
+            echo "::notice::Pages está em '$tipo' (publica direto da main). Para publicar só depois da conferência, mude Settings › Pages › Source para 'GitHub Actions'."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.modo.outputs.tipo == 'workflow'
+      - name: Montar o site
+        if: steps.modo.outputs.tipo == 'workflow'
+        run: |
+          mkdir -p _site
+          cp estoque.html index.html _site/
+          cp -r extensao-catalogo-fini _site/
+      - uses: actions/configure-pages@v5
+        if: steps.modo.outputs.tipo == 'workflow'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.modo.outputs.tipo == 'workflow'
+        with: { path: _site }
+      - id: deploy
+        if: steps.modo.outputs.tipo == 'workflow'
+        uses: actions/deploy-pages@v4

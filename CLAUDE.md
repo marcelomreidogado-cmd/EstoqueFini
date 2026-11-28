@@ -20,6 +20,8 @@ Gestão do quiosque FINI Pátio Petrópolis (franquia de balas): estoque, balas 
 - **Skill `publicar-versao`** (só quando pedirem): `versao.py subir DESCRICAO` sobe a versão nos 4 lugares; `versao.py conferir` confere.
 - **Hooks** (`.claude/settings.json`): depois de editar o `estoque.html` checa a sintaxe; antes de `git push` bloqueia sintaxe quebrada, versão desencontrada ou sistema alterado sem subir versão, e avisa sobre `style` solto.
 - **Subagente `guardiao-dados`**: revisa diffs que gravam no Firestore (backup, merge, contrato com o Contas a Pagar) antes de publicar.
+- **Skill `consultar-banco`**: leitura do Firestore real pelo conector Firebase do Mac (gravação bloqueada em `permissions.deny`), navegador ou REST. Sempre `projects/ficha-tecnica-burger/...`.
+- **GitHub Actions**: `conferir-e-publicar.yml` roda a conferência (e a extensão) a cada push; publica o Pages só depois de passar quando Settings › Pages › Source = "GitHub Actions". `semanal.yml` (segunda 9h): backup criptografado no ramo `backups` (precisa do segredo `BACKUP_SENHA`; ver `RESTAURAR-BACKUP.md`) e aviso por issue com a conferência dos dados (contagens, vendas diárias, catálogo, vínculos).
 
 ## Fluxo de trabalho
 - Editar → extrair o `<script>` e validar com `node --check` → testar com dados de teste, nunca na coleção real → commit em português.

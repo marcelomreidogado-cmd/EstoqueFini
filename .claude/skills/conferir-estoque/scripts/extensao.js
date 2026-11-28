@@ -1,7 +1,7 @@
 // Testa a EXTENSÃO DE VERDADE (pasta extensao-catalogo-fini) carregada no Chromium, com o sistema usando
 // banco falso e um portal FINI simulado (100 produtos em páginas de 12). Nada toca o portal nem o banco reais.
 // Uso: node extensao.js     (precisa de openssl; roda o Chromium completo em modo sem janela)
-const { chromium } = require("playwright"); const fs = require("fs"), path = require("path"), https = require("https"), os = require("os"), { execSync } = require("child_process");
+const { chromium } = (() => { try { return require("playwright"); } catch (e) { return require(require("path").join(process.env.ESTOQUE_QA_CACHE || require("path").join(process.env.HOME, ".cache/estoque-fini-qa"), "node_modules/playwright")); } })(); const fs = require("fs"), path = require("path"), https = require("https"), os = require("os"), { execSync } = require("child_process");
 const RAIZ = execSync("git rev-parse --show-toplevel", { cwd: __dirname }).toString().trim();
 const EXT = path.join(RAIZ, "extensao-catalogo-fini");
 const CACHE = process.env.ESTOQUE_QA_CACHE || path.join(process.env.HOME, ".cache/estoque-fini-qa");

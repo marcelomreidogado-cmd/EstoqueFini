@@ -1,0 +1,56 @@
+# Toda segunda às 9h (Brasília): backup do banco (criptografado) e conferência dos dados.
+# Só LÊ o Firestore. O resultado vira um aviso (issue) que o GitHub manda por e-mail.
+name: Conferência semanal e backup
+on:
+  schedule:
+    - cron: "7 12 * * 1"   # segunda 12:07 UTC = 09:07 em Brasília
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/scripts/**", ".github/workflows/semanal.yml"]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: semanal
+  cancel-in-progress: false
+jobs:
+  semanal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Backup das coleções fini_*
+        id: backup
+        env:
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          set -euo pipefail
+          DATA=$(TZ=America/Sao_Paulo date +%F)
+          node .github/scripts/backup.mjs "/tmp/fini-$DATA.json.gz" | tee /tmp/backup.log
+          if [ -z "${BACKUP_SENHA:-}" ]; then
+            echo "status=Backup NÃO guardado: falta criar o segredo BACKUP_SENHA (Settings › Secrets and variables › Actions). O banco foi lido sem erro." >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_SENHA -in "/tmp/fini-$DATA.json.gz" -out "/tmp/fini-$DATA.json.gz.enc"
+          # Guarda no ramo "backups" (separado do site), um arquivo por semana.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin backups >/dev/null; then
+            git fetch -q --depth=1 origin backups && git switch -q backups
+          else
+            git switch -q --orphan backups && git rm -rq --cached . 2>/dev/null || true; find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            printf '# Backups do Estoque FINI\n\nArquivos criptografados (AES-256). Como abrir: veja RESTAURAR-BACKUP.md no ramo main.\n' > README.md
+          fi
+          mkdir -p backups && cp "/tmp/fini-$DATA.json.gz.enc" backups/
+          git add -A && git commit -qm "Backup semanal $DATA" && git push -q origin backups
+          TAM=$(du -h "/tmp/fini-$DATA.json.gz.enc" | cut -f1)
+          echo "status=ok: Backup semanal guardado (backups/fini-$DATA.json.gz.enc, $TAM, criptografado)." >> "$GITHUB_OUTPUT"
+      - name: Conferência dos dados
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BACKUP_STATUS: ${{ steps.backup.outputs.status || 'Backup falhou ao ler o banco — veja o registro do fluxo no GitHub (Actions).' }}
+        run: node .github/scripts/conferencia-semanal.mjs

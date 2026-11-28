@@ -2,7 +2,7 @@
 // Uso: node conferir.js [--saida pasta] [--arquivo estoque.html] [--rapido]
 //   --rapido: só abre as abas e mede a largura (sem os fluxos de contagem/catálogo).
 // Sai com código 1 se algo falhar; o resumo fica em <saida>/relatorio.json e as fotos em <saida>/*.png.
-const { chromium } = require("playwright");
+const { chromium } = (() => { try { return require("playwright"); } catch (e) { return require(require("path").join(process.env.ESTOQUE_QA_CACHE || require("path").join(process.env.HOME, ".cache/estoque-fini-qa"), "node_modules/playwright")); } })();
 const fs = require("fs"), path = require("path"), http = require("http"), { execSync } = require("child_process");
 const arg = (nome, padrao) => { const i = process.argv.indexOf(nome); return i > 0 ? process.argv[i + 1] : padrao; };
 const RAIZ = execSync("git rev-parse --show-toplevel", { cwd: __dirname }).toString().trim();
