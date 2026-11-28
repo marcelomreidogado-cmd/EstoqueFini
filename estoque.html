@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V62</title>
+<title>FINI Petrópolis · Gestão V63</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -437,9 +437,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "28/11/2026 - V62_MOVIMENTO_ESTOQUE";
+const FINI_BUILD = "28/11/2026 - V63_PAINEL_BALAS_AJUSTES";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "28/11/2026 · V62_MOVIMENTO_ESTOQUE";
+const APP_VERSION = "28/11/2026 · V63_PAINEL_BALAS_AJUSTES";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3679,16 +3679,19 @@ function PainelBalasV62({ itens, balas }) {
     const top = new Set(ranking.slice(0, Math.max(5, Math.ceil(ranking.length * 0.25))).map(p => p.nome));
     const acabando = ranking.filter(p => top.has(p.nome) && p.coberturaSemanas !== null && p.coberturaSemanas < 1.5);
     const emAlta = filtradas.filter(p => p.tendencia !== null && p.tendencia >= 0.3 && p.ritmo > 0.2).sort((a, b) => b.tendencia - a.tendencia);
-    const emQueda = filtradas.filter(p => p.tendencia !== null && p.tendencia <= -0.3).sort((a, b) => a.tendencia - b.tendencia);
-    const paradas = filtradas.filter(p => p.atual !== null && p.atual >= 0.5 && (p.ritmo < 0.15 || (p.coberturaSemanas !== null && p.coberturaSemanas > 8))).sort((a, b) => b.atual - a.atual);
+    // Queda só conta se tinha bala para vender (sem estoque, "não vendeu" é falta, não queda).
+    const emQueda = filtradas.filter(p => p.tendencia !== null && p.tendencia <= -0.3 && p.atual !== null && p.atual >= 0.5).sort((a, b) => a.tendencia - b.tendencia);
+    const paradas = filtradas.filter(p => p.atual !== null && p.atual >= 0.5 && p.ritmo < 0.15).sort((a, b) => b.atual - a.atual);
+    const estoqueAlto = filtradas.filter(p => p.atual !== null && p.ritmo >= 0.15 && p.coberturaSemanas !== null && p.coberturaSemanas > 8).sort((a, b) => b.coberturaSemanas - a.coberturaSemanas);
     const diferencas = filtradas.filter(p => p.alertasRecentes > 0).sort((a, b) => b.alertasRecentes - a.alertasRecentes);
     const campeaDaCategoria = cat => ranking.find(p => p.cat === cat);
     const dicas = [];
-    acabando.slice(0, 3).forEach(p => dicas.push({ ic: "🛒", txt: `${p.nome} é campeã e dura só ~${Math.max(0, p.coberturaSemanas).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} semana: incluir no próximo pedido e manter no baleiro da frente.` }));
+    acabando.slice(0, 3).forEach(p => dicas.push({ ic: "🛒", txt: p.atual <= 0.05 ? `${p.nome} é campeã e está zerada: incluir no próximo pedido.` : `${p.nome} é campeã e dura só ~${Math.max(0, p.coberturaSemanas).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} semana: incluir no próximo pedido e manter no baleiro da frente.` }));
     paradas.slice(0, 3).forEach(p => { const c = campeaDaCategoria(p.cat); dicas.push({ ic: "🍬", txt: `${p.nome} está parada (${kgF(p.atual)} no estoque). Ofereça degustação${c && c.nome !== p.nome ? ` e coloque ao lado de ${c.nome}, a que mais vende em ${p.cat}` : ""}.` }); });
+    estoqueAlto.slice(0, 2).forEach(p => dicas.push({ ic: "📦", txt: `${p.nome} tem estoque para ~${Math.round(p.coberturaSemanas)} semanas (${kgF(p.atual)}): não comprar agora e deixar em destaque para girar.` }));
     emAlta.slice(0, 2).forEach(p => dicas.push({ ic: "📈", txt: `${p.nome} vendeu ${Math.round(p.tendencia * 100)}% a mais nas últimas semanas: dê mais espaço ou um baleiro a mais.` }));
     emQueda.slice(0, 2).forEach(p => dicas.push({ ic: "🔎", txt: `${p.nome} caiu ${Math.abs(Math.round(p.tendencia * 100))}%: confira aparência e validade e troque de posição.` }));
-    if (diferencas.length) dicas.push({ ic: "⚖️", txt: `${diferencas.length} bala(s) com diferença de contagem nas últimas semanas. Veja em Análise › Semana a semana.` });
+    if (diferencas.length) dicas.push({ ic: "⚖️", txt: `${diferencas.length} bala(s) com diferença de contagem nas últimas semanas. Quase sempre é compra que chegou sem lançar: lance em Entradas. Detalhe em Análise › Semana a semana.` });
     const det = escolhida ? dados.find(p => p.nome === escolhida) : null;
     const movDet = det ? det.movimentos.filter(m => m.saiu !== null).slice(-12) : [];
     const maxDet = movDet.length ? Math.max(...movDet.map(m => Math.max(0, m.saiu)), 0.001) : 1;
@@ -3703,7 +3706,7 @@ function PainelBalasV62({ itens, balas }) {
             h25("div", { className: "purchase-kpi" }, h25("span", null, "Sai por semana"), h25("strong", null, kgF(totalKg))),
             h25("div", { className: "purchase-kpi primary" }, h25("span", null, "Venda estimada/semana"), h25("strong", null, brl(totalVenda)), h25("small", { className: "clean-note" }, `custo × ${String(MARKUP_GRANEL62).replace(".", ",")} (markup granel)`)),
             h25("div", { className: "purchase-kpi" }, h25("span", null, "Acabando (campeãs)"), h25("strong", null, acabando.length.toLocaleString("pt-BR"))),
-            h25("div", { className: "purchase-kpi" }, h25("span", null, "Paradas"), h25("strong", null, paradas.length.toLocaleString("pt-BR")))),
+            h25("div", { className: "purchase-kpi" }, h25("span", null, "Paradas · estoque alto"), h25("strong", null, `${paradas.length} · ${estoqueAlto.length}`))),
         dicas.length > 0 && h25("section", { className: "panel dicas62" }, h25("h2", { className: "box62-titulo" }, "💡 O que fazer esta semana"), h25("ul", null, dicas.map((d, i) => h25("li", { key: i }, h25("span", { className: "ic" }, d.ic), d.txt)))),
         h25("div", { className: "painel62-grid" },
             h25("section", { className: "panel painel62-ranking" },
@@ -3722,6 +3725,7 @@ function PainelBalasV62({ itens, balas }) {
                 movDet.length ? h25("div", { className: "colunas62", role: "img", "aria-label": `Saída por semana de ${det.nome}` }, movDet.map(m => h25("div", { key: m.ate, className: `colunas62-col${m.alerta ? " alerta" : ""}`, title: `${fmtD(m.de)} → ${fmtD(m.ate)}: saiu ${kgF(m.saiu)}${m.entrou ? ` · entrou ${kgF(m.entrou)}` : ""}${m.alerta ? " · conferir" : ""}` }, h25("span", { className: "colunas62-barra", style: { height: `${Math.max(2, Math.max(0, m.saiu) / maxDet * 100)}%` } }), h25("small", null, fmtD(m.ate).slice(0, 5))))) : h25("p", { className: "clean-note" }, "Sem semanas completas para esta bala.")),
             lista62("🛒 Campeãs acabando", acabando, p => `dura ${fmtSem(p.coberturaSemanas)}`, "Nenhuma campeã com estoque baixo."),
             lista62("🍬 Paradas no estoque", paradas, p => `${kgF(p.atual)} · ${formatarRitmo62(p.ritmo, "bala")}/sem`, "Nenhuma bala parada."),
+            lista62("📦 Estoque alto (dura > 8 semanas)", estoqueAlto, p => `${kgF(p.atual)} · dura ${fmtSem(p.coberturaSemanas)}`, "Nenhuma com estoque alto."),
             lista62("📈 Em alta", emAlta, p => `▲ ${Math.round(p.tendencia * 100)}%`, "Nenhuma em alta forte."),
             lista62("⚖️ Diferenças de contagem", diferencas, p => `${p.alertasRecentes} semana(s) para conferir`, "Sem diferenças nas últimas 4 semanas.")),
         h25("div", { className: "panel table-wrap" }, h25("table", { className: "tabela62 painel62-tabela" },
@@ -4098,3 +4102,4 @@ catch (e) {
 <!-- Versao V60 2026-11-28: contagem digitada enquanto o banco ainda carrega nao se perde mais (mescla na fila do React) -->
 <!-- Versao V61 2026-11-28: Corrigir + Enter nao reabre o campo vazio em aparelho lento (foco no clique; select so se ainda corrigindo) -->
 <!-- Versao V62 2026-11-28: contagem total+partes e as cegas; Entradas (pedido recebido + avulsa); Analise semana a semana; Sugestao pelo movimento real; Painel das balas -->
+<!-- Versao V63 2026-11-28: painel das balas separa parada (nao vende) de estoque alto; queda so com estoque; campea zerada -->
