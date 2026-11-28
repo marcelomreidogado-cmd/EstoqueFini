@@ -35,14 +35,21 @@ const seed = {
       "item::AGUA MINERAL C/ GAS 500ML": { tipo: "item", nomeContagem: "AGUA MINERAL C/ GAS 500ML", origem: "catalogo", catalogoId: "501", fator: 1, estoqueSeguranca: 0 },
     } },
   },
+  // Catálogo de nomes pequeno: deixa as contagens do histórico "completas" (a análise só usa contagens completas).
+  fini_config: { catalogo: { itens: ["AGUA MINERAL S/ GAS 500ML", "AGUA MINERAL C/ GAS 500ML", "CHICLE MELAO 200UN"], balas: [{ cat: "Gigantes", itens: ["Urso GG 1KG", "Banana GG 500G"] }] } },
   fini_estoque_quiosque: {
-    "2026-11-09": { data: "2026-11-09", rascunho: false, itens: { "AGUA MINERAL S/ GAS 500ML": "50" }, observacoes: {} },
-    "2026-11-16": { data: "2026-11-16", rascunho: false, itens: { "AGUA MINERAL S/ GAS 500ML": "20" }, observacoes: {} },
+    "2026-11-02": { data: "2026-11-02", rascunho: false, itens: { "AGUA MINERAL S/ GAS 500ML": "30", "AGUA MINERAL C/ GAS 500ML": "10", "CHICLE MELAO 200UN": "120" } },
+    "2026-11-09": { data: "2026-11-09", rascunho: false, itens: { "AGUA MINERAL S/ GAS 500ML": "50", "AGUA MINERAL C/ GAS 500ML": "8", "CHICLE MELAO 200UN": "100" } },
+    "2026-11-16": { data: "2026-11-16", rascunho: false, itens: { "AGUA MINERAL S/ GAS 500ML": "20", "AGUA MINERAL C/ GAS 500ML": "6", "CHICLE MELAO 200UN": "150" } },
   },
   fini_balas_kg: {
-    "2026-11-09": { data: "2026-11-09", rascunho: false, baleiros: { "Urso GG 1KG": "3" }, pesosBrutos: { "Urso GG 1KG": "8,000" }, pesos: { "Urso GG 1KG": "5,720" }, pacotes: { "Urso GG 1KG": "2" } },
-    "2026-11-16": { data: "2026-11-16", rascunho: false, baleiros: { "Urso GG 1KG": "2" }, pesosBrutos: { "Urso GG 1KG": "4,000" }, pesos: { "Urso GG 1KG": "2,480" }, pacotes: { "Urso GG 1KG": "1" } },
+    "2026-11-02": { data: "2026-11-02", rascunho: false, baleiros: { "Urso GG 1KG": "3", "Banana GG 500G": "1" }, pesosBrutos: { "Urso GG 1KG": "9,280", "Banana GG 500G": "2,760" }, pesos: { "Urso GG 1KG": "7,000", "Banana GG 500G": "2,000" }, pacotes: { "Urso GG 1KG": "2" } },
+    "2026-11-09": { data: "2026-11-09", rascunho: false, baleiros: { "Urso GG 1KG": "3", "Banana GG 500G": "1" }, pesosBrutos: { "Urso GG 1KG": "8,000", "Banana GG 500G": "2,660" }, pesos: { "Urso GG 1KG": "5,720", "Banana GG 500G": "1,900" }, pacotes: { "Urso GG 1KG": "2" } },
+    "2026-11-16": { data: "2026-11-16", rascunho: false, baleiros: { "Urso GG 1KG": "2", "Banana GG 500G": "1" }, pesosBrutos: { "Urso GG 1KG": "4,000", "Banana GG 500G": "2,560" }, pesos: { "Urso GG 1KG": "2,480", "Banana GG 500G": "1,800" }, pacotes: { "Urso GG 1KG": "1" } },
   },
+  // Entrada de 36 águas em 05/11: semana 02→09 = 30 + 36 − 50 = saiu 16. Semana 09→16 = 50 − 20 = 30.
+  fini_entradas_estoque: { ent_1: { data: "2026-11-05", tipo: "item", nome: "AGUA MINERAL S/ GAS 500ML", quantidade: 36, unidade: "un", origem: "avulsa", removido: false } },
+  fini_pedidos_enviados: { ped_1: { criadoEm: "2026-11-20T10:00:00.000Z", status: "enviado", valor: 36, itens: [{ catalogoId: "500", nome: "AGUA MINERAL S/ GAS 500ML CX 12 valor unitário R$ 1,50", quantidade: 2, preco: 18 }] } },
 };
 
 async function nova(browser, w, h, aba, opts = {}) {
@@ -85,76 +92,118 @@ async function nova(browser, w, h, aba, opts = {}) {
 
   let quebrou = null;
   if (!RAPIDO) try {
-  // Fluxo Itens: soma, corrigir, salvar, o que fica na tela
+  // Fluxo Itens: digitar troca o número; "+" soma partes e cada parte pode ser apagada; salvar mantém na tela
   {
     const { ctx, page, erros } = await nova(browser, 1440, 900, "estoque");
-    const campo = page.getByLabel("Quantidade de AGUA MINERAL S/ GAS 500ML", { exact: true });
+    await page.waitForTimeout(600);
+    const rotulo = "Quantidade de AGUA MINERAL S/ GAS 500ML";
+    const campo = page.getByLabel(rotulo, { exact: true });
     await campo.click(); await campo.fill("5"); await campo.press("Enter"); await page.waitForTimeout(250);
     await campo.click(); await campo.fill("3"); await campo.press("Enter"); await page.waitForTimeout(250);
+    const trocado = await campo.inputValue();
+    await page.getByRole("button", { name: `Somar em partes: ${rotulo.toLowerCase()}` }).click();
+    const parte = page.getByLabel(`Próxima parte de ${rotulo}`, { exact: true });
+    await parte.fill("4"); await parte.press("Enter"); await page.waitForTimeout(250);
     const somado = await campo.inputValue();
-    await page.getByRole("button", { name: /^Corrigir quantidade de AGUA MINERAL S\/ GAS 500ML$/i }).click();
-    await campo.fill("4"); await campo.press("Enter"); await page.waitForTimeout(250);
-    const corrigido = await campo.inputValue();
-    await page.waitForTimeout(1200);
-    const rascunho = await page.evaluate(() => (window.__STORE__.fini_estoque_quiosque || {})[Object.keys(window.__STORE__.fini_estoque_quiosque).sort().pop()]);
+    const conta = await page.locator(".campo62-conta").first().innerText();
+    await page.getByRole("button", { name: /^Apagar parte 1: 3$/ }).click(); await page.waitForTimeout(250);
+    const aposApagar = await campo.inputValue();
+    // contagem às cegas: número muito acima do que tinha + entrou mostra "conte de novo"
+    const campoC = page.getByLabel("Quantidade de CHICLE MELAO 200UN", { exact: true });
+    await campoC.click(); await campoC.fill("900"); await campoC.press("Enter"); await page.waitForTimeout(300);
+    const avisoAlto = await page.locator(".aviso62").count();
+    await page.getByRole("button", { name: "Recontei, está certo" }).first().click(); await page.waitForTimeout(250);
+    const avisoDepois = await page.locator(".aviso62").count();
+    page.__dialogs = [];
     await page.getByRole("button", { name: "Salvar o dia" }).click();
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(900);
     const depoisSalvar = await campo.inputValue();
-    const totais = await page.locator(".totbar").innerText();
     const hoje = await page.evaluate(() => { const ks = Object.keys(window.__STORE__.fini_estoque_quiosque).sort(); return window.__STORE__.fini_estoque_quiosque[ks.pop()]; });
-    // continuar contando depois de salvar: soma 2 ao 4 salvo
-    await campo.click(); await campo.fill("2"); await campo.press("Enter"); await page.waitForTimeout(250);
-    const aposSalvarSoma = await campo.inputValue();
-    rel.fluxos.itens = { somado, corrigido, rascunhoAutomatico: rascunho && rascunho.rascunho, depoisSalvar, totais: totais.replace(/\s+/g, " "), gravado: { rascunho: hoje.rascunho, agua: hoje.itens["AGUA MINERAL S/ GAS 500ML"] }, aposSalvarSoma, dialogs: page.__dialogs, erros };
-    await page.screenshot({ path: `${OUT}/fluxo-itens-depois-salvar.png` });
+    rel.fluxos.itens = { trocado, somado, conta, aposApagar, avisoAlto, avisoDepois, depoisSalvar, gravado: { rascunho: hoje.rascunho, agua: hoje.itens["AGUA MINERAL S/ GAS 500ML"], partes: (hoje.partes || {})["AGUA MINERAL S/ GAS 500ML"] }, dialogs: page.__dialogs, erros };
+    await page.screenshot({ path: `${OUT}/fluxo-itens.png` });
     await ctx.close();
   }
-
-  // Aparelho lento: timers atrasados não podem reabrir o campo depois de "Corrigir" + Enter
-  {
-    const timersLentos = `;(()=>{const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st(f,(ms||0)<5?400:ms,...a);})();`;
-    const { ctx, page, erros } = await nova(browser, 390, 844, "estoque", { extra: timersLentos });
-    await page.waitForTimeout(1200);
-    const campo = page.getByLabel("Quantidade de AGUA MINERAL S/ GAS 500ML", { exact: true });
-    await campo.click(); await campo.fill("8"); await campo.press("Enter"); await page.waitForTimeout(300);
-    await page.getByRole("button", { name: /^Corrigir quantidade de AGUA MINERAL S\/ GAS 500ML$/i }).click();
-    await campo.fill("4"); await campo.press("Enter"); await page.waitForTimeout(900);
-    rel.fluxos.aparelhoLento = { valor: await campo.inputValue(), focado: await campo.evaluate(e => e === document.activeElement), erros };
-    await ctx.close();
-  }
-  // Banco lento (celular com internet ruim): digitar enquanto a contagem ainda carrega não pode perder nada
+  // Banco lento (internet ruim): digitar enquanto a contagem ainda carrega não pode perder nada
   {
     const lento = `;(()=>{const f0=firebase.firestore;firebase.firestore=()=>{const f=f0();const c0=f.collection;f.collection=n=>{const c=c0(n);const d0=c.doc;c.doc=id=>{const d=d0(id);const g=d.get;d.get=()=>new Promise(r=>setTimeout(()=>r(g()),1800));return d};return c};return f}})();`;
     const { ctx, page, erros } = await nova(browser, 390, 844, "estoque", { extra: lento });
     const campo = page.getByLabel("Quantidade de AGUA MINERAL S/ GAS 500ML", { exact: true });
-    await campo.click(); await campo.fill("5"); await campo.press("Enter");
-    await campo.click(); await campo.fill("3"); await campo.press("Enter");
+    await campo.click(); await campo.fill("7"); await campo.press("Enter");
     await page.waitForTimeout(3500);
     rel.fluxos.bancoLento = { valor: await campo.inputValue(), erros };
     await ctx.close();
   }
-  // Fluxo Balas
+  // Fluxo Balas: baleiros com − e +, pesagens somadas (baleiros acompanha), peso fora do normal
   {
     const { ctx, page, erros } = await nova(browser, 390, 844, "balas");
+    await page.waitForTimeout(600);
     const bal = page.getByLabel("Quantidade de baleiros de Urso GG 1KG", { exact: true });
+    await page.getByRole("button", { name: "Aumentar quantidade de baleiros de urso gg 1kg" }).click();
+    await page.getByRole("button", { name: "Aumentar quantidade de baleiros de urso gg 1kg" }).click();
+    await page.waitForTimeout(200);
+    const baleirosBotao = await bal.inputValue();
     const bruto = page.getByLabel("Peso bruto contado de Urso GG 1KG", { exact: true });
-    await bal.click(); await bal.fill("2"); await bal.press("Enter"); await page.waitForTimeout(250);
     await bruto.click(); await bruto.fill("3,5"); await bruto.press("Enter"); await page.waitForTimeout(250);
-    const row = page.locator(".bala-count-row", { hasText: "Urso GG 1KG" }).first();
-    const linha = (await row.innerText()).replace(/\s+/g, " ");
-    await bruto.click(); await bruto.fill("50"); await bruto.press("Enter"); await page.waitForTimeout(250);
-    const anomalia = await page.locator(".errmsg").count();
-    await page.getByRole("button", { name: /^Corrigir peso bruto contado de urso gg 1kg$/i }).click();
-    await bruto.fill("3,5"); await bruto.press("Enter"); await page.waitForTimeout(250);
+    // Banana: pesa baleiro por baleiro
+    const rotB = "Peso bruto contado de Banana GG 500G";
+    await page.getByRole("button", { name: `Somar em partes: ${rotB.toLowerCase()}` }).click();
+    const pes = page.getByLabel(`Próxima pesagem de ${rotB}`, { exact: true });
+    await pes.fill("1,8"); await pes.press("Enter"); await page.waitForTimeout(150);
+    await pes.fill("1,7"); await pes.press("Enter"); await page.waitForTimeout(250);
+    const brutoBanana = await page.getByLabel(rotB, { exact: true }).inputValue();
+    const baleirosBanana = await page.getByLabel("Quantidade de baleiros de Banana GG 500G", { exact: true }).inputValue();
+    const linhaBanana = (await page.locator(".bala-count-row", { hasText: "Banana GG 500G" }).first().innerText()).replace(/\s+/g, " ");
+    page.__dialogs = [];
     await page.getByRole("button", { name: "Salvar o dia" }).click();
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(900);
     const gravado = await page.evaluate(() => { const ks = Object.keys(window.__STORE__.fini_balas_kg).sort(); return window.__STORE__.fini_balas_kg[ks.pop()]; });
-    const totais = (await page.locator(".totbar").innerText()).replace(/\s+/g, " ");
-    rel.fluxos.balas = { linha, anomaliaMostrada: anomalia, gravado: { rascunho: gravado.rascunho, bal: gravado.baleiros["Urso GG 1KG"], bruto: gravado.pesosBrutos["Urso GG 1KG"], liquido: gravado.pesos["Urso GG 1KG"] }, totaisDepoisSalvar: totais, dialogs: page.__dialogs, erros };
+    rel.fluxos.balas = { baleirosBotao, brutoBanana, baleirosBanana, linhaBanana, gravado: { rascunho: gravado.rascunho, bal: gravado.baleiros["Urso GG 1KG"], bruto: gravado.pesosBrutos["Urso GG 1KG"], liquido: gravado.pesos["Urso GG 1KG"], liquidoBanana: gravado.pesos["Banana GG 500G"], pesagens: (gravado.partesPeso || {})["Banana GG 500G"] }, dialogs: page.__dialogs, erros };
     await page.screenshot({ path: `${OUT}/fluxo-balas-390.png`, fullPage: false });
     await ctx.close();
   }
-
+  // Análise semana a semana: tinha + entrou − tem = saiu, e alerta de "sobrou"
+  {
+    const { ctx, page, erros } = await nova(browser, 1440, 900, "comp");
+    await page.waitForTimeout(800);
+    await page.selectOption("#semana62", "2026-11-09").catch(() => {});
+    await page.waitForTimeout(300);
+    const linhaAgua0209 = (await page.locator("tr", { hasText: "AGUA MINERAL S/ GAS 500ML" }).first().innerText()).replace(/\s+/g, " ");
+    await page.selectOption("#semana62", "2026-11-16");
+    await page.waitForTimeout(300);
+    const linhaAgua = (await page.locator("tr", { hasText: "AGUA MINERAL S/ GAS 500ML" }).first().innerText()).replace(/\s+/g, " ");
+    const linhaChicle = (await page.locator("tr", { hasText: "CHICLE MELAO 200UN" }).first().innerText()).replace(/\s+/g, " ");
+    await page.screenshot({ path: `${OUT}/analise-1440.png` });
+    rel.fluxos.analise = { linhaAgua0209, linhaAgua, linhaChicle, erros };
+    await ctx.close();
+    for (const [w, hh] of [[390, 844]]) { const x = await nova(browser, w, hh, "comp"); await x.page.waitForTimeout(800); rel.fluxos[`analise-${w}`] = { sw: await x.page.evaluate(() => document.documentElement.scrollWidth), erros: x.erros }; await x.page.screenshot({ path: `${OUT}/analise-${w}.png` }); await x.ctx.close(); }
+  }
+  // Entradas: receber o pedido enviado e lançar uma entrada avulsa de bala em pacotes
+  {
+    const { ctx, page, erros } = await nova(browser, 1440, 900, "entradas");
+    await page.waitForTimeout(800);
+    await page.getByRole("button", { name: "Recebi" }).click();
+    await page.waitForTimeout(300);
+    const qtdRecebida = await page.getByLabel(/^Quantidade recebida de /).first().inputValue();
+    await page.getByRole("button", { name: "Lançar entradas" }).click();
+    await page.waitForTimeout(800);
+    await page.getByRole("button", { name: "Bala", exact: true }).click();
+    await page.locator("#entrada62-produto").fill("Urso GG 1KG");
+    await page.locator("#entrada62-qtd").fill("2");
+    await page.getByRole("button", { name: "Lançar entrada" }).click();
+    await page.waitForTimeout(800);
+    const store = await page.evaluate(() => ({ ent: Object.values(window.__STORE__.fini_entradas_estoque || {}), ped: window.__STORE__.fini_pedidos_enviados.ped_1 }));
+    rel.fluxos.entradas = { qtdRecebida, entradas: store.ent.map(e => [e.tipo, e.nome, e.quantidade, e.origem]), pedidoStatus: store.ped.status, dialogs: page.__dialogs, erros };
+    await page.screenshot({ path: `${OUT}/entradas-1440.png` });
+    await ctx.close();
+  }
+  // Painel das balas abre e mostra o ranking
+  for (const [w, hh] of [[390, 844], [1440, 900]]) {
+    const { ctx, page, erros } = await nova(browser, w, hh, "painelbalas");
+    await page.waitForTimeout(900);
+    rel.fluxos[`painel-${w}`] = { sw: await page.evaluate(() => document.documentElement.scrollWidth), ranking: await page.locator(".painel62-ranking li").count(), erros };
+    await page.screenshot({ path: `${OUT}/painelbalas-${w}.png`, fullPage: true });
+    await ctx.close();
+  }
   // Catálogo com extensão falsa: v1 (deve ser recusada), v2 completa, v2 incompleta, e envio ao carrinho
   const extensao = versao => `window.__pedidosRecebidos = []; window.addEventListener("message", e => { const d = e.data; if (!d || d.fonte !== "FINI_CATALOGO_APP") return;
       const r = { fonte: "FINI_CATALOGO_EXTENSAO", id: d.id, ok: true, versaoExtensao: "${versao}" };
@@ -217,26 +266,35 @@ async function nova(browser, w, h, aba, opts = {}) {
   conferir(!rel.erros.length, "Erros de JavaScript: " + rel.erros.slice(0, 5).join(" | "));
   if (!RAPIDO) {
     const f = rel.fluxos, it = f.itens || {}, ba = f.balas || {}, ca = f.catalogo || {};
-    conferir(it.somado === "8", `Itens: 5+3 deveria dar 8, deu ${it.somado}`);
-    conferir(it.corrigido === "4", `Itens: Corrigir para 4 deu ${it.corrigido}`);
-    conferir(it.depoisSalvar === "4", `Itens: depois de salvar a tela mostra ${JSON.stringify(it.depoisSalvar)} (deveria manter 4)`);
-    conferir(it.gravado && it.gravado.rascunho === false && it.gravado.agua === "4", `Itens: banco gravou ${JSON.stringify(it.gravado)}`);
-    conferir(it.aposSalvarSoma === "6", `Itens: somar 2 depois de salvar deu ${it.aposSalvarSoma}`);
-    conferir(f.aparelhoLento && f.aparelhoLento.valor === "4" && !f.aparelhoLento.focado, `Aparelho lento: depois de Corrigir 4 + Enter o campo ficou ${JSON.stringify(f.aparelhoLento)}`);
-    conferir(f.bancoLento && f.bancoLento.valor === "8", `Banco lento: digitar 5 e 3 enquanto carregava deu ${f.bancoLento && JSON.stringify(f.bancoLento.valor)} (esperado 8)`);
-    conferir(ba.gravado && ba.gravado.liquido === "1,980" && ba.gravado.rascunho === false, `Balas: gravou ${JSON.stringify(ba.gravado)} (líquido esperado 1,980)`);
-    conferir(ba.anomaliaMostrada > 0, "Balas: peso de 50 kg não mostrou aviso");
+    conferir(it.trocado === "3", `Itens: digitar 5 e depois 3 deveria trocar para 3, deu ${it.trocado}`);
+    conferir(it.somado === "7" && /3 \+ 4 = 7/.test(it.conta || ""), `Itens: 3 + parte 4 deveria dar 7 (${it.somado}, "${it.conta}")`);
+    conferir(it.aposApagar === "4", `Itens: apagar a parte 3 deveria deixar 4, deu ${it.aposApagar}`);
+    conferir(it.avisoAlto > 0 && it.avisoDepois === 0, `Itens: aviso de contagem fora do esperado (${it.avisoAlto} → ${it.avisoDepois})`);
+    conferir(it.depoisSalvar === "4" && it.gravado && it.gravado.rascunho === false && it.gravado.agua === "4" && JSON.stringify(it.gravado.partes) === '["4"]', `Itens: salvou ${JSON.stringify(it.gravado)} / tela ${it.depoisSalvar}`);
+    conferir(f.bancoLento && f.bancoLento.valor === "7", `Banco lento: digitar 7 enquanto carregava deu ${f.bancoLento && JSON.stringify(f.bancoLento.valor)}`);
+    conferir(ba.baleirosBotao === "2", `Balas: dois toques em + deveriam dar 2 baleiros, deu ${ba.baleirosBotao}`);
+    conferir(ba.brutoBanana === "3,500" && ba.baleirosBanana === "2", `Balas: pesagens 1,8 + 1,7 deram ${ba.brutoBanana} com ${ba.baleirosBanana} baleiro(s) (esperado 3,500 e 2)`);
+    conferir(ba.gravado && ba.gravado.liquido === "1,980" && ba.gravado.liquidoBanana === "1,980" && ba.gravado.rascunho === false, `Balas: gravou ${JSON.stringify(ba.gravado)} (líquido esperado 1,980)`);
+    const an = f.analise || {};
+    conferir(/50 un/.test(an.linhaAgua || "") && /20 un/.test(an.linhaAgua || "") && /30 un/.test(an.linhaAgua || ""), `Análise: água 09→16 deveria ser tinha 50, tem 20, saiu 30: "${an.linhaAgua}"`);
+    conferir(/\+36 un/.test(an.linhaAgua0209 || "") && /16 un/.test(an.linhaAgua0209 || ""), `Análise: água 02→09 deveria ter entrada +36 e saída 16: "${an.linhaAgua0209}"`);
+    conferir(/Sobrou/.test(an.linhaChicle || ""), `Análise: chicle 100 → 150 sem entrada deveria pedir conferência: "${an.linhaChicle}"`);
+    const en = f.entradas || {};
+    conferir(en.qtdRecebida === "24", `Entradas: 2 caixas de água com 12 deveriam virar 24 un, deu ${en.qtdRecebida}`);
+    conferir((en.entradas || []).some(e => e[1] === "AGUA MINERAL S/ GAS 500ML" && e[2] === 24 && e[3] === "pedido") && en.pedidoStatus === "recebido", `Entradas: recebimento do pedido não gravou certo: ${JSON.stringify(en)}`);
+    conferir((en.entradas || []).some(e => e[0] === "bala" && e[1] === "Urso GG 1KG" && e[2] === 2), `Entradas: 2 pacotes de Urso (1 kg cada) deveriam virar 2 kg: ${JSON.stringify(en.entradas)}`);
+    for (const k of Object.keys(f).filter(k => /^(vinculos|sugestao|analise|painel)-/.test(k))) conferir(f[k].sw <= Number(k.split("-")[1]) && !(f[k].erros || []).length, `${k}: largura ${f[k].sw} ou erros ${f[k].erros}`);
+    conferir((f["painel-1440"] || {}).ranking > 0, "Painel das balas: ranking vazio");
     conferir(f.catalogoV1 && f.catalogoV1.total === 6, "Catálogo: aceitou a extensão antiga 1.x");
     conferir(f.catalogoIncompleto && f.catalogoIncompleto.total === 6, "Catálogo: aceitou leitura incompleta");
     conferir(ca.depois229 && ca.depois229[0] === "TORTUGAS BR 1KG", `Catálogo: leitura misturada trocou o produto 229 para ${ca.depois229 && ca.depois229[0]}`);
     conferir(ca.enviados && ca.enviados[0] && ca.enviados[0].some(x => String(x.id) === "229" && Number(x.quantidade) === 12), `Catálogo: pedido de 7 Tortugas (múltiplo 6) deveria ir como 12: ${JSON.stringify(ca.enviados)}`);
-    for (const k of Object.keys(f).filter(k => /^(vinculos|sugestao)-/.test(k))) conferir(f[k].sw <= Number(k.split("-")[1]) && !f[k].erros.length, `${k}: largura ${f[k].sw} ou erros ${f[k].erros}`);
   }
   rel.falhas = falhas; rel.saida = OUT; rel.abas = MODS;
   fs.writeFileSync(`${OUT}/relatorio.json`, JSON.stringify(rel, null, 2));
   await browser.close(); servidor.close();
   if (falhas.length && !RAPIDO) console.log("Detalhe dos fluxos:", JSON.stringify(Object.fromEntries(Object.entries(rel.fluxos).map(([k, v]) => [k, { ...v, texto: undefined, dialogs: (v.dialogs || []).map(d => String(d).slice(0, 120)) }])), null, 1));
-  console.log(falhas.length ? `FALHOU (${falhas.length}):\n- ` + falhas.join("\n- ") : `TUDO OK: ${MODS.length} abas em 390 e 1440 px${RAPIDO ? "" : " + fluxos de Itens, Balas, Catálogo, Vínculos e Sugestão"}`);
+  console.log(falhas.length ? `FALHOU (${falhas.length}):\n- ` + falhas.join("\n- ") : `TUDO OK: ${MODS.length} abas em 390 e 1440 px${RAPIDO ? "" : " + fluxos de Itens, Balas, Análise, Entradas, Painel, Catálogo, Vínculos e Sugestão"}`);
   console.log(`Fotos e relatório: ${OUT}`);
   process.exit(falhas.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

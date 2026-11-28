@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V61</title>
+<title>FINI Petrópolis · Gestão V62</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -302,6 +302,127 @@ body{font-variant-numeric:tabular-nums}
   .catalog-order input{width:100%!important}
   .catalog-link{font-size:10px}
 }
+/* ── V62: contagem simples, entradas, semana a semana, painel das balas ── */
+.item-count-row{grid-template-columns:minmax(190px,1fr) 178px minmax(200px,.9fr)}
+.bala-count-row{grid-template-columns:minmax(170px,1fr) 116px 88px 158px 105px 116px}
+.item-count-qty{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.campo62{display:flex;flex-direction:column;gap:5px;min-width:0}
+.campo62-linha{display:flex;align-items:center;gap:5px;min-width:0}
+.campo62-total{flex:1;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+.campo62-total.com-partes{background:#fff5f8;color:var(--fini-deep);font-weight:800;cursor:pointer}
+.campo62-mais{flex:0 0 auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--fini-deep);font:800 16px 'DM Sans';cursor:pointer;line-height:1}
+.campo62-mais.on{background:var(--fini);border-color:var(--fini);color:#fff}
+.campo62-partes{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px dashed var(--line);border-radius:10px;background:#fffdfe}
+.campo62-chips{display:flex;flex-wrap:wrap;gap:4px}
+.campo62-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 4px 3px 9px;font:700 12px 'DM Sans';font-variant-numeric:tabular-nums;cursor:pointer;color:var(--ink)}
+.campo62-chip b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--line-soft);color:var(--fini-deep);font-size:12px}
+.campo62-nova{display:flex;gap:5px}.campo62-nova .inp{flex:1;min-width:0;text-align:right}
+.campo62-conta{font-size:11px;color:var(--ink-soft);font-variant-numeric:tabular-nums;word-break:break-word}
+.aviso62{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;background:#fff4e0;border:1px solid #f2d39a;color:#7a4b00;font-size:11.5px;font-weight:600}
+.aviso62.bloco{margin-bottom:10px;font-size:12.5px}
+.aviso62 .btn{padding:4px 9px;font-size:11px}
+.bala-aviso{grid-column:1/-1}.bala-aviso:empty{display:none}
+.conferir62{color:#a35c00}
+.passo62{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:3px;align-items:center}
+.passo62-btn{height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--fini-deep);font:800 17px 'DM Sans';cursor:pointer;line-height:1;padding:0}
+.passo62-btn:disabled{opacity:.35;cursor:default}
+.passo62-num{text-align:center;padding-left:2px;padding-right:2px;font-variant-numeric:tabular-nums}
+.entradas62-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;margin-bottom:14px}
+.entradas62-box{padding:14px}
+.box62-titulo{font:700 14px 'DM Sans';margin:0 0 10px;color:var(--ink)}
+.pedido62{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft)}
+.form62{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.form62 .field{min-width:0}.form62 .inp{width:100%}
+.form62-largo{grid-column:1/-1}
+.tipo62{margin:0}
+.tabela62 td,.tabela62 th{vertical-align:middle}
+.tabela62 td.num,.tabela62 th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vazio62{text-align:center;padding:22px;color:var(--ink-faint)}
+.modal62{max-width:620px}
+.receber62{display:flex;flex-direction:column}
+.receber62-linha{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 110px;gap:8px;align-items:center;padding:9px 10px;border-top:1px solid var(--line-soft)}
+.receber62-linha:first-child{border-top:0}
+.receber62-qtd{display:flex;align-items:center;gap:4px}.receber62-qtd .inp{width:100%;text-align:right}
+.chips62{display:flex;gap:5px;flex-wrap:wrap}
+.chip62{border:1px solid var(--line);background:#fff;color:var(--ink-soft);border-radius:999px;padding:6px 11px;font:700 12px 'DM Sans';cursor:pointer;white-space:nowrap}
+.chip62.on{background:var(--fini);border-color:var(--fini);color:#fff}
+.purchase-kpi.alerta strong{color:#a35c00}
+.purchase-kpi small{display:block;margin-top:3px}
+.linha62-alerta td{background:#fffaf0}
+.situacao62{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.situacao62 small{font-size:11px;color:var(--ink-soft);max-width:290px}
+.status62{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.status62.ok{background:#e9f7ee;color:var(--green)}
+.status62.warn{background:#fff0d6;color:#8a4f00}
+.status62.info{background:#eef3fa;color:var(--blue)}
+.nota62{margin-top:8px}
+.dicas62{padding:14px;margin-bottom:12px}
+.dicas62 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.dicas62 li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4}
+.dicas62 .ic{flex:0 0 auto}
+.painel62-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.painel62-grid>.panel{padding:14px;min-width:0}
+.painel62-ranking{grid-row:span 2}
+.painel62-lista ul{list-style:none;margin:0;padding:0}
+.painel62-lista li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line-soft);font-size:12.5px}
+.painel62-lista li:first-child{border-top:0}
+.painel62-lista li>span{color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.link62{border:0;background:none;padding:0;color:var(--ink);font:600 12.5px 'DM Sans';text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.barras62{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.barras62-btn{width:100%;display:grid;grid-template-columns:20px minmax(90px,1.2fr) minmax(60px,1fr) 92px;gap:8px;align-items:center;border:0;background:none;padding:5px 4px;border-radius:8px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.cat62 .barras62-btn{grid-template-columns:minmax(90px,1.2fr) minmax(60px,1fr) 92px}
+.barras62-btn:hover,.barras62 li.on .barras62-btn{background:#fff3f7}
+.barras62-pos{font-size:11px;font-weight:800;color:var(--ink-faint);text-align:right;font-variant-numeric:tabular-nums}
+.barras62-nome{font-size:12px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barras62-nome small{display:block;font-size:10px;font-weight:500;color:var(--ink-faint)}
+.barras62-trilho{height:10px;border-radius:4px;background:var(--line-soft);overflow:hidden}
+.barras62-barra{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--fini)}
+.barras62-valor{font-size:12px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.barras62-valor small{display:block;font-size:10px;font-weight:700}
+.barras62-valor .sobe{color:var(--green)}.barras62-valor .desce{color:#a35c00}
+.detalhe62{grid-column:1/-1}
+.detalhe62-topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.detalhe62-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.detalhe62-kpis div{background:#fff5f8;border-radius:10px;padding:8px 10px}
+.detalhe62-kpis span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint)}
+.detalhe62-kpis b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.colunas62{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:6px;border-bottom:1px solid var(--line)}
+.colunas62-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.colunas62-barra{width:100%;max-width:26px;background:var(--fini);border-radius:4px 4px 0 0}
+.colunas62-col.alerta .colunas62-barra{background:repeating-linear-gradient(45deg,#e0a33a 0 4px,#f3cf8a 4px 8px)}
+.colunas62-col small{font-size:9px;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:820px){
+  .item-count-row{grid-template-columns:1fr}
+  .bala-count-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .entradas62-grid,.painel62-grid{grid-template-columns:1fr}
+  .painel62-ranking{grid-row:auto}
+  .receber62-linha{grid-template-columns:1fr 100px}
+  .receber62-linha>div:first-child{grid-column:1/-1}
+  .detalhe62-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .desliza62{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px}
+  .semana62 th:nth-child(6),.semana62 td:nth-child(6){display:none}
+}
+@media(max-width:430px){
+  .barras62-btn{grid-template-columns:18px minmax(0,1fr) 78px}
+  .barras62-btn .barras62-trilho{grid-column:2/4;grid-row:2}
+  .cat62 .barras62-btn{grid-template-columns:minmax(0,1fr) 78px}
+  .cat62 .barras62-btn .barras62-trilho{grid-column:1/-1;grid-row:2}
+  .form62{grid-template-columns:1fr}
+  .passo62{grid-template-columns:28px minmax(0,1fr) 28px}
+}
+.obs62-btn{display:none}
+@media(max-width:820px){
+  .purchase-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item-count-row{grid-template-columns:minmax(0,1fr) 168px;align-items:start}
+  .item-count-name{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding-top:7px}
+  .obs62-btn{display:inline-block;border:0;background:none;padding:0;color:var(--ink-faint);font:600 11px 'DM Sans';cursor:pointer}
+  .item-count-row .item-count-note{display:none;grid-column:1/-1}
+  .item-count-row.com-obs .item-count-note{display:block}
+  .semana62 th:first-child,.semana62 td:first-child{position:sticky;left:0;background:var(--card);z-index:1;min-width:120px;max-width:150px}
+  .linha62-alerta td:first-child{background:#fffaf0}
+  .situacao62 small{display:none}
+  .painel62-tabela th:nth-child(5),.painel62-tabela td:nth-child(5),.painel62-tabela .pmini{display:none}
+}
 </style>
 <script>
 window.addEventListener('error', function(e){
@@ -316,9 +437,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "28/11/2026 - V61_CORRIGIR_SEM_REABRIR";
+const FINI_BUILD = "28/11/2026 - V62_MOVIMENTO_ESTOQUE";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "28/11/2026 · V61_CORRIGIR_SEM_REABRIR";
+const APP_VERSION = "28/11/2026 · V62_MOVIMENTO_ESTOQUE";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -401,16 +522,6 @@ function CampoMoeda25({ value, onChange, className = "", style, placeholder = "R
         onChange: readOnly ? undefined : e => setEntrada(e.target.value), onBlur: readOnly ? undefined : confirmar,
         onKeyDown: readOnly ? undefined : e => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setEntrada(vazio ? "" : numeroMoeda25(value).toLocaleString("pt-BR", { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2 })); e.currentTarget.blur(); } }
     });
-}
-function somaExpressao(v) {
-    const raw = String(v !== null && v !== void 0 ? v : "").trim();
-    if (!raw)
-        return { ok: true, total: 0, termos: [] };
-    const s = raw.replace(/\s/g, "").replace(/,/g, ".").replace(/−/g, "-");
-    if (!/^[+-]?\d*\.?\d+(?:[+-]\d*\.?\d+)*$/.test(s))
-        return { ok: false, total: num(raw), termos: [] };
-    const termos = (s.match(/[+-]?\d*\.?\d+/g) || []).map(Number).filter(n => !isNaN(n));
-    return { ok: true, total: termos.reduce((a, n) => a + n, 0), termos };
 }
 function fmtCalcValor(v, dec = 3, fixo = false) {
     const n = Number(v) || 0;
@@ -977,124 +1088,6 @@ function EscalaFolgaRow({ nome, funcs, onChange, alerta }) {
 /* ══ ESTOQUE ══ */
 /* ══ BALAS KG ══ */
 /* ══ COMPARATIVO ══ */
-function Comparativo({ itens, balas }) {
-    const [datas, setDatas] = useState([]);
-    const [dA, setDA] = useState("");
-    const [dB, setDB] = useState("");
-    const [res, setRes] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const todasBalas = useMemo(() => balas.flatMap(c => c.itens.map(n => ({ cat: c.cat, nome: n }))), [balas]);
-    useEffect(() => { (async () => { try {
-        const [se, sb] = await Promise.all([db.collection("fini_estoque_quiosque").get(), db.collection("fini_balas_kg").get()]);
-        const s = new Set([...se.docs.map(d => d.id), ...sb.docs.map(d => d.id)]);
-        const sorted = [...s].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
-        setDatas(sorted);
-        if (sorted.length >= 2) {
-            setDA(sorted[sorted.length - 2]);
-            setDB(sorted[sorted.length - 1]);
-        }
-    }
-    catch (e) {
-        console.error(e);
-    } })(); }, []);
-    const comparar = async () => { if (!dA || !dB)
-        return; setLoading(true); setRes(null); try {
-        const [eA, eB, bA, bB] = await Promise.all([db.collection("fini_estoque_quiosque").doc(dA).get(), db.collection("fini_estoque_quiosque").doc(dB).get(), db.collection("fini_balas_kg").doc(dA).get(), db.collection("fini_balas_kg").doc(dB).get()]);
-        setRes({ iA: eA.exists ? eA.data().itens || {} : {}, iB: eB.exists ? eB.data().itens || {} : {}, pA: bA.exists ? bA.data().pesos || {} : {}, pB: bB.exists ? bB.data().pesos || {} : {}, baA: bA.exists ? bA.data().baleiros || {} : {}, baB: bB.exists ? bB.data().baleiros || {} : {} });
-    }
-    catch (e) {
-        console.error(e);
-    } setLoading(false); };
-    const dc = v => v > 0 ? "d-pos" : v < 0 ? "d-neg" : "d-z";
-    const ds = v => v > 0 ? "+" + v : String(v);
-    const dkg = v => { if (v === 0)
-        return "="; const a = kgF(Math.abs(v)); return v > 0 ? "+" + a : "-" + a; };
-    return React.createElement(React.Fragment, null,
-        React.createElement("div", { className: "htop" },
-            React.createElement("div", null,
-                React.createElement("h1", null, "Comparativo de Contagens"),
-                React.createElement("div", { className: "hsub" }, "Diferen\u00E7a entre duas contagens \u2014 vendas e reposi\u00E7\u00F5es estimadas"))),
-        React.createElement("div", { className: "toolbar" },
-            React.createElement("div", { className: "tl" },
-                React.createElement("div", { className: "field" },
-                    React.createElement("label", null, "Contagem Anterior (A)"),
-                    React.createElement("select", { className: "inp", value: dA, onChange: e => setDA(e.target.value) },
-                        React.createElement("option", { value: "" }, "Selecione\u2026"),
-                        datas.map(d => React.createElement("option", { key: d, value: d }, fmtD(d))))),
-                React.createElement("div", { style: { display: "flex", alignItems: "flex-end", paddingBottom: 3, color: "var(--ink-faint)", fontWeight: 700 } }, "\u2192"),
-                React.createElement("div", { className: "field" },
-                    React.createElement("label", null, "Contagem Atual (B)"),
-                    React.createElement("select", { className: "inp", value: dB, onChange: e => setDB(e.target.value) },
-                        React.createElement("option", { value: "" }, "Selecione\u2026"),
-                        datas.map(d => React.createElement("option", { key: d, value: d }, fmtD(d)))))),
-            React.createElement("button", { className: "btn primary", onClick: comparar, disabled: !dA || !dB || loading }, loading ? "Carregando…" : "🔍 Comparar")),
-        !res && !loading && React.createElement("div", { style: { textAlign: "center", padding: "50px 20px", color: "var(--ink-faint)" } },
-            React.createElement("div", { style: { fontSize: 40, marginBottom: 12 } }, "\uD83D\uDCCA"),
-            React.createElement("div", null, "Selecione duas datas e clique em Comparar.")),
-        res && React.createElement(React.Fragment, null,
-            React.createElement("div", { className: "totbar" },
-                React.createElement("div", { className: "tt" },
-                    React.createElement("span", null, "Per\u00EDodo"),
-                    React.createElement("b", null,
-                        fmtD(dA),
-                        " \u2192 ",
-                        fmtD(dB))),
-                React.createElement("div", { className: "tt" },
-                    React.createElement("span", { style: { color: "var(--green)" } }, "\uD83D\uDFE2 Positivo"),
-                    React.createElement("b", { style: { color: "var(--green)" } }, "Vendido/Consumido")),
-                React.createElement("div", { className: "tt" },
-                    React.createElement("span", { style: { color: "var(--blue)" } }, "\uD83D\uDD35 Negativo"),
-                    React.createElement("b", { style: { color: "var(--blue)" } }, "Reposto/Corrigido"))),
-            React.createElement("div", { style: { marginBottom: 20 } },
-                React.createElement("div", { style: { fontFamily: "'Fraunces',serif", fontWeight: 700, fontSize: 17, margin: "0 0 10px" } }, "\uD83D\uDCE6 Itens do Quiosque"),
-                React.createElement("div", { className: "panel" },
-                    React.createElement("table", null,
-                        React.createElement("thead", null,
-                            React.createElement("tr", null,
-                                React.createElement("th", null, "Produto"),
-                                React.createElement("th", { style: { width: 105, textAlign: "right" } }, fmtD(dA)),
-                                React.createElement("th", { style: { width: 105, textAlign: "right" } }, fmtD(dB)),
-                                React.createElement("th", { style: { width: 110, textAlign: "right" } }, "Diferen\u00E7a"))),
-                        React.createElement("tbody", null,
-                            itens.filter(n => num(res.iA[n]) || num(res.iB[n])).map(n => { const a = num(res.iA[n]), b = num(res.iB[n]), d = a - b; return React.createElement("tr", { key: n },
-                                React.createElement("td", null, n),
-                                React.createElement("td", { className: "num" }, a || "—"),
-                                React.createElement("td", { className: "num" }, b || "—"),
-                                React.createElement("td", { className: "num " + dc(d) }, d ? ds(d) : "=")); }),
-                            !itens.filter(n => num(res.iA[n]) || num(res.iB[n])).length && React.createElement("tr", null,
-                                React.createElement("td", { colSpan: "4", style: { textAlign: "center", padding: 22, color: "var(--ink-faint)" } }, "Nenhum dado nas datas selecionadas.")))))),
-            React.createElement("div", null,
-                React.createElement("div", { style: { fontFamily: "'Fraunces',serif", fontWeight: 700, fontSize: 17, margin: "0 0 10px" } }, "\uD83C\uDF6C Balas a Granel"),
-                React.createElement("div", { className: "panel" },
-                    React.createElement("table", null,
-                        React.createElement("thead", null,
-                            React.createElement("tr", null,
-                                React.createElement("th", null, "Produto"),
-                                React.createElement("th", { style: { width: 105, textAlign: "right" } },
-                                    "KG líquido ",
-                                    fmtD(dA)),
-                                React.createElement("th", { style: { width: 105, textAlign: "right" } },
-                                    "KG líquido ",
-                                    fmtD(dB)),
-                                React.createElement("th", { style: { width: 115, textAlign: "right" } }, "\u0394 KG"),
-                                React.createElement("th", { style: { width: 88, textAlign: "right" } }, "Baleiros A"),
-                                React.createElement("th", { style: { width: 88, textAlign: "right" } }, "Baleiros B"),
-                                React.createElement("th", { style: { width: 88, textAlign: "right" } }, "\u0394 Baleiros"))),
-                        React.createElement("tbody", null, todasBalas.filter(({ nome: n }) => num(res.pA[n]) || num(res.pB[n]) || num(res.baA[n]) || num(res.baB[n])).map(({ cat, nome: n }) => { const kA = num(res.pA[n]), kB = num(res.pB[n]), dk = kA - kB, pA = num(res.baA[n]), pB = num(res.baB[n]), dp = pA - pB; return React.createElement("tr", { key: n },
-                            React.createElement("td", null,
-                                React.createElement("span", { style: { fontSize: 10.5, color: "var(--ink-faint)", marginRight: 5 } },
-                                    "[",
-                                    cat,
-                                    "]"),
-                                n),
-                            React.createElement("td", { className: "num" }, kA ? kgF(kA) : "—"),
-                            React.createElement("td", { className: "num" }, kB ? kgF(kB) : "—"),
-                            React.createElement("td", { className: "num " + dc(dk) }, dkg(dk)),
-                            React.createElement("td", { className: "num" }, pA || "—"),
-                            React.createElement("td", { className: "num" }, pB || "—"),
-                            React.createElement("td", { className: "num " + dc(dp) }, dp ? ds(dp) : "=")); })))))),
-        React.createElement("div", { className: "foot" }, "Diferen\u00E7a = A \u2212 B. \uD83D\uDFE2 Positivo = consumido/vendido. \uD83D\uDD35 Negativo = reabastecido."));
-}
 /* ══ DESPERDÍCIO ══ */
 /* ══ CAIXA ══ */
 function Caixa() {
@@ -2533,74 +2526,6 @@ function contagemConfere25(esperado, remoto) {
     return grupos.every(grupo => Object.entries(esperado[grupo] || {}).every(([nome, valor]) => String(((remoto[grupo] || {})[nome]) ?? "") === String(valor ?? "")));
 }
 
-function valorAcumulado25(anterior, lancamento, decimais) {
-    const raw = String(lancamento ?? "").trim();
-    if (!raw) return "";
-    const substituir = raw.startsWith("="), conta = somaExpressao(substituir ? raw.slice(1) : raw);
-    if (!conta.ok) return String(anterior ?? "");
-    const total = Math.max(0, (substituir ? 0 : num(anterior)) + conta.total);
-    return fmtCalcValor(total, decimais, decimais > 0);
-}
-
-function valorCorrecao25(lancamento, decimais) {
-    const raw = String(lancamento ?? "").trim(), conta = somaExpressao(raw);
-    if (!raw || !conta.ok) return null;
-    return fmtCalcValor(Math.max(0, conta.total), decimais, decimais > 0);
-}
-
-function CampoContagemAcumulada25({ value, onCommit, decimais = 0, style, placeholder, ariaLabel }) {
-    // Cada número digitado é SOMADO ao total; "Corrigir" troca o total por um valor novo.
-    // Modo, texto e total ficam também em refs para que toques rápidos (antes da tela redesenhar) não percam a conta.
-    const totalAtual = String(value ?? "");
-    const [modo, setModoEstado] = useState("parado"), [entrada, setEntradaEstado] = useState(totalAtual);
-    const modoRef = useRef("parado"), entradaRef = useRef(totalAtual), alterou = useRef(false), base = useRef(totalAtual), inputRef = useRef(null);
-    const ultimoTotal = useRef(totalAtual), valorVisto = useRef(totalAtual);
-    if (valorVisto.current !== totalAtual) { valorVisto.current = totalAtual; ultimoTotal.current = totalAtual; }
-    const setModo = m => { modoRef.current = m; setModoEstado(m); };
-    const setEntrada = v => { entradaRef.current = v; setEntradaEstado(v); };
-    useEffect(() => { if (modoRef.current === "parado") setEntrada(totalAtual); }, [totalAtual, modo]);
-    const iniciar = () => {
-        if (modoRef.current === "corrigir") return;
-        base.current = ultimoTotal.current;
-        alterou.current = false;
-        setEntrada("");
-        setModo("somar");
-    };
-    const concluir = () => {
-        const corrigindo = modoRef.current === "corrigir";
-        if (alterou.current) {
-            const novoValor = corrigindo ? valorCorrecao25(entradaRef.current, decimais) : valorAcumulado25(base.current, entradaRef.current, decimais);
-            if (novoValor === null) {
-                alert("Digite um número válido para corrigir o total.");
-                setEntrada(ultimoTotal.current);
-            } else { ultimoTotal.current = novoValor; setEntrada(novoValor); onCommit(novoValor); }
-        } else setEntrada(ultimoTotal.current);
-        alterou.current = false;
-        setModo("parado");
-    };
-    const iniciarCorrecao = () => {
-        base.current = ultimoTotal.current;
-        alterou.current = false;
-        setEntrada(ultimoTotal.current);
-        setModo("corrigir");
-        // Foca já no clique (o modo "corrigir" já está no ref, então o foco não vira "somar").
-        // O select() vem depois do redesenho e só se ainda estiver corrigindo: num aparelho lento o timer
-        // podia disparar depois do Enter e reabrir o campo vazio em modo somar.
-        if (inputRef.current) inputRef.current.focus();
-        setTimeout(() => { if (modoRef.current === "corrigir" && inputRef.current) inputRef.current.select(); }, 0);
-    };
-    const cancelar = () => {
-        alterou.current = false;
-        setEntrada(ultimoTotal.current);
-        setModo("parado");
-        if (inputRef.current) inputRef.current.blur();
-    };
-    const rotulo = String(ariaLabel || "").toLowerCase();
-    return h25("div", { className: "count-entry" },
-        h25("input", { ref: inputRef, className: `inp num${modo === "corrigir" ? " correcting" : ""}`, style, type: "text", inputMode: decimais ? "decimal" : "numeric", value: entrada, placeholder: modo === "corrigir" ? "Total correto" : modo === "somar" && base.current ? `Somar a ${base.current}` : placeholder, "aria-label": ariaLabel, title: modo === "corrigir" ? "Digite o total correto; este valor substituirá o anterior." : "Cada novo número é somado ao total. Use Corrigir para substituir um valor errado.", onFocus: iniciar, onChange: e => { alterou.current = true; setEntrada(e.target.value); }, onBlur: concluir, onKeyDown: e => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") cancelar(); } }),
-        (totalAtual.trim() !== "" || modo === "corrigir") && h25("button", { type: "button", className: "count-correct", disabled: modo === "somar", "aria-label": `${modo === "corrigir" ? "Cancelar correção de" : "Corrigir"} ${rotulo}`, title: modo === "corrigir" ? "Cancelar correção" : `Substituir o total atual de ${rotulo}`, onMouseDown: e => e.preventDefault(), onClick: modo === "corrigir" ? cancelar : iniciarCorrecao }, modo === "corrigir" ? "Cancelar" : "Corrigir"));
-}
-
 function buscaNormalizada25(v) { return String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim(); }
 
 function DraftStatus25({ doc }) {
@@ -2644,13 +2569,19 @@ function useValorizacaoCatalogo25() {
 function EstoqueV25({ itens, onSaveItens, alvoCorrecao, onConsumirCorrecao }) {
     const [data, setData] = useState(HOJE), [busca, setBusca] = useState(""), [showM, setShowM] = useState(false);
     const [selecionado, setSelecionado] = useState("");
+    const [obsAberta, setObsAberta] = useState("");
     const [correcaoAtiva, setCorrecaoAtiva] = useState(null);
     const custos = useValorizacaoCatalogo25();
-    const blank = useMemo(() => ({ data, itens: {}, observacoes: {} }), [data]);
+    const { analise } = useAnaliseEstoque62(itens, []);
+    const blank = useMemo(() => ({ data, itens: {}, observacoes: {}, partes: {}, conferidos: {} }), [data]);
     const doc = useLocalDraft25("fini_estoque_quiosque", data, blank);
     const termoBusca = buscaNormalizada25(busca);
     const filtro = itens.filter(n => !termoBusca || buscaNormalizada25(`${n} ${(doc.data.observacoes || {})[n] || ""}`).includes(termoBusca));
-    const set = (n, v) => doc.update(d => ({ itens: { ...(d.itens || {}), [n]: v } }));
+    const set = (n, v, partes = []) => doc.update(d => ({ itens: { ...(d.itens || {}), [n]: v }, partes: { ...(d.partes || {}), [n]: partes }, conferidos: { ...(d.conferidos || {}), [n]: "" } }));
+    const avisoDe = n => { const v = (doc.data.itens || {})[n]; return presente62(v) ? avisoContagem62(analise, "item", n, data, num(v)) : null; };
+    const confirmadoDe = n => presente62((doc.data.itens || {})[n]) && String((doc.data.conferidos || {})[n] ?? "") === String((doc.data.itens || {})[n]);
+    const confirmar = n => doc.update(d => ({ conferidos: { ...(d.conferidos || {}), [n]: String((d.itens || {})[n] ?? "") } }));
+    const paraConferir = itens.filter(n => avisoDe(n) && !confirmadoDe(n));
     const setObs = (n, v) => doc.update(d => ({ observacoes: { ...(d.observacoes || {}), [n]: v } }));
     const preenchidos = itens.filter(n => String((doc.data.itens || {})[n] || "").trim() !== "").length;
     const total = itens.reduce((s, n) => s + num((doc.data.itens || {})[n]), 0);
@@ -2666,25 +2597,26 @@ function EstoqueV25({ itens, onSaveItens, alvoCorrecao, onConsumirCorrecao }) {
         if (onConsumirCorrecao) onConsumirCorrecao();
     }, [alvoCorrecao?.token]);
     const salvarDia = async () => {
+        if (paraConferir.length && !confirm(`${paraConferir.length} produto(s) com número fora do esperado: ${paraConferir.slice(0, 6).join(", ")}${paraConferir.length > 6 ? "…" : ""}.\n\nO ideal é contar de novo. Salvar mesmo assim?`)) return;
         const faltantes = itens.length - preenchidos;
         if (faltantes && !confirm(`Ainda existem ${faltantes} item(ns) sem número. Salvar a contagem mesmo assim?\n\nPara indicar que não há estoque, preencha 0.`)) return;
         await doc.save();
     };
     return h25(React.Fragment, null,
-        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Contagem · Itens"), h25("div", { className: "hsub" }, "Cada novo lançamento é somado. Para substituir um total errado, use Corrigir abaixo do campo.")), h25(DraftStatus25, { doc })),
+        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Contagem · Itens"), h25("div", { className: "hsub" }, "Digite o total que contou. Contou em lugares diferentes? Toque no + e some as partes.")), h25(DraftStatus25, { doc })),
         h25(ErrBox, { ...doc }),
-        correcaoAtiva && h25("div", { className: "count-correction-banner" }, h25("span", null, h25("strong", null, `Correção de ${fmtD(correcaoAtiva.data)}: `), correcaoAtiva.nome, ". Clique em Corrigir abaixo da quantidade, informe o total certo e salve o dia."), h25("button", { className: "btn ghost sm", onClick: () => { setCorrecaoAtiva(null); setBusca(""); } }, "Fechar aviso")),
+        correcaoAtiva && h25("div", { className: "count-correction-banner" }, h25("span", null, h25("strong", null, `Correção de ${fmtD(correcaoAtiva.data)}: `), correcaoAtiva.nome, ". Digite o total certo no campo e salve o dia."), h25("button", { className: "btn ghost sm", onClick: () => { setCorrecaoAtiva(null); setBusca(""); } }, "Fechar aviso")),
         h25("div", { className: "toolbar" },
             h25("div", { className: "tl" },
                 h25("div", { className: "field" }, h25("label", null, "Data"), h25("input", { className: "inp", type: "date", value: data, onChange: e => setData(e.target.value) })),
                 h25("div", { className: "field search" }, h25("label", null, "Buscar"), h25("input", { className: "inp", value: busca, placeholder: "Nome do item", onChange: e => setBusca(e.target.value) }))),
             h25("div", { className: "tl" }, h25("button", { className: "btn ghost sm", onClick: () => setShowM(true) }, "Gerir catálogo"), h25("button", { className: "btn primary", disabled: !doc.dirty || doc.status === "load", onClick: salvarDia }, doc.status === "load" ? "Salvando…" : "Salvar o dia"))),
-        h25("div", { className: "totbar" }, h25("div", { className: "tt" }, h25("span", null, "Preenchidos"), h25("b", null, `${preenchidos}/${itens.length}`)), h25("div", { className: "tt" }, h25("span", null, "Total de unidades"), h25("b", { className: "hl" }, total.toLocaleString("pt-BR"))), h25("div", { className: "tt" }, h25("span", null, "Valor de custo conhecido"), h25("b", { className: "hl" }, brl(valorEstoque)), h25("small", { className: "clean-note" }, `${valorizados}/${preenchidos} preenchidos com vínculo confirmado`))),
+        h25("div", { className: "totbar" }, h25("div", { className: "tt" }, h25("span", null, "Preenchidos"), h25("b", null, `${preenchidos}/${itens.length}`)), h25("div", { className: "tt" }, h25("span", null, "Total de unidades"), h25("b", { className: "hl" }, total.toLocaleString("pt-BR"))), paraConferir.length > 0 && h25("div", { className: "tt" }, h25("span", null, "Para recontar"), h25("b", { className: "conferir62" }, `⚠ ${paraConferir.length}`)), h25("div", { className: "tt" }, h25("span", null, "Valor de custo conhecido"), h25("b", { className: "hl" }, brl(valorEstoque)), h25("small", { className: "clean-note" }, `${valorizados}/${preenchidos} preenchidos com vínculo confirmado`))),
         h25("div", { className: "panel" },
             h25("div", { className: "item-count-head" }, h25("span", null, "Produto"), h25("span", null, "Quantidade"), h25("span", null, "Observação / detalhamento")),
-            filtro.map(n => h25("div", { className: `item-count-row${selecionado === n ? " selected" : ""}`, key: n, onClick: () => setSelecionado(n) },
-                h25("span", { className: "item-count-name" }, n),
-                h25("div", { className: "item-count-qty" }, h25(CampoContagemAcumulada25, { value: (doc.data.itens || {})[n] ?? "", placeholder: "0", ariaLabel: `Quantidade de ${n}`, onCommit: v => set(n, v) }), h25("span", { className: "un" }, "un")),
+            filtro.map(n => h25("div", { className: `item-count-row${selecionado === n ? " selected" : ""}${presente62((doc.data.observacoes || {})[n]) || obsAberta === n ? " com-obs" : ""}`, key: n, onClick: () => setSelecionado(n) },
+                h25("span", { className: "item-count-name" }, n, h25("button", { type: "button", className: "obs62-btn", "aria-label": `Observação de ${n}`, onClick: () => setObsAberta(obsAberta === n ? "" : n) }, "📝 Obs.")),
+                h25("div", { className: "item-count-qty" }, h25(CampoTotalPartes62, { value: (doc.data.itens || {})[n] ?? "", partes: (doc.data.partes || {})[n], placeholder: "0", unidade: "un", ariaLabel: `Quantidade de ${n}`, onCommit: (v, l) => set(n, v, l) }), h25(AvisoContagem62, { aviso: avisoDe(n), confirmado: confirmadoDe(n), onConfirmar: () => confirmar(n) })),
                 h25("textarea", { className: "inp item-count-note", rows: 1, value: (doc.data.observacoes || {})[n] || "", placeholder: "Observação (opcional)", "aria-label": `Observação de ${n}`, onChange: e => setObs(n, e.target.value) })))),
         showM && h25(ModalItens, { itens, onSave: async (l, renomeacoes) => { const ok = await onSaveItens(l, renomeacoes); if (ok !== false) setShowM(false); }, onClose: () => setShowM(false) }));
 }
@@ -2694,21 +2626,33 @@ function BalasV25({ balas, onSaveBalas, alvoCorrecao, onConsumirCorrecao }) {
     const [selecionado, setSelecionado] = useState("");
     const [correcaoAtiva, setCorrecaoAtiva] = useState(null);
     const custos = useValorizacaoCatalogo25();
-    const blank = useMemo(() => ({ data, baleiros: {}, pesosBrutos: {}, pesos: {}, pacotes: {} }), [data]);
+    const { analise, vinculosDoc } = useAnaliseEstoque62([], balas);
+    const blank = useMemo(() => ({ data, baleiros: {}, pesosBrutos: {}, pesos: {}, pacotes: {}, partesPeso: {}, conferidos: {} }), [data]);
     const doc = useLocalDraft25("fini_balas_kg", data, blank);
     const todos = balas.flatMap(c => c.itens);
     const presente = v => String(v ?? "").trim() !== "";
     const usaModeloNovo = (n, d = doc.data) => presente((d.baleiros || {})[n]) || presente((d.pesosBrutos || {})[n]);
     const pesoLiquido = (n, d = doc.data) => usaModeloNovo(n, d) ? pesoLiquidoBala25((d.pesosBrutos || {})[n], (d.baleiros || {})[n]) : num((d.pesos || {})[n]);
-    const atualizar = (n, grupo, valor) => doc.update(d => {
-        const baleiros = { ...(d.baleiros || {}) }, pesosBrutos = { ...(d.pesosBrutos || {}) }, pacotes = { ...(d.pacotes || {}) };
+    const atualizar = (n, grupo, valor, partesPesagem) => doc.update(d => {
+        const baleiros = { ...(d.baleiros || {}) }, pesosBrutos = { ...(d.pesosBrutos || {}) }, pacotes = { ...(d.pacotes || {}) }, partesPeso = { ...(d.partesPeso || {}) };
         if (grupo === "baleiros") baleiros[n] = valor;
-        if (grupo === "pesosBrutos") pesosBrutos[n] = valor;
+        if (grupo === "pesosBrutos") {
+            pesosBrutos[n] = valor;
+            const antes = Array.isArray(partesPeso[n]) ? partesPeso[n].length : 0, depois = Array.isArray(partesPesagem) ? partesPesagem.length : 0;
+            // Pesou baleiro por baleiro: a quantidade de baleiros acompanha o número de pesagens (se não foi digitada outra).
+            if (depois && (!presente(baleiros[n]) || num(baleiros[n]) === antes)) baleiros[n] = String(depois);
+            partesPeso[n] = partesPesagem || [];
+        }
         if (grupo === "pacotes") pacotes[n] = valor;
         const pesos = { ...(d.pesos || {}) };
         if (grupo !== "pacotes" || presente(baleiros[n]) || presente(pesosBrutos[n])) pesos[n] = fmtCalcValor(pesoLiquidoBala25(pesosBrutos[n], baleiros[n]), 3, true);
-        return { baleiros, pesosBrutos, pacotes, pesos };
+        return { baleiros, pesosBrutos, pacotes, pesos, partesPeso, conferidos: { ...(d.conferidos || {}), [n]: "" } };
     });
+    const fatorBala = n => num(((vinculosDoc.data.vinculos || {})[chave62("bala", n)] || {}).fator);
+    const assinatura = n => [(doc.data.baleiros || {})[n], (doc.data.pesosBrutos || {})[n], (doc.data.pacotes || {})[n]].map(x => String(x ?? "")).join("|");
+    const avisoDe = n => { const e = estoqueNaContagem62("bala", doc.data, [n], fatorBala(n)); return e.presente && presente((doc.data.pesosBrutos || {})[n]) ? avisoContagem62(analise, "bala", n, data, e.valor) : null; };
+    const confirmadoDe = n => String((doc.data.conferidos || {})[n] ?? "") === assinatura(n);
+    const confirmar = n => doc.update(d => ({ conferidos: { ...(d.conferidos || {}), [n]: [(d.baleiros || {})[n], (d.pesosBrutos || {})[n], (d.pacotes || {})[n]].map(x => String(x ?? "")).join("|") } }));
     const totalBaleiros = todos.reduce((s, n) => s + num((doc.data.baleiros || {})[n]), 0);
     const totalBruto = todos.reduce((s, n) => s + num((doc.data.pesosBrutos || {})[n]), 0);
     const totalTara = totalBaleiros * TARA_BALEIRO_KG;
@@ -2724,7 +2668,9 @@ function BalasV25({ balas, onSaveBalas, alvoCorrecao, onConsumirCorrecao }) {
         const parteKg = !usaModeloNovo(n) && presente((doc.data.pesos || {})[n]) ? 2 : (presente((doc.data.baleiros || {})[n]) ? 1 : 0) + (presente((doc.data.pesosBrutos || {})[n]) ? 1 : 0);
         return s + parteKg + (presente((doc.data.pacotes || {})[n]) ? 1 : 0);
     }, 0);
+    const paraConferir = todos.filter(n => avisoDe(n) && !confirmadoDe(n));
     const salvarDia = async () => {
+        if (paraConferir.length && !confirm(`${paraConferir.length} bala(s) com peso fora do esperado: ${paraConferir.slice(0, 6).join(", ")}${paraConferir.length > 6 ? "…" : ""}.\n\nO ideal é pesar de novo. Salvar mesmo assim?`)) return;
         if (anomalias.length) {
             alert(`Revise antes de salvar: ${anomalias.join(", ")} está com peso acima de ${PESO_BALA_MAXIMO_SEM_REVISAO_KG} kg. Use Corrigir no campo de peso bruto e informe o total correto.`);
             return;
@@ -2742,9 +2688,9 @@ function BalasV25({ balas, onSaveBalas, alvoCorrecao, onConsumirCorrecao }) {
         if (onConsumirCorrecao) onConsumirCorrecao();
     }, [alvoCorrecao?.token]);
     return h25(React.Fragment, null,
-        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Contagem · Balas"), h25("div", { className: "hsub" }, "Informe baleiros, peso bruto e pacotes/potes fechados; o peso líquido é calculado automaticamente.")), h25(DraftStatus25, { doc })),
+        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Contagem · Balas"), h25("div", { className: "hsub" }, "Pese cada baleiro e toque em + para somar as pesagens; a tara e o peso líquido saem sozinhos. Pacotes fechados: use − e +.")), h25(DraftStatus25, { doc })),
         h25(ErrBox, { ...doc }),
-        correcaoAtiva && h25("div", { className: "count-correction-banner" }, h25("span", null, h25("strong", null, `Correção de ${fmtD(correcaoAtiva.data)}: `), correcaoAtiva.nome, ". Clique em Corrigir abaixo do peso bruto, informe o total certo e salve o dia."), h25("button", { className: "btn ghost sm", onClick: () => { setCorrecaoAtiva(null); setBusca(""); } }, "Fechar aviso")),
+        correcaoAtiva && h25("div", { className: "count-correction-banner" }, h25("span", null, h25("strong", null, `Correção de ${fmtD(correcaoAtiva.data)}: `), correcaoAtiva.nome, ". Toque no + do peso bruto para ver ou apagar uma pesagem, ou digite o total certo, e salve o dia."), h25("button", { className: "btn ghost sm", onClick: () => { setCorrecaoAtiva(null); setBusca(""); } }, "Fechar aviso")),
         anomalias.length > 0 && h25("div", { className: "errmsg" }, h25("b", null, "Peso fora do esperado — valorização suspensa"), h25("br"), `${anomalias.join(", ")} ultrapassou ${PESO_BALA_MAXIMO_SEM_REVISAO_KG} kg. O valor não entra no total até o peso bruto ser corrigido.`),
         h25("div", { className: "toolbar" },
             h25("div", { className: "tl" }, h25("div", { className: "field" }, h25("label", null, "Data"), h25("input", { className: "inp", type: "date", value: data, onChange: e => setData(e.target.value) })), h25("div", { className: "field search" }, h25("label", null, "Buscar"), h25("input", { className: "inp", value: busca, placeholder: "Nome da bala", onChange: e => setBusca(e.target.value) }))),
@@ -2755,6 +2701,7 @@ function BalasV25({ balas, onSaveBalas, alvoCorrecao, onConsumirCorrecao }) {
             h25("div", { className: "tt" }, h25("span", null, "Peso bruto"), h25("b", null, kgF(totalBruto))),
             h25("div", { className: "tt" }, h25("span", null, "Peso líquido"), h25("b", { className: "hl" }, kgF(totalLiquido))),
             h25("div", { className: "tt" }, h25("span", null, "Pacotes / potes"), h25("b", null, totalPacotes.toLocaleString("pt-BR"))),
+            paraConferir.length > 0 && h25("div", { className: "tt" }, h25("span", null, "Para pesar de novo"), h25("b", { className: "conferir62" }, `⚠ ${paraConferir.length}`)),
             h25("div", { className: "tt" }, h25("span", null, "Valor de custo conhecido"), h25("b", { className: "hl" }, brl(valorEstoque)), h25("small", { className: "clean-note" }, `${valorizados}/${comContagem.length} produtos vinculados${parciais ? ` · ${parciais} parcial(is)` : ""}`))),
         h25("div", { className: "panel" }, balas.map(c => {
             const termoBusca = buscaNormalizada25(busca), list = c.itens.filter(n => !termoBusca || buscaNormalizada25(`${c.cat} ${n}`).includes(termoBusca));
@@ -2767,11 +2714,12 @@ function BalasV25({ balas, onSaveBalas, alvoCorrecao, onConsumirCorrecao }) {
                     const qtd = num((doc.data.baleiros || {})[n]), tara = qtd * TARA_BALEIRO_KG, liquido = pesoLiquido(n), legado = !usaModeloNovo(n) && presente((doc.data.pesos || {})[n]), anomalia = num((doc.data.pesosBrutos || {})[n]) > PESO_BALA_MAXIMO_SEM_REVISAO_KG || liquido > PESO_BALA_MAXIMO_SEM_REVISAO_KG;
                     return h25("div", { className: `bala-count-row${selecionado === n ? " selected" : ""}${anomalia ? " count-anomaly" : ""}`, key: n, onClick: () => setSelecionado(n) },
                         h25("div", { className: "bala-product" }, n, h25("small", { className: "bala-resumo" }, `Tara ${kgF(tara)} · Líquido ${kgF(liquido)}`), anomalia && h25("small", { className: "count-anomaly-note" }, "⚠ Peso acima do limite — corrigir antes de salvar")),
-                        h25("div", { className: "bala-cell", "data-label": "Baleiros" }, h25(CampoContagemAcumulada25, { style: { width: "100%" }, value: (doc.data.baleiros || {})[n] ?? "", placeholder: "0", ariaLabel: `Quantidade de baleiros de ${n}`, onCommit: v => atualizar(n, "baleiros", v) })),
+                        h25("div", { className: "bala-cell", "data-label": "Baleiros" }, h25(Passo62, { value: (doc.data.baleiros || {})[n] ?? "", ariaLabel: `Quantidade de baleiros de ${n}`, onCommit: v => atualizar(n, "baleiros", v) })),
                         h25("div", { className: "bala-cell auto", "data-label": "Tara" }, h25("span", { className: "bala-auto" }, kgF(tara))),
-                        h25("div", { className: "bala-cell", "data-label": "Peso bruto" }, h25(CampoContagemAcumulada25, { style: { width: "100%" }, value: (doc.data.pesosBrutos || {})[n] ?? "", placeholder: "0,000", decimais: 3, ariaLabel: `Peso bruto contado de ${n}`, onCommit: v => atualizar(n, "pesosBrutos", v) })),
+                        h25("div", { className: "bala-cell", "data-label": "Peso bruto" }, h25(CampoTotalPartes62, { value: (doc.data.pesosBrutos || {})[n] ?? "", partes: (doc.data.partesPeso || {})[n], placeholder: "0,000", decimais: 3, rotuloParte: "pesagem", ariaLabel: `Peso bruto contado de ${n}`, onCommit: (v, l) => atualizar(n, "pesosBrutos", v, l) })),
                         h25("div", { className: "bala-cell auto", "data-label": "Peso líquido" }, h25("span", { className: "bala-auto net", title: "Calculado automaticamente: peso bruto menos a tara dos baleiros" }, kgF(liquido)), legado && h25("small", { className: "bala-legacy" }, "Contagem anterior preservada")),
-                        h25("div", { className: "bala-cell", "data-label": "Pacotes/potes" }, h25(CampoContagemAcumulada25, { style: { width: "100%" }, value: (doc.data.pacotes || {})[n] ?? "", placeholder: "0", ariaLabel: `Pacotes ou potes fechados de ${n}`, onCommit: v => atualizar(n, "pacotes", v) })));
+                        h25("div", { className: "bala-cell", "data-label": "Pacotes/potes" }, h25(Passo62, { value: (doc.data.pacotes || {})[n] ?? "", ariaLabel: `Pacotes ou potes fechados de ${n}`, onCommit: v => atualizar(n, "pacotes", v) })),
+                        h25("div", { className: "bala-aviso" }, h25(AvisoContagem62, { aviso: avisoDe(n), confirmado: confirmadoDe(n), onConfirmar: () => confirmar(n) })));
                 }));
         })),
         showM && h25(ModalBalas, { balas, onSave: async (l, renomeacoes) => { const ok = await onSaveBalas(l, renomeacoes); if (ok !== false) setShowM(false); }, onClose: () => setShowM(false) }));
@@ -2842,12 +2790,12 @@ function ComparativoV25({ itens, balas, onCorrigir }) {
 }
 
 function ConsultarV26({ itens, balas, onCorrigir }) {
-    const [modo, setModo] = useState("uma");
+    const [modo, setModo] = useState("comparar");
     return h25(React.Fragment, null,
         h25("div", { className: "view-switch", role: "group", "aria-label": "Modo de consulta do estoque" },
             h25("button", { className: modo === "uma" ? "on" : "", onClick: () => setModo("uma") }, "Ver uma contagem"),
-            h25("button", { className: modo === "comparar" ? "on" : "", onClick: () => setModo("comparar") }, "Comparar duas contagens")),
-        modo === "uma" ? h25(ComparativoV25, { itens, balas, onCorrigir }) : h25(Comparativo, { itens, balas }));
+            h25("button", { className: modo === "comparar" ? "on" : "", onClick: () => setModo("comparar") }, "Semana a semana")),
+        modo === "uma" ? h25(ComparativoV25, { itens, balas, onCorrigir }) : h25(AnaliseSemanalV62, { itens, balas, onCorrigir }));
 }
 
 function DesperdicioV25() {
@@ -3199,10 +3147,6 @@ function inferirConteudoCompra(produto, tipo) {
     const ultimo = achados[achados.length - 1], valor = numeroDecimalCompra(ultimo[1]);
     return ultimo[2] === "G" ? valor / 1000 : valor;
 }
-function medianaCompra(valores) {
-    const a = valores.filter(Number.isFinite).sort((x, y) => x - y), m = Math.floor(a.length / 2);
-    return !a.length ? 0 : a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
-}
 const VINCULO_TOKEN_EQUIVALENTE = {
     MORANGO: "FRESA", MORANGOS: "FRESA", FRESAS: "FRESA", MELANCIA: "SANDIA", MELANCIAS: "SANDIA",
     FRAMBOESA: "FRAMBUESA", FRAMBOESAS: "FRAMBUESA", MACA: "MANZANA", MACAS: "MANZANA", MANZANAS: "MANZANA",
@@ -3378,38 +3322,438 @@ function VinculosCompraV38({ itens, balas, produtos, vinculosDoc }) {
                 !visiveis.length && h25("tr", null, h25("td", { colSpan: 6, style: { textAlign: "center", padding: 24 } }, filtro === "pendentes" ? "Todos os nomes foram vinculados." : filtro === "semcompra" ? "Todos os vínculos apontam para produtos à venda no portal." : "Nenhum nome encontrado neste filtro."))))));
 }
 
+/* ══ V62: MOVIMENTO DE ESTOQUE — entradas, análise semanal, contagem simples e painel das balas ══
+   Regra da análise: TINHA (contagem completa anterior) + ENTROU (entradas lançadas) − TEM (contagem completa atual) = SAIU.
+   Entrada lançada no mesmo dia de uma contagem conta como recebida ANTES dessa contagem. */
+const COBERTURA_CONTAGEM_COMPLETA62 = 0.4;
+const TOLERANCIA62 = { item: 1, bala: 0.15 };
+const MARKUP_GRANEL62 = 4.42;
+function chave62(tipo, nome) { return `${tipo}::${nome}`; }
+function presente62(v) { return String(v ?? "").trim() !== ""; }
+function diasEntre62(a, b) { return Math.max(1, Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 86400000)); }
+function mediana62(valores) { const s = valores.filter(Number.isFinite).sort((a, b) => a - b); if (!s.length) return 0; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function lerNumero62(texto, decimais) {
+    const t = String(texto ?? "").trim().replace(/\s/g, "");
+    if (!t) return null;
+    let normal = t.replace(",", ".");
+    if (/^\d{1,3}(\.\d{3})+$/.test(t) && !decimais) normal = t.replace(/\./g, "");
+    if (!/^\d*\.?\d+$/.test(normal)) return NaN;
+    const n = Number(normal);
+    if (!Number.isFinite(n) || n < 0) return NaN;
+    if (!decimais && !Number.isInteger(n)) return NaN;
+    return n;
+}
+function formatarQtd62(v, tipo) { const n = Number(v) || 0; return tipo === "bala" ? kgF(n) : `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} un`; }
+function formatarRitmo62(v, tipo) { const n = Number(v) || 0; return tipo === "bala" ? `${n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg` : `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} un`; }
+
+function nomesDoProduto62(tipo, nome, vinculos) { const v = (vinculos || {})[chave62(tipo, nome)]; return [...new Set([nome, ...((v && v.aliases) || [])].filter(Boolean))]; }
+function primeiroValor62(grupo, nomes) { for (const n of nomes) { const v = grupo?.[n]; if (presente62(v)) return v; } return undefined; }
+// Estoque de um produto numa contagem: itens em unidades; balas em kg (líquido nos baleiros + pacotes fechados × kg por pacote).
+function estoqueNaContagem62(tipo, dados, nomes, fatorKgPacote) {
+    if (!dados) return { presente: false, valor: 0 };
+    if (tipo === "item") { const v = primeiroValor62(dados.itens, nomes); return { presente: presente62(v), valor: num(v) }; }
+    const baleiros = primeiroValor62(dados.baleiros, nomes), bruto = primeiroValor62(dados.pesosBrutos, nomes), pesos = primeiroValor62(dados.pesos, nomes), pacotes = primeiroValor62(dados.pacotes, nomes);
+    const presente = [baleiros, bruto, pesos, pacotes].some(presente62);
+    const liquido = presente62(baleiros) || presente62(bruto) ? pesoLiquidoBala25(bruto, baleiros) : num(pesos);
+    const fechados = num(pacotes) * (fatorKgPacote > 0 ? fatorKgPacote : 0);
+    return { presente, valor: liquido + fechados, semFator: num(pacotes) > 0 && !(fatorKgPacote > 0) };
+}
+
+function useHistoricoEstoque62() {
+    const [estado, setEstado] = useState({ carregando: true, erro: "", itensDocs: [], balasDocs: [], entradas: [], vendasPorDia: {}, perdasPorDia: {} });
+    const [versao, setVersao] = useState(0);
+    useEffect(() => { let ativo = true; (async () => {
+        setEstado(e => ({ ...e, carregando: true, erro: "" }));
+        try {
+            const [i, b, ent, ven, desp, cons] = await Promise.all(["fini_estoque_quiosque", "fini_balas_kg", "fini_entradas_estoque", "fini_vendas_diarias", "fini_desperdicio", "fini_consumo"].map(c => db.collection(c).get()));
+            const docs = snap => snap.docs.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d.id)).map(d => ({ data: d.id, dados: d.data(), rascunho: d.data().rascunho === true })).sort((a, b) => a.data.localeCompare(b.data));
+            const entradas = ent.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.removido && /^\d{4}-\d{2}-\d{2}$/.test(String(x.data || ""))).sort((a, b) => String(a.data).localeCompare(String(b.data)));
+            const vendasPorDia = {};
+            ven.docs.forEach(d => { if (!/^\d{4}-\d{2}$/.test(d.id)) return; Object.entries(d.data().dias || {}).forEach(([dd, v]) => { vendasPorDia[`${d.id}-${String(dd).padStart(2, "0")}`] = num(v && v.vendas); }); });
+            const perdasPorDia = {};
+            [desp, cons].forEach(snap => snap.docs.forEach(d => (d.data().entradas || []).forEach(x => { const kg = String(x.unidade || x.tipo || "").toLowerCase() === "kg" ? num(x.peso || x.quantidade || x.qtd) : 0; if (kg > 0 && x.data) perdasPorDia[x.data] = (perdasPorDia[x.data] || 0) + kg; })));
+            if (ativo) setEstado({ carregando: false, erro: "", itensDocs: docs(i), balasDocs: docs(b), entradas, vendasPorDia, perdasPorDia });
+        } catch (e) { console.error("Erro ao carregar histórico de estoque", e); if (ativo) setEstado(s => ({ ...s, carregando: false, erro: "Não foi possível carregar o histórico das contagens. Verifique a internet." })); }
+    })(); return () => { ativo = false; }; }, [versao]);
+    return { ...estado, recarregar: () => setVersao(v => v + 1) };
+}
+
+// Motor da análise. Devolve, por produto: série das contagens completas, movimentos semana a semana com alertas,
+// consumo típico por semana (mediana das semanas válidas), estoque atual (última contagem completa + entradas depois dela).
+function analisarEstoque62({ hist, itens, balas, vinculos }) {
+    const lista = [...itens.map(nome => ({ tipo: "item", nome, cat: "Itens" })), ...balas.flatMap(c => c.itens.map(nome => ({ tipo: "bala", nome, cat: c.cat })))];
+    const fatorDe = p => p.tipo === "bala" ? num(((vinculos || {})[chave62(p.tipo, p.nome)] || {}).fator) : 0;
+    const contagens = {}, avisos = { pendentes: [], parciais: [] };
+    for (const tipo of ["item", "bala"]) {
+        const docs = tipo === "item" ? hist.itensDocs : hist.balasDocs, produtosTipo = lista.filter(p => p.tipo === tipo);
+        const completas = [];
+        docs.forEach(d => {
+            const preenchidos = produtosTipo.filter(p => estoqueNaContagem62(tipo, d.dados, nomesDoProduto62(tipo, p.nome, vinculos), fatorDe(p)).presente).length;
+            const completa = produtosTipo.length && preenchidos / produtosTipo.length >= COBERTURA_CONTAGEM_COMPLETA62;
+            if (d.rascunho) { if (completa) avisos.pendentes.push({ tipo, data: d.data }); return; }
+            if (completa) completas.push(d); else if (preenchidos) avisos.parciais.push({ tipo, data: d.data, preenchidos });
+        });
+        contagens[tipo] = completas;
+    }
+    const entradasDe = (p, de, ate) => (hist.entradas || []).filter(e => e.tipo === p.tipo && nomesDoProduto62(p.tipo, p.nome, vinculos).includes(e.nome) && e.data > de && (!ate || e.data <= ate)).reduce((s, e) => s + num(e.quantidade), 0);
+    const produtos = {};
+    for (const p of lista) {
+        const nomes = nomesDoProduto62(p.tipo, p.nome, vinculos), fator = fatorDe(p), tol = TOLERANCIA62[p.tipo];
+        const serie = contagens[p.tipo].map(d => ({ data: d.data, ...estoqueNaContagem62(p.tipo, d.dados, nomes, fator) }));
+        const movimentos = [];
+        for (let k = 1; k < serie.length; k++) {
+            const a = serie[k - 1], b = serie[k];
+            if (!a.presente && !b.presente) continue;
+            const entrou = entradasDe(p, a.data, b.data), dias = diasEntre62(a.data, b.data);
+            if (!b.presente) { movimentos.push({ de: a.data, ate: b.data, dias, tinha: a.valor, entrou, tem: null, saiu: null, alerta: "naoContado" }); continue; }
+            if (!a.presente) { movimentos.push({ de: a.data, ate: b.data, dias, tinha: null, entrou, tem: b.valor, saiu: null, alerta: "semAnterior" }); continue; }
+            const saiu = a.valor + entrou - b.valor;
+            movimentos.push({ de: a.data, ate: b.data, dias, tinha: a.valor, entrou, tem: b.valor, saiu, ritmo: saiu * 7 / dias, alerta: saiu < -(tol + a.valor * 0.05) ? "negativo" : null });
+        }
+        // Consumo típico em duas passadas: mediana das semanas sem alerta; depois marca as muito acima (> 3× típico) e recalcula.
+        let validos = movimentos.filter(m => m.saiu !== null && !m.alerta);
+        let tipico = mediana62(validos.slice(-8).map(m => Math.max(0, m.ritmo)));
+        movimentos.forEach(m => { if (m.saiu !== null && !m.alerta && validos.length >= 3 && tipico > 0 && m.ritmo > tipico * 3 + tol * 2) m.alerta = "alto"; });
+        validos = movimentos.filter(m => m.saiu !== null && !m.alerta);
+        tipico = mediana62(validos.slice(-8).map(m => Math.max(0, m.ritmo)));
+        const ultimaCompleta = serie.length ? serie[serie.length - 1] : null, ultimaComProduto = [...serie].reverse().find(s => s.presente) || null;
+        const naoContado = !!ultimaCompleta && !ultimaCompleta.presente;
+        const entrouDepois = ultimaComProduto ? entradasDe(p, ultimaComProduto.data, null) : 0;
+        const atual = ultimaComProduto && !naoContado ? ultimaComProduto.valor + entrouDepois : null;
+        const recentes = validos.slice(-4), anteriores = validos.slice(-8, -4);
+        const media = l => l.length ? l.reduce((s, m) => s + Math.max(0, m.ritmo), 0) / l.length : 0;
+        const tendencia = recentes.length >= 2 && anteriores.length >= 2 && media(anteriores) > 0 ? media(recentes) / media(anteriores) - 1 : null;
+        produtos[chave62(p.tipo, p.nome)] = { ...p, fator, serie, movimentos, semanasValidas: validos.length, consumoSemanal: tipico, atual, dataAtual: ultimaComProduto?.data || "", entrouDepois, naoContado, tendencia, coberturaSemanas: atual !== null && tipico > 0 ? atual / tipico : null, alertasRecentes: movimentos.slice(-4).filter(m => m.alerta === "negativo" || m.alerta === "alto").length, semFator: serie.some(s => s.semFator) };
+    }
+    return { produtos, contagens, avisos };
+}
+
+// Aviso de contagem às cegas: não mostra o número esperado, só pede para contar de novo quando o valor foge muito.
+function avisoContagem62(analise, tipo, nome, data, valor) {
+    if (!analise || valor === null || valor === undefined) return null;
+    const p = analise.produtos[chave62(tipo, nome)], tol = TOLERANCIA62[tipo];
+    if (!p) return null;
+    const anterior = [...p.serie].reverse().find(s => s.presente && s.data < data);
+    if (!anterior) return null;
+    const entrou = p.movimentos && analise ? (analise.__entradasDe ? analise.__entradasDe(p, anterior.data, data) : 0) : 0;
+    const esperadoMax = anterior.valor + entrou;
+    if (valor > esperadoMax * 1.15 + tol * 3) return "Está maior do que o esperado. Conte de novo; se chegou mercadoria, lance em Entradas.";
+    if (p.consumoSemanal > 0 && p.semanasValidas >= 3) {
+        const minimo = esperadoMax - p.consumoSemanal * diasEntre62(anterior.data, data) / 7 * 3 - tol * 3;
+        if (minimo > 0 && valor < minimo) return "Saiu bem mais do que o normal. Conte de novo para confirmar.";
+    }
+    return null;
+}
+function useAnaliseEstoque62(itens, balas) {
+    const hist = useHistoricoEstoque62();
+    const vinculosDoc = useFireDoc("fini_catalogo_compras", "vinculos", { vinculos: {}, coberturaSemanas: "2" });
+    const vinculos = vinculosDoc.data.vinculos || {};
+    const analise = useMemo(() => {
+        if (hist.carregando) return null;
+        const a = analisarEstoque62({ hist, itens, balas, vinculos });
+        a.__entradasDe = (p, de, ate) => (hist.entradas || []).filter(e => e.tipo === p.tipo && nomesDoProduto62(p.tipo, p.nome, vinculos).includes(e.nome) && e.data > de && (!ate || e.data <= ate)).reduce((s, e) => s + num(e.quantidade), 0);
+        return a;
+    }, [hist.carregando, hist.itensDocs, hist.balasDocs, hist.entradas, JSON.stringify(itens), JSON.stringify(balas), JSON.stringify(vinculos)]);
+    return { hist, analise, vinculosDoc };
+}
+
+/* Botões − e + para números pequenos (baleiros, pacotes fechados); o meio aceita digitar. */
+function Passo62({ value, onCommit, ariaLabel }) {
+    const [texto, setTexto] = useState(String(value ?? "")), editando = useRef(false);
+    useEffect(() => { if (!editando.current) setTexto(String(value ?? "")); }, [value]);
+    const n = num(value);
+    const mudar = d => { const v = Math.max(0, n + d); onCommit(String(v)); };
+    const confirmar = () => { editando.current = false; if (!texto.trim()) { if (presente62(value)) onCommit(""); return; } const x = lerNumero62(texto, 0); if (Number.isNaN(x)) { alert("Digite só números inteiros."); setTexto(String(value ?? "")); return; } if (String(x) !== String(value ?? "")) onCommit(String(x)); };
+    return h25("div", { className: "passo62" },
+        h25("button", { type: "button", className: "passo62-btn", "aria-label": `Diminuir ${String(ariaLabel || "").toLowerCase()}`, disabled: !(n > 0), onClick: () => mudar(-1) }, "−"),
+        h25("input", { className: "inp num passo62-num", type: "text", inputMode: "numeric", value: texto, placeholder: "0", "aria-label": ariaLabel, onFocus: e => { editando.current = true; e.target.select(); }, onChange: e => setTexto(e.target.value), onBlur: confirmar, onKeyDown: e => { if (e.key === "Enter") e.currentTarget.blur(); } }),
+        h25("button", { type: "button", className: "passo62-btn", "aria-label": `Aumentar ${String(ariaLabel || "").toLowerCase()}`, onClick: () => mudar(1) }, "+"));
+}
+/* Campo de contagem: digita o TOTAL. "+" abre a conta por partes (8 + 3 = 11), cada parte com × para apagar. */
+function CampoTotalPartes62({ value, partes, onCommit, decimais = 0, ariaLabel, placeholder, unidade, rotuloParte = "parte", rotuloBotao = "+" }) {
+    const lista = Array.isArray(partes) ? partes.filter(presente62) : [];
+    const [texto, setTexto] = useState(String(value ?? "")), [aberto, setAberto] = useState(false), [nova, setNova] = useState("");
+    const editando = useRef(false), novaRef = useRef(null);
+    useEffect(() => { if (!editando.current) setTexto(String(value ?? "")); }, [value]);
+    const fmt = n => fmtCalcValor(n, decimais, decimais > 0);
+    const soma = l => l.reduce((s, x) => s + num(x), 0);
+    const invalido = () => alert(decimais ? "Digite só números. Ex.: 2,350" : "Digite só números inteiros. Ex.: 12");
+    const confirmar = () => {
+        editando.current = false;
+        if (lista.length) { setTexto(String(value ?? "")); return; }
+        if (!texto.trim()) { if (presente62(value)) onCommit("", []); return; }
+        const n = lerNumero62(texto, decimais);
+        if (Number.isNaN(n)) { invalido(); setTexto(String(value ?? "")); return; }
+        const v = fmt(n);
+        setTexto(v);
+        if (v !== String(value ?? "")) onCommit(v, []);
+    };
+    const somarParte = () => {
+        const n = lerNumero62(nova, decimais);
+        if (n === null) return;
+        if (Number.isNaN(n)) { invalido(); return; }
+        const base = lista.length ? lista : (presente62(value) ? [String(value)] : []);
+        const l = [...base, fmt(n)];
+        onCommit(fmt(soma(l)), l);
+        setNova("");
+        if (novaRef.current) novaRef.current.focus();
+    };
+    const tirarParte = i => { const l = lista.filter((_, j) => j !== i); onCommit(l.length ? fmt(soma(l)) : "", l); };
+    const abrir = () => { setAberto(true); setTimeout(() => novaRef.current && novaRef.current.focus(), 0); };
+    return h25("div", { className: "campo62" },
+        h25("div", { className: "campo62-linha" },
+            h25("input", { className: `inp num campo62-total${lista.length ? " com-partes" : ""}`, type: "text", inputMode: decimais ? "decimal" : "numeric", value: lista.length ? String(value ?? "") : texto, readOnly: lista.length > 0, placeholder, "aria-label": ariaLabel, title: lista.length ? "Total somado das partes. Toque em + para ver ou apagar uma parte." : "Digite o total contado. Digitar de novo troca o número.",
+                onFocus: e => { if (lista.length) { abrir(); return; } editando.current = true; e.target.select(); }, onChange: e => setTexto(e.target.value), onBlur: confirmar, onKeyDown: e => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setTexto(String(value ?? "")); editando.current = false; e.currentTarget.blur(); } } }),
+            unidade && h25("span", { className: "un" }, unidade),
+            h25("button", { type: "button", className: `campo62-mais${aberto ? " on" : ""}`, "aria-label": `Somar em partes: ${String(ariaLabel || "").toLowerCase()}`, title: "Contou em lugares diferentes? Some as partes aqui", onClick: () => aberto ? setAberto(false) : abrir() }, aberto ? "✓" : rotuloBotao)),
+        aberto && h25("div", { className: "campo62-partes", role: "group", "aria-label": `Partes de ${ariaLabel}` },
+            lista.length > 0 && h25("div", { className: "campo62-chips" }, lista.map((x, i) => h25("button", { key: i, type: "button", className: "campo62-chip", title: "Apagar esta parte", "aria-label": `Apagar ${rotuloParte} ${i + 1}: ${x}`, onClick: () => tirarParte(i) }, x, h25("b", null, "×")))),
+            h25("div", { className: "campo62-nova" },
+                h25("input", { ref: novaRef, className: "inp num", type: "text", inputMode: decimais ? "decimal" : "numeric", value: nova, placeholder: `${lista.length + 1}ª ${rotuloParte}`, "aria-label": `Próxima ${rotuloParte} de ${ariaLabel}`, onChange: e => setNova(e.target.value), onKeyDown: e => { if (e.key === "Enter") { e.preventDefault(); somarParte(); } } }),
+                h25("button", { type: "button", className: "btn primary sm", onClick: somarParte }, "Somar")),
+            h25("div", { className: "campo62-conta" }, lista.length ? `${lista.join(" + ")} = ${String(value ?? "")}` : `Digite cada ${rotuloParte} e toque em Somar.`)));
+}
+function AvisoContagem62({ aviso, confirmado, onConfirmar }) {
+    if (!aviso || confirmado) return null;
+    return h25("div", { className: "aviso62", role: "status" }, h25("span", null, "⚠ ", aviso), h25("button", { type: "button", className: "btn ghost sm", onClick: onConfirmar }, "Recontei, está certo"));
+}
+
+/* ══ ENTRADAS ══ */
+function novoIdEntrada62() { return `ent_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
+async function lancarEntradas62(lista, origem) {
+    for (const e of lista) await salvarDocumentoSeguro("fini_entradas_estoque", e.id || novoIdEntrada62(), { ...e, criadoEm: new Date().toISOString(), removido: false, versao: FINI_BUILD }, origem);
+}
+function EntradasV62({ itens, balas }) {
+    const { hist, vinculosDoc } = useAnaliseEstoque62(itens, balas);
+    const catalogo = useFireDoc("fini_catalogo_compras", "atual", { produtos: D_CATALOGO_COMPRA });
+    const produtosCat = Array.isArray(catalogo.data.produtos) ? catalogo.data.produtos : [];
+    const vinculos = vinculosDoc.data.vinculos || {};
+    const [pedidos, setPedidos] = useState([]), [carregandoPedidos, setCarregandoPedidos] = useState(true), [recebendo, setRecebendo] = useState(null), [salvando, setSalvando] = useState(false);
+    const [form, setForm] = useState({ data: HOJE, tipo: "item", nome: "", quantidade: "", unidadeBala: "pacotes", obs: "" });
+    const carregarPedidos = async () => { setCarregandoPedidos(true); try { const s = await db.collection("fini_pedidos_enviados").get(); setPedidos(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)))); } catch (e) { console.error(e); } setCarregandoPedidos(false); };
+    useEffect(() => { carregarPedidos(); }, []);
+    const nomesTipo = form.tipo === "item" ? itens : balas.flatMap(c => c.itens);
+    const fatorBala = nome => num(((vinculos)[chave62("bala", nome)] || {}).fator);
+    const destinosDoProduto = catalogoId => Object.values(vinculos).filter(v => String(v.catalogoId) === String(catalogoId) && (v.tipo === "item" ? itens.includes(v.nomeContagem) : balas.some(c => c.itens.includes(v.nomeContagem))));
+    const quantidadeContagem = (linha, produto, destino) => {
+        if (!destino) return "";
+        if (destino.tipo === "bala") { const f = num(destino.fator); return f > 0 ? fmtCalcValor(linha.quantidade * f, 3, true) : ""; }
+        const d = produto ? dadosUnitariosCompra(produto) : null;
+        return String(produto && /valor\s+unit/i.test(produto.nome || "") ? linha.quantidade * d.unidadesPorCompra : linha.quantidade);
+    };
+    const abrirRecebimento = p => setRecebendo({ pedido: p, data: HOJE, linhas: (p.itens || []).map(l => { const produto = produtosCat.find(x => String(x.id) === String(l.catalogoId)), destinos = destinosDoProduto(l.catalogoId), destino = destinos[0] || null; return { ...l, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: quantidadeContagem(l, produto, destino) }; }) });
+    const confirmarRecebimento = async () => {
+        const r = recebendo, linhasOk = r.linhas.filter(l => l.destinoChave && num(l.qtd) > 0);
+        if (!linhasOk.length) { alert("Escolha para qual produto da contagem vai cada item e a quantidade recebida."); return; }
+        if (!confirm(`Lançar ${linhasOk.length} entrada(s) em ${fmtD(r.data)}?`)) return;
+        setSalvando(true);
+        try {
+            await lancarEntradas62(linhasOk.map((l, i) => { const [tipo, ...resto] = l.destinoChave.split("::"); return { id: `ent_${r.pedido.id}_${i}`, data: r.data, tipo, nome: resto.join("::"), quantidade: num(l.qtd), unidade: tipo === "bala" ? "kg" : "un", pacotes: tipo === "bala" ? num(l.quantidade) : null, origem: "pedido", pedidoId: r.pedido.id, catalogoId: String(l.catalogoId), produtoPortal: l.nome || "", obs: "" }; }), "ENTRADA_PEDIDO");
+            await salvarDocumentoSeguro("fini_pedidos_enviados", r.pedido.id, { status: "recebido", recebidoEm: new Date().toISOString(), dataRecebimento: r.data }, "PEDIDO_RECEBIDO");
+            setRecebendo(null); await carregarPedidos(); hist.recarregar();
+        } catch (e) { alert(`Não foi possível lançar as entradas. ${e.message || ""}`); }
+        setSalvando(false);
+    };
+    const quantidadeFormKg = () => form.tipo === "bala" && form.unidadeBala === "pacotes" ? num(String(form.quantidade).replace(",", ".")) * fatorBala(form.nome) : num(String(form.quantidade).replace(",", "."));
+    const salvarAvulsa = async () => {
+        if (!form.nome || !nomesTipo.includes(form.nome)) { alert("Escolha o produto na lista."); return; }
+        const q = lerNumero62(form.quantidade, form.tipo === "bala" && form.unidadeBala === "kg" ? 3 : 0);
+        if (!q || Number.isNaN(q)) { alert(form.tipo === "bala" && form.unidadeBala === "kg" ? "Digite o peso em kg. Ex.: 2,5" : "Digite a quantidade (número inteiro)."); return; }
+        if (form.tipo === "bala" && form.unidadeBala === "pacotes" && !(fatorBala(form.nome) > 0)) { alert("Essa bala ainda não tem 'kg por pacote' no vínculo. Lance em kg ou confirme o vínculo no Catálogo."); return; }
+        const kgOuUn = quantidadeFormKg();
+        if (!confirm(`Lançar entrada de ${form.tipo === "bala" ? kgF(kgOuUn) : `${kgOuUn} un`} de ${form.nome} em ${fmtD(form.data)}?`)) return;
+        setSalvando(true);
+        try {
+            await lancarEntradas62([{ data: form.data, tipo: form.tipo, nome: form.nome, quantidade: kgOuUn, unidade: form.tipo === "bala" ? "kg" : "un", pacotes: form.tipo === "bala" && form.unidadeBala === "pacotes" ? num(form.quantidade) : null, origem: "avulsa", obs: form.obs.trim() }], "ENTRADA_AVULSA");
+            setForm(f => ({ ...f, nome: "", quantidade: "", obs: "" })); hist.recarregar();
+        } catch (e) { alert(`Não foi possível lançar. ${e.message || ""}`); }
+        setSalvando(false);
+    };
+    const desfazer = async e => {
+        if (!confirm(`Desfazer a entrada de ${formatarQtd62(e.quantidade, e.tipo)} de ${e.nome} (${fmtD(e.data)})?`)) return;
+        await salvarDocumentoSeguro("fini_entradas_estoque", e.id, { removido: true, removidoEm: new Date().toISOString() }, "ENTRADA_DESFEITA");
+        hist.recarregar();
+    };
+    const recentes = [...(hist.entradas || [])].reverse().slice(0, 80);
+    const pendentes = pedidos.filter(p => p.status !== "recebido");
+    return h25(React.Fragment, null,
+        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Entradas no estoque"), h25("div", { className: "hsub" }, "Tudo que chega na loja: pedido do portal ou compra avulsa. Sem entrada, a análise acha que o produto apareceu do nada."))),
+        h25("div", { className: "entradas62-grid" },
+            h25("section", { className: "panel entradas62-box" },
+                h25("h2", { className: "box62-titulo" }, "📦 Pedidos enviados ao portal"),
+                carregandoPedidos ? h25("p", { className: "clean-note" }, "Carregando…") : !pendentes.length ? h25("p", { className: "clean-note" }, "Nenhum pedido aguardando chegada. Os pedidos enviados pelo Catálogo aparecem aqui.") :
+                    pendentes.map(p => h25("div", { key: p.id, className: "pedido62" }, h25("div", null, h25("b", null, `Pedido de ${fmtD(String(p.criadoEm || "").slice(0, 10))}`), h25("div", { className: "pmini" }, `${(p.itens || []).length} produto(s) · ${brl(p.valor)}`)), h25("button", { className: "btn primary sm", onClick: () => abrirRecebimento(p) }, "Recebi")))),
+            h25("section", { className: "panel entradas62-box" },
+                h25("h2", { className: "box62-titulo" }, "✍️ Entrada avulsa"),
+                h25("div", { className: "form62" },
+                    h25("div", { className: "field" }, h25("label", null, "Data que chegou"), h25("input", { className: "inp", type: "date", value: form.data, max: HOJE, onChange: e => setForm(f => ({ ...f, data: e.target.value })) })),
+                    h25("div", { className: "field" }, h25("label", null, "Tipo"), h25("div", { className: "view-switch tipo62" }, h25("button", { className: form.tipo === "item" ? "on" : "", onClick: () => setForm(f => ({ ...f, tipo: "item", nome: "" })) }, "Item"), h25("button", { className: form.tipo === "bala" ? "on" : "", onClick: () => setForm(f => ({ ...f, tipo: "bala", nome: "" })) }, "Bala"))),
+                    h25("div", { className: "field form62-largo" }, h25("label", { htmlFor: "entrada62-produto" }, "Produto"), h25("input", { id: "entrada62-produto", className: "inp", list: "entrada62-lista", value: form.nome, placeholder: "Digite e escolha", onChange: e => setForm(f => ({ ...f, nome: e.target.value })) }), h25("datalist", { id: "entrada62-lista" }, nomesTipo.map(n => h25("option", { key: n, value: n })))),
+                    form.tipo === "bala" && h25("div", { className: "field" }, h25("label", null, "Medida"), h25("div", { className: "view-switch tipo62" }, h25("button", { className: form.unidadeBala === "pacotes" ? "on" : "", onClick: () => setForm(f => ({ ...f, unidadeBala: "pacotes" })) }, "Pacotes"), h25("button", { className: form.unidadeBala === "kg" ? "on" : "", onClick: () => setForm(f => ({ ...f, unidadeBala: "kg" })) }, "kg"))),
+                    h25("div", { className: "field" }, h25("label", { htmlFor: "entrada62-qtd" }, form.tipo === "item" ? "Quantidade (un)" : form.unidadeBala === "kg" ? "Peso (kg)" : "Pacotes"), h25("input", { id: "entrada62-qtd", className: "inp num", inputMode: form.tipo === "bala" && form.unidadeBala === "kg" ? "decimal" : "numeric", value: form.quantidade, onChange: e => setForm(f => ({ ...f, quantidade: e.target.value })) }),
+                        form.tipo === "bala" && form.unidadeBala === "pacotes" && form.nome && h25("small", { className: "clean-note" }, fatorBala(form.nome) > 0 ? `= ${kgF(quantidadeFormKg())} (${kgF(fatorBala(form.nome))} por pacote)` : "Sem kg por pacote no vínculo: lance em kg")),
+                    h25("div", { className: "field form62-largo" }, h25("label", null, "Observação"), h25("input", { className: "inp", value: form.obs, placeholder: "Ex.: compra no atacado", onChange: e => setForm(f => ({ ...f, obs: e.target.value })) })),
+                    h25("button", { className: "btn primary", disabled: salvando, onClick: salvarAvulsa }, salvando ? "Salvando…" : "Lançar entrada")))),
+        h25("div", { className: "cat" }, h25("span", null, "Últimas entradas"), h25("span", { className: "ct" }, hist.carregando ? "carregando…" : `${(hist.entradas || []).length} no total`)),
+        h25("div", { className: "panel table-wrap" }, h25("table", { className: "tabela62" },
+            h25("thead", null, h25("tr", null, h25("th", null, "Data"), h25("th", null, "Produto"), h25("th", { className: "num" }, "Quantidade"), h25("th", null, "Origem"), h25("th", null, ""))),
+            h25("tbody", null, recentes.map(e => h25("tr", { key: e.id }, h25("td", null, fmtD(e.data)), h25("td", null, e.nome, e.obs && h25("div", { className: "pmini" }, e.obs)), h25("td", { className: "num" }, formatarQtd62(e.quantidade, e.tipo), e.pacotes ? h25("div", { className: "pmini" }, `${e.pacotes} pct.`) : null), h25("td", null, e.origem === "pedido" ? "Pedido portal" : "Avulsa"), h25("td", { className: "count-action" }, h25("button", { className: "btn ghost sm", onClick: () => desfazer(e) }, "Desfazer")))),
+                !recentes.length && h25("tr", null, h25("td", { colSpan: 5, className: "vazio62" }, "Nenhuma entrada lançada ainda."))))),
+        recebendo && h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget && !salvando) setRecebendo(null); } }, h25("div", { className: "mbox modal62", role: "dialog", "aria-label": "Receber pedido" },
+            h25("h2", null, "📦 Receber pedido"),
+            h25("p", { className: "clean-note" }, "Confira o que chegou de verdade. Ajuste a quantidade se veio diferente; deixe 0 no que não veio."),
+            h25("div", { className: "field" }, h25("label", null, "Data que chegou"), h25("input", { className: "inp", type: "date", value: recebendo.data, max: HOJE, onChange: e => setRecebendo(r => ({ ...r, data: e.target.value })) })),
+            h25("div", { className: "mscroll receber62" }, recebendo.linhas.map((l, i) => h25("div", { key: i, className: "receber62-linha" },
+                h25("div", null, h25("b", null, l.nome || l.produto?.nome || `Código ${l.catalogoId}`), h25("div", { className: "pmini" }, `Pedido: ${l.quantidade} no portal`)),
+                h25("select", { className: "inp", value: l.destinoChave, "aria-label": `Produto da contagem para ${l.nome}`, onChange: e => setRecebendo(r => { const linhas = [...r.linhas]; const [tipo, ...nm] = e.target.value.split("::"); const destino = e.target.value ? { tipo, nomeContagem: nm.join("::"), fator: ((vinculos)[e.target.value] || {}).fator } : null; linhas[i] = { ...l, destinoChave: e.target.value, qtd: quantidadeContagem(l, l.produto, destino) }; return { ...r, linhas }; }) },
+                    h25("option", { value: "" }, "Escolha o produto da contagem"),
+                    (l.destinos.length ? l.destinos : Object.values(vinculos)).map(v => h25("option", { key: chave62(v.tipo, v.nomeContagem), value: chave62(v.tipo, v.nomeContagem) }, `${v.tipo === "bala" ? "Bala" : "Item"} · ${v.nomeContagem}`))),
+                h25("div", { className: "receber62-qtd" }, h25("input", { className: "inp num", inputMode: "decimal", value: l.qtd, "aria-label": `Quantidade recebida de ${l.nome}`, onChange: e => setRecebendo(r => { const linhas = [...r.linhas]; linhas[i] = { ...l, qtd: e.target.value }; return { ...r, linhas }; }) }), h25("span", { className: "un" }, l.destinoChave.startsWith("bala::") ? "kg" : "un"))))),
+            h25("div", { className: "ma" }, h25("button", { className: "btn ghost", disabled: salvando, onClick: () => setRecebendo(null) }, "Cancelar"), h25("button", { className: "btn primary", disabled: salvando, onClick: confirmarRecebimento }, salvando ? "Lançando…" : "Lançar entradas")))));
+}
+
+/* ══ ANÁLISE SEMANA A SEMANA ══ */
+function AnaliseSemanalV62({ itens, balas, onCorrigir }) {
+    const { hist, analise } = useAnaliseEstoque62(itens, balas);
+    const custos = useValorizacaoCatalogo25();
+    const [tipo, setTipo] = useState("item"), [ate, setAte] = useState(""), [filtro, setFiltro] = useState("todos"), [busca, setBusca] = useState("");
+    const datas = analise ? analise.contagens[tipo].map(d => d.data) : [];
+    const semanas = datas.slice(1).map((d, i) => ({ de: datas[i], ate: d })).reverse();
+    const semana = semanas.find(s => s.ate === ate) || semanas[0];
+    const termo = buscaNormalizada25(busca);
+    const linhas = !analise || !semana ? [] : Object.values(analise.produtos).filter(p => p.tipo === tipo).map(p => ({ p, m: p.movimentos.find(m => m.de === semana.de && m.ate === semana.ate) })).filter(x => x.m && (!termo || buscaNormalizada25(`${x.p.cat} ${x.p.nome}`).includes(termo)));
+    const custoSaida = (p, saiu) => saiu > 0 ? (p.tipo === "item" ? custos.custoItem(p.nome, saiu).valor : custos.custoBala(p.nome, saiu, 0).valor) : 0;
+    const visiveis = linhas.filter(x => filtro === "todos" || (filtro === "alertas" ? !!x.m.alerta : filtro === "entradas" ? x.m.entrou > 0 : true)).sort((a, b) => (!!b.m.alerta - !!a.m.alerta) || (num(b.m.saiu) - num(a.m.saiu)));
+    const totalSaiu = linhas.reduce((s, x) => s + Math.max(0, num(x.m.saiu)), 0), totalEntrou = linhas.reduce((s, x) => s + num(x.m.entrou), 0), alertas = linhas.filter(x => x.m.alerta).length;
+    const custoTotal = linhas.reduce((s, x) => s + (custoSaida(x.p, num(x.m.saiu)) || 0), 0);
+    const vendasPeriodo = semana ? Object.entries(hist.vendasPorDia || {}).filter(([d]) => d > semana.de && d <= semana.ate).reduce((s, [, v]) => s + v, 0) : 0;
+    const perdasPeriodo = semana ? Object.entries(hist.perdasPorDia || {}).filter(([d]) => d > semana.de && d <= semana.ate).reduce((s, [, v]) => s + v, 0) : 0;
+    const textoAlerta = m => m.alerta === "negativo" ? "Sobrou mais do que tinha + entrou: falta lançar entrada ou a contagem errou" : m.alerta === "alto" ? "Saiu muito mais que o normal: conferir contagem ou perda" : m.alerta === "naoContado" ? "Não foi contado nesta semana" : m.alerta === "semAnterior" ? "Não tinha contagem na semana anterior" : "";
+    const pendentes = analise ? analise.avisos.pendentes.filter(x => x.tipo === tipo) : [];
+    return h25(React.Fragment, null,
+        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Semana a semana"), h25("div", { className: "hsub" }, "Tinha + entrou − tem = saiu. Só usa contagens completas e salvas."))),
+        hist.erro && h25("div", { className: "errmsg" }, hist.erro),
+        pendentes.length > 0 && h25("div", { className: "aviso62 bloco" }, h25("span", null, `⚠ Contagem de ${pendentes.map(x => fmtD(x.data)).join(", ")} não foi salva e ficou fora da análise. Abra a data em ${tipo === "item" ? "Itens" : "Balas"} e toque em Salvar o dia.`)),
+        h25("div", { className: "toolbar" },
+            h25("div", { className: "view-switch", role: "group", "aria-label": "Tipo" }, h25("button", { className: tipo === "item" ? "on" : "", onClick: () => { setTipo("item"); setAte(""); } }, "Itens"), h25("button", { className: tipo === "bala" ? "on" : "", onClick: () => { setTipo("bala"); setAte(""); } }, "Balas")),
+            h25("div", { className: "field" }, h25("label", { htmlFor: "semana62" }, "Semana"), h25("select", { id: "semana62", className: "inp", value: semana ? semana.ate : "", onChange: e => setAte(e.target.value) }, semanas.map(s => h25("option", { key: s.ate, value: s.ate }, `${fmtD(s.de)} → ${fmtD(s.ate)}`)))),
+            h25("div", { className: "field search" }, h25("label", { htmlFor: "busca62" }, "Buscar"), h25("input", { id: "busca62", className: "inp", value: busca, placeholder: "Nome do produto", onChange: e => setBusca(e.target.value) })),
+            h25("div", { className: "chips62", role: "group", "aria-label": "Filtro" }, [["todos", "Todos"], ["alertas", `Conferir (${alertas})`], ["entradas", "Com entrada"]].map(([k, l]) => h25("button", { key: k, className: `chip62${filtro === k ? " on" : ""}`, onClick: () => setFiltro(k) }, l)))),
+        hist.carregando ? h25("p", { className: "clean-note" }, "Carregando contagens…") : !semana ? h25("p", { className: "clean-note" }, "Ainda não há duas contagens completas salvas para comparar.") : h25(React.Fragment, null,
+            h25("div", { className: "purchase-summary" },
+                h25("div", { className: "purchase-kpi" }, h25("span", null, tipo === "bala" ? "Saiu na semana" : "Unidades que saíram"), h25("strong", null, tipo === "bala" ? kgF(totalSaiu) : totalSaiu.toLocaleString("pt-BR"))),
+                h25("div", { className: "purchase-kpi" }, h25("span", null, "Entrou na semana"), h25("strong", null, tipo === "bala" ? kgF(totalEntrou) : totalEntrou.toLocaleString("pt-BR"))),
+                h25("div", { className: "purchase-kpi" }, h25("span", null, "Custo do que saiu"), h25("strong", null, brl(custoTotal)), vendasPeriodo > 0 && h25("small", { className: "clean-note" }, `Vendas do período ${brl(vendasPeriodo)}`)),
+                h25("div", { className: `purchase-kpi${alertas ? " alerta" : ""}` }, h25("span", null, "Para conferir"), h25("strong", null, alertas.toLocaleString("pt-BR")), tipo === "bala" && perdasPeriodo > 0 && h25("small", { className: "clean-note" }, `Perdas/consumo registrados: ${kgF(perdasPeriodo)}`))),
+            h25("div", { className: "panel table-wrap" }, h25("table", { className: "tabela62 semana62" },
+                h25("thead", null, h25("tr", null, h25("th", null, "Produto"), h25("th", { className: "num" }, "Tinha"), h25("th", { className: "num" }, "Entrou"), h25("th", { className: "num" }, "Tem"), h25("th", { className: "num" }, "Saiu"), h25("th", { className: "num" }, "Normal/sem."), h25("th", null, "Situação"))),
+                h25("tbody", null, visiveis.map(({ p, m }) => h25("tr", { key: p.nome, className: m.alerta === "negativo" || m.alerta === "alto" ? "linha62-alerta" : "" },
+                    h25("td", null, h25("b", null, p.nome), tipo === "bala" && h25("span", { className: "pmini" }, ` · ${p.cat}`)),
+                    h25("td", { className: "num" }, m.tinha === null ? "—" : formatarQtd62(m.tinha, tipo)),
+                    h25("td", { className: "num" }, m.entrou ? `+${formatarQtd62(m.entrou, tipo)}` : "—"),
+                    h25("td", { className: "num" }, m.tem === null ? "—" : formatarQtd62(m.tem, tipo)),
+                    h25("td", { className: `num ${num(m.saiu) < 0 ? "d-neg" : "d-pos"}` }, m.saiu === null ? "—" : formatarQtd62(m.saiu, tipo)),
+                    h25("td", { className: "num" }, p.semanasValidas >= 2 ? formatarRitmo62(p.consumoSemanal, tipo) : "—"),
+                    h25("td", null, m.alerta ? h25("div", { className: "situacao62" }, h25("span", { className: `status62 ${m.alerta === "negativo" || m.alerta === "alto" ? "warn" : "info"}` }, m.alerta === "negativo" ? "⚠ Sobrou" : m.alerta === "alto" ? "⚠ Saiu muito" : "ℹ Sem dado"), h25("small", null, textoAlerta(m)), (m.alerta === "negativo" || m.alerta === "alto") && h25("button", { className: "btn ghost sm", onClick: () => onCorrigir(tipo, p.nome, semana.ate) }, "Abrir contagem")) : h25("span", { className: "status62 ok" }, "✓ OK")))),
+                    !visiveis.length && h25("tr", null, h25("td", { colSpan: 7, className: "vazio62" }, "Nada neste filtro."))))),
+            h25("div", { className: "clean-note nota62" }, "Entrada lançada no mesmo dia da contagem conta como recebida antes dela. \"Normal/sem.\" é a mediana das semanas sem alerta.")));
+}
+
+/* ══ PAINEL DAS BALAS ══ */
+function PainelBalasV62({ itens, balas }) {
+    const { hist, analise } = useAnaliseEstoque62(itens, balas);
+    const custos = useValorizacaoCatalogo25();
+    const [periodo, setPeriodo] = useState(8), [categoria, setCategoria] = useState(""), [escolhida, setEscolhida] = useState("");
+    if (hist.carregando || !analise) return h25(React.Fragment, null, h25("div", { className: "htop" }, h25("h1", null, "Painel das balas")), h25("p", { className: "clean-note" }, hist.erro || "Carregando contagens…"));
+    const todas = Object.values(analise.produtos).filter(p => p.tipo === "bala");
+    const ritmoPeriodo = p => { const l = p.movimentos.filter(m => m.saiu !== null && !m.alerta).slice(-periodo); const dias = l.reduce((s, m) => s + m.dias, 0); return dias ? l.reduce((s, m) => s + Math.max(0, m.saiu), 0) * 7 / dias : 0; };
+    const precoKg = p => { const c = custos.custoBala(p.nome, 1, 0); return c.valor || 0; };
+    const dados = todas.map(p => ({ ...p, ritmo: ritmoPeriodo(p), custoKg: precoKg(p) })).map(p => ({ ...p, vendaEstimada: p.ritmo * p.custoKg * MARKUP_GRANEL62 }));
+    const filtradas = dados.filter(p => !categoria || p.cat === categoria);
+    const ranking = [...filtradas].filter(p => p.ritmo > 0).sort((a, b) => b.ritmo - a.ritmo);
+    const maxRitmo = ranking.length ? ranking[0].ritmo : 1;
+    const totalKg = filtradas.reduce((s, p) => s + p.ritmo, 0), totalVenda = filtradas.reduce((s, p) => s + p.vendaEstimada, 0);
+    const categorias = balas.map(c => c.cat);
+    const porCategoria = categorias.map(cat => ({ cat, kg: dados.filter(p => p.cat === cat).reduce((s, p) => s + p.ritmo, 0) })).sort((a, b) => b.kg - a.kg);
+    const maxCat = porCategoria.length ? Math.max(...porCategoria.map(c => c.kg), 0.001) : 1;
+    const top = new Set(ranking.slice(0, Math.max(5, Math.ceil(ranking.length * 0.25))).map(p => p.nome));
+    const acabando = ranking.filter(p => top.has(p.nome) && p.coberturaSemanas !== null && p.coberturaSemanas < 1.5);
+    const emAlta = filtradas.filter(p => p.tendencia !== null && p.tendencia >= 0.3 && p.ritmo > 0.2).sort((a, b) => b.tendencia - a.tendencia);
+    const emQueda = filtradas.filter(p => p.tendencia !== null && p.tendencia <= -0.3).sort((a, b) => a.tendencia - b.tendencia);
+    const paradas = filtradas.filter(p => p.atual !== null && p.atual >= 0.5 && (p.ritmo < 0.15 || (p.coberturaSemanas !== null && p.coberturaSemanas > 8))).sort((a, b) => b.atual - a.atual);
+    const diferencas = filtradas.filter(p => p.alertasRecentes > 0).sort((a, b) => b.alertasRecentes - a.alertasRecentes);
+    const campeaDaCategoria = cat => ranking.find(p => p.cat === cat);
+    const dicas = [];
+    acabando.slice(0, 3).forEach(p => dicas.push({ ic: "🛒", txt: `${p.nome} é campeã e dura só ~${Math.max(0, p.coberturaSemanas).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} semana: incluir no próximo pedido e manter no baleiro da frente.` }));
+    paradas.slice(0, 3).forEach(p => { const c = campeaDaCategoria(p.cat); dicas.push({ ic: "🍬", txt: `${p.nome} está parada (${kgF(p.atual)} no estoque). Ofereça degustação${c && c.nome !== p.nome ? ` e coloque ao lado de ${c.nome}, a que mais vende em ${p.cat}` : ""}.` }); });
+    emAlta.slice(0, 2).forEach(p => dicas.push({ ic: "📈", txt: `${p.nome} vendeu ${Math.round(p.tendencia * 100)}% a mais nas últimas semanas: dê mais espaço ou um baleiro a mais.` }));
+    emQueda.slice(0, 2).forEach(p => dicas.push({ ic: "🔎", txt: `${p.nome} caiu ${Math.abs(Math.round(p.tendencia * 100))}%: confira aparência e validade e troque de posição.` }));
+    if (diferencas.length) dicas.push({ ic: "⚖️", txt: `${diferencas.length} bala(s) com diferença de contagem nas últimas semanas. Veja em Análise › Semana a semana.` });
+    const det = escolhida ? dados.find(p => p.nome === escolhida) : null;
+    const movDet = det ? det.movimentos.filter(m => m.saiu !== null).slice(-12) : [];
+    const maxDet = movDet.length ? Math.max(...movDet.map(m => Math.max(0, m.saiu)), 0.001) : 1;
+    const lista62 = (titulo, itensLista, render, vazio) => h25("section", { className: "panel painel62-lista" }, h25("h2", { className: "box62-titulo" }, titulo), itensLista.length ? h25("ul", null, itensLista.slice(0, 6).map(p => h25("li", { key: p.nome }, h25("button", { type: "button", className: "link62", onClick: () => setEscolhida(p.nome) }, p.nome), h25("span", null, render(p))))) : h25("p", { className: "clean-note" }, vazio));
+    const fmtSem = v => v === null ? "—" : `${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} sem`;
+    return h25(React.Fragment, null,
+        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Painel das balas"), h25("div", { className: "hsub" }, `O que mais sai, o que está parado e o que fazer. Base: ${analise.contagens.bala.length} contagens completas.`))),
+        h25("div", { className: "toolbar" },
+            h25("div", { className: "chips62", role: "group", "aria-label": "Período" }, [4, 8, 12].map(n => h25("button", { key: n, className: `chip62${periodo === n ? " on" : ""}`, onClick: () => setPeriodo(n) }, `${n} semanas`))),
+            h25("div", { className: "chips62 desliza62", role: "group", "aria-label": "Categoria" }, h25("button", { className: `chip62${!categoria ? " on" : ""}`, onClick: () => setCategoria("") }, "Todas"), categorias.map(c => h25("button", { key: c, className: `chip62${categoria === c ? " on" : ""}`, onClick: () => setCategoria(c) }, c)))),
+        h25("div", { className: "purchase-summary" },
+            h25("div", { className: "purchase-kpi" }, h25("span", null, "Sai por semana"), h25("strong", null, kgF(totalKg))),
+            h25("div", { className: "purchase-kpi primary" }, h25("span", null, "Venda estimada/semana"), h25("strong", null, brl(totalVenda)), h25("small", { className: "clean-note" }, `custo × ${String(MARKUP_GRANEL62).replace(".", ",")} (markup granel)`)),
+            h25("div", { className: "purchase-kpi" }, h25("span", null, "Acabando (campeãs)"), h25("strong", null, acabando.length.toLocaleString("pt-BR"))),
+            h25("div", { className: "purchase-kpi" }, h25("span", null, "Paradas"), h25("strong", null, paradas.length.toLocaleString("pt-BR")))),
+        dicas.length > 0 && h25("section", { className: "panel dicas62" }, h25("h2", { className: "box62-titulo" }, "💡 O que fazer esta semana"), h25("ul", null, dicas.map((d, i) => h25("li", { key: i }, h25("span", { className: "ic" }, d.ic), d.txt)))),
+        h25("div", { className: "painel62-grid" },
+            h25("section", { className: "panel painel62-ranking" },
+                h25("h2", { className: "box62-titulo" }, `🏆 O que mais vende (kg por semana, últimas ${periodo} semanas)`),
+                ranking.length ? h25("ol", { className: "barras62" }, ranking.slice(0, 15).map((p, i) => h25("li", { key: p.nome, className: escolhida === p.nome ? "on" : "" },
+                    h25("button", { type: "button", className: "barras62-btn", onClick: () => setEscolhida(p.nome), title: `${p.nome}: ${formatarRitmo62(p.ritmo, "bala")} por semana · estoque ${p.atual === null ? "—" : kgF(p.atual)} · dura ${fmtSem(p.coberturaSemanas)}` },
+                        h25("span", { className: "barras62-pos" }, i + 1), h25("span", { className: "barras62-nome" }, p.nome, h25("small", null, p.cat)),
+                        h25("span", { className: "barras62-trilho" }, h25("span", { className: "barras62-barra", style: { width: `${Math.max(3, p.ritmo / maxRitmo * 100)}%` } })),
+                        h25("span", { className: "barras62-valor" }, formatarRitmo62(p.ritmo, "bala"), p.tendencia !== null && Math.abs(p.tendencia) >= 0.15 && h25("small", { className: p.tendencia > 0 ? "sobe" : "desce" }, `${p.tendencia > 0 ? "▲" : "▼"} ${Math.abs(Math.round(p.tendencia * 100))}%`)))))) : h25("p", { className: "clean-note" }, "Ainda sem semanas suficientes para o ranking.")),
+            h25("section", { className: "panel" },
+                h25("h2", { className: "box62-titulo" }, "Por categoria (kg/semana)"),
+                h25("ul", { className: "barras62 cat62" }, porCategoria.map(c => h25("li", { key: c.cat }, h25("button", { type: "button", className: "barras62-btn", onClick: () => setCategoria(categoria === c.cat ? "" : c.cat), title: `${c.cat}: ${formatarRitmo62(c.kg, "bala")} por semana` }, h25("span", { className: "barras62-nome" }, c.cat), h25("span", { className: "barras62-trilho" }, h25("span", { className: "barras62-barra", style: { width: `${Math.max(3, c.kg / maxCat * 100)}%` } })), h25("span", { className: "barras62-valor" }, formatarRitmo62(c.kg, "bala"))))))),
+            det && h25("section", { className: "panel detalhe62" },
+                h25("div", { className: "detalhe62-topo" }, h25("h2", { className: "box62-titulo" }, det.nome), h25("button", { className: "btn ghost sm", onClick: () => setEscolhida("") }, "Fechar")),
+                h25("div", { className: "detalhe62-kpis" }, h25("div", null, h25("span", null, "Sai/semana"), h25("b", null, formatarRitmo62(det.ritmo, "bala"))), h25("div", null, h25("span", null, "Estoque"), h25("b", null, det.atual === null ? "—" : kgF(det.atual))), h25("div", null, h25("span", null, "Dura"), h25("b", null, fmtSem(det.coberturaSemanas))), h25("div", null, h25("span", null, "Venda est./sem."), h25("b", null, brl(det.vendaEstimada)))),
+                movDet.length ? h25("div", { className: "colunas62", role: "img", "aria-label": `Saída por semana de ${det.nome}` }, movDet.map(m => h25("div", { key: m.ate, className: `colunas62-col${m.alerta ? " alerta" : ""}`, title: `${fmtD(m.de)} → ${fmtD(m.ate)}: saiu ${kgF(m.saiu)}${m.entrou ? ` · entrou ${kgF(m.entrou)}` : ""}${m.alerta ? " · conferir" : ""}` }, h25("span", { className: "colunas62-barra", style: { height: `${Math.max(2, Math.max(0, m.saiu) / maxDet * 100)}%` } }), h25("small", null, fmtD(m.ate).slice(0, 5))))) : h25("p", { className: "clean-note" }, "Sem semanas completas para esta bala.")),
+            lista62("🛒 Campeãs acabando", acabando, p => `dura ${fmtSem(p.coberturaSemanas)}`, "Nenhuma campeã com estoque baixo."),
+            lista62("🍬 Paradas no estoque", paradas, p => `${kgF(p.atual)} · ${formatarRitmo62(p.ritmo, "bala")}/sem`, "Nenhuma bala parada."),
+            lista62("📈 Em alta", emAlta, p => `▲ ${Math.round(p.tendencia * 100)}%`, "Nenhuma em alta forte."),
+            lista62("⚖️ Diferenças de contagem", diferencas, p => `${p.alertasRecentes} semana(s) para conferir`, "Sem diferenças nas últimas 4 semanas.")),
+        h25("div", { className: "panel table-wrap" }, h25("table", { className: "tabela62 painel62-tabela" },
+            h25("thead", null, h25("tr", null, h25("th", null, "Bala"), h25("th", { className: "num" }, "Sai/semana"), h25("th", { className: "num" }, "Estoque"), h25("th", { className: "num" }, "Dura"), h25("th", { className: "num" }, "Tendência"))),
+            h25("tbody", null, [...filtradas].sort((a, b) => b.ritmo - a.ritmo).map(p => h25("tr", { key: p.nome }, h25("td", null, h25("button", { type: "button", className: "link62", onClick: () => setEscolhida(p.nome) }, p.nome), h25("span", { className: "pmini" }, ` · ${p.cat}`)), h25("td", { className: "num" }, formatarRitmo62(p.ritmo, "bala")), h25("td", { className: "num" }, p.atual === null ? "—" : kgF(p.atual)), h25("td", { className: "num" }, fmtSem(p.coberturaSemanas)), h25("td", { className: "num" }, p.tendencia === null ? "—" : `${p.tendencia > 0 ? "▲" : p.tendencia < 0 ? "▼" : ""} ${Math.abs(Math.round(p.tendencia * 100))}%`)))))));
+}
+
 function SugestaoCompraV37({ itens, balas, produtos, vinculosDoc }) {
-    const [historico, setHistorico] = useState({ itens: [], balas: [] }), [loading, setLoading] = useState(true), [erro, setErro] = useState("");
+    // V62: consumo = mediana das semanas válidas (tinha + entrou − tem), estoque = última contagem completa + entradas depois dela.
+    const { hist, analise } = useAnaliseEstoque62(itens, balas);
+    const loading = hist.carregando, erro = hist.erro;
+    const historico = { itens: analise ? analise.contagens.item : [], balas: analise ? analise.contagens.bala : [] };
     const cobertura = Math.max(.5, numeroDecimalCompra(vinculosDoc.data.coberturaSemanas || 2));
-    useEffect(() => { (async () => { setLoading(true); setErro(""); try {
-        const [i, b] = await Promise.all([db.collection("fini_estoque_quiosque").get(), db.collection("fini_balas_kg").get()]);
-        const preparar = snap => snap.docs.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d.id) && d.data().rascunho !== true).map(d => ({ data: d.id, dados: d.data() })).sort((a, b) => a.data.localeCompare(b.data));
-        setHistorico({ itens: preparar(i), balas: preparar(b) });
-    } catch (e) { console.error("Erro ao analisar contagens", e); setErro("Não foi possível carregar as contagens salvas."); } setLoading(false); })(); }, []);
     const chavesAtuais = new Set([...itens.map(nome => chaveVinculoCompra("item", nome)), ...balas.flatMap(c => c.itens.map(nome => chaveVinculoCompra("bala", nome)))]);
     const vinculos = Object.entries(vinculosDoc.data.vinculos || {}).filter(([key]) => chavesAtuais.has(key)).map(([, v]) => v);
     const linhas = vinculos.map(v => {
-        const brutoCatalogo = produtos.find(p => String(p.id) === String(v.catalogoId)), dadosCompra = brutoCatalogo ? dadosUnitariosCompra(brutoCatalogo) : null, catalogado = brutoCatalogo ? { ...brutoCatalogo, preco: v.tipo === "item" ? dadosCompra.precoUnitario : num(brutoCatalogo.preco), multiplo: dadosCompra.multiplo } : null, produto = catalogado || (v.origem === "manual" && num(v.precoManual) > 0 ? { id: `manual-${v.tipo}-${v.nomeContagem}`, nome: v.nomeProdutoManual || v.nomeContagem, referencia: "Custo manual", preco: num(v.precoManual), multiplo: num(v.multiploCompra) || 1, origem: "manual" } : null), docs = v.tipo === "bala" ? historico.balas : historico.itens, fator = num(v.fator);
-        const nomes = [...new Set([v.nomeContagem, ...(v.aliases || [])].filter(Boolean))];
-        const localizar = grupo => { for (const nome of nomes) { const valor = grupo?.[nome]; if (String(valor ?? "").trim() !== "") return valor; } return undefined; };
-        const serie = docs.map(d => {
-            if (v.tipo !== "bala") { const valor = localizar(d.dados?.itens); return { data: d.data, valor, presente: String(valor ?? "").trim() !== "" }; }
-            const peso = localizar(d.dados?.pesos), pacotes = localizar(d.dados?.pacotes), temPeso = String(peso ?? "").trim() !== "", temPacotes = String(pacotes ?? "").trim() !== "";
-            return { data: d.data, valor: num(peso) + (fator > 0 ? num(pacotes) * fator : 0), presente: temPeso || temPacotes };
-        }).filter(x => x.presente).map(x => ({ data: x.data, valor: num(x.valor) })).slice(-5);
-        const consumos = [];
-        for (let i = 1; i < serie.length; i++) { const dias = Math.max(1, Math.round((new Date(`${serie[i].data}T12:00:00`) - new Date(`${serie[i - 1].data}T12:00:00`)) / 86400000)), queda = serie[i - 1].valor - serie[i].valor; if (queda > 0) consumos.push(queda * 7 / dias); }
-        const consumoSemanal = medianaCompra(consumos), atual = serie.length ? serie[serie.length - 1].valor : null, seguranca = Math.max(0, num(v.estoqueSeguranca)), alvo = atual === null ? null : consumoSemanal * cobertura + seguranca;
-        const necessidade = alvo === null ? 0 : Math.max(0, alvo - atual);
+        const brutoCatalogo = produtos.find(p => String(p.id) === String(v.catalogoId)), dadosCompra = brutoCatalogo ? dadosUnitariosCompra(brutoCatalogo) : null, catalogado = brutoCatalogo ? { ...brutoCatalogo, preco: v.tipo === "item" ? dadosCompra.precoUnitario : num(brutoCatalogo.preco), multiplo: dadosCompra.multiplo } : null, produto = catalogado || (v.origem === "manual" && num(v.precoManual) > 0 ? { id: `manual-${v.tipo}-${v.nomeContagem}`, nome: v.nomeProdutoManual || v.nomeContagem, referencia: "Custo manual", preco: num(v.precoManual), multiplo: num(v.multiploCompra) || 1, origem: "manual" } : null), fator = num(v.fator);
+        const p = analise ? analise.produtos[chave62(v.tipo, v.nomeContagem)] : null;
+        const consumoSemanal = p ? p.consumoSemanal : 0, atual = p ? p.atual : null, seguranca = Math.max(0, num(v.estoqueSeguranca)), alvo = atual === null ? null : consumoSemanal * cobertura + seguranca;
+        const necessidade = alvo === null || !p || p.semanasValidas < 2 ? 0 : Math.max(0, alvo - atual);
         const quantidadeCompra = necessidade > 0 && fator > 0 ? (v.tipo === "bala" ? Math.ceil(necessidade / fator) : Math.ceil(necessidade / fator) * fator) : 0;
+        const entraNoEstoque = v.tipo === "bala" ? quantidadeCompra * fator : quantidadeCompra;
+        const semanasDepois = consumoSemanal > 0 && atual !== null ? (atual + entraNoEstoque) / consumoSemanal : null;
+        const embalagemGrande = quantidadeCompra > 0 && semanasDepois !== null && semanasDepois > Math.max(cobertura * 3, 6) && atual >= consumoSemanal;
         const custo = quantidadeCompra * num(produto?.preco);
         const indisponivelPortal = !!brutoCatalogo && brutoCatalogo.disponivelCompra === false;
-        const status = !produto ? (v.origem === "manual" ? "Custo manual não informado" : "Produto fora do catálogo") : indisponivelPortal ? "Indisponível no portal" : serie.length < 2 ? "Histórico insuficiente" : fator <= 0 ? "Fator não informado" : quantidadeCompra > 0 ? (v.origem === "manual" ? "Compra externa/manual" : "Comprar") : "Estoque suficiente";
-        return { ...v, produto, serie, atual, consumoSemanal, seguranca, alvo, quantidadeCompra, custo, status, ultimaData: serie[serie.length - 1]?.data || "" };
-    }).sort((a, b) => (b.quantidadeCompra > 0) - (a.quantidadeCompra > 0) || b.custo - a.custo || a.nomeContagem.localeCompare(b.nomeContagem, "pt-BR"));
-    const paraComprar = linhas.filter(x => x.quantidadeCompra > 0 && x.status !== "Indisponível no portal"), gasto = paraComprar.reduce((s, x) => s + x.custo, 0), ultimaData = linhas.map(x => x.ultimaData).filter(Boolean).sort().pop() || "";
+        const status = !produto ? (v.origem === "manual" ? "Custo manual não informado" : "Produto fora do catálogo") : indisponivelPortal ? "Indisponível no portal" : !p || p.naoContado || atual === null ? "Não contado na última contagem" : p.semanasValidas < 2 ? "Histórico insuficiente" : fator <= 0 ? "Fator não informado" : quantidadeCompra <= 0 ? "Estoque suficiente" : embalagemGrande ? `Embalagem grande: dura ~${Math.round(semanasDepois)} sem.` : p.alertasRecentes >= 2 ? "Conferir contagem antes" : v.origem === "manual" ? "Compra externa/manual" : "Comprar";
+        return { ...v, produto, serie: p ? p.serie : [], atual, consumoSemanal, seguranca, alvo, quantidadeCompra, custo, status, semanasDepois, ultimaData: p ? p.dataAtual : "" };
+    }).sort((a, b) => (["Comprar", "Compra externa/manual"].includes(b.status)) - (["Comprar", "Compra externa/manual"].includes(a.status)) || (b.quantidadeCompra > 0) - (a.quantidadeCompra > 0) || b.custo - a.custo || a.nomeContagem.localeCompare(b.nomeContagem, "pt-BR"));
+    const paraComprar = linhas.filter(x => x.quantidadeCompra > 0 && ["Comprar", "Compra externa/manual"].includes(x.status)), gasto = paraComprar.reduce((s, x) => s + x.custo, 0), ultimaData = linhas.map(x => x.ultimaData).filter(Boolean).sort().pop() || "";
     return h25(React.Fragment, null,
-        h25("div", { className: "purchase-method" }, h25("b", null, "Método: "), "consumo semanal típico pela mediana das reduções observadas nas últimas cinco contagens, ajustadas para sete dias. Para itens, a compra é arredondada pelo múltiplo confirmado; para balas, o peso mais pacotes/potes é convertido em embalagens de compra. Aumentos de estoque são tratados como reposição e não como consumo."),
+        h25("div", { className: "purchase-method" }, h25("b", null, "Como calcula: "), "quanto sai por semana = mediana das semanas em que tinha + entrou − tem fechou certo (semanas com diferença de contagem ficam de fora). Estoque = última contagem completa + entradas depois dela. Produto não contado na última contagem não recebe sugestão. Quando a embalagem mínima dura muitas semanas, aparece \"Embalagem grande\" e fica fora do total."),
         h25("div", { className: "toolbar" },
             h25("div", { className: "field" }, h25("label", { htmlFor: "cobertura-compra" }, "Cobertura desejada"), h25("select", { id: "cobertura-compra", className: "inp", value: String(vinculosDoc.data.coberturaSemanas || "2"), onChange: e => vinculosDoc.update({ coberturaSemanas: e.target.value }) }, [1, 1.5, 2, 3, 4].map(n => h25("option", { key: n, value: String(n) }, `${String(n).replace(".", ",")} semana(s)`)))),
             h25("span", { className: "clean-note" }, loading ? "Analisando contagens…" : erro || `${historico.itens.length} contagens de itens e ${historico.balas.length} contagens de balas analisadas`), h25(Status, { ...vinculosDoc })),
@@ -3420,9 +3764,9 @@ function SugestaoCompraV37({ itens, balas, produtos, vinculosDoc }) {
             h25("div", { className: "purchase-kpi primary" }, h25("span", null, "Gasto estimado"), h25("strong", null, brl(gasto)))),
         h25("div", { className: "panel table-wrap" }, h25("table", { className: "purchase-table" },
             h25("thead", null, h25("tr", null, h25("th", null, "Produto"), h25("th", null, "Unidade"), h25("th", { className: "num" }, "Estoque atual"), h25("th", { className: "num" }, "Consumo/semana"), h25("th", { className: "num" }, "Estoque alvo"), h25("th", { className: "num" }, "Comprar"), h25("th", { className: "num" }, "Preço"), h25("th", { className: "num" }, "Gasto estimado"), h25("th", null, "Análise"))),
-            h25("tbody", null, linhas.map(l => { const unidade = l.tipo === "bala" ? "kg" : "un", dec = l.tipo === "bala" ? 3 : 1, compraUnidade = l.tipo === "bala" ? "pct./pote" : "un"; return h25("tr", { key: chaveVinculoCompra(l.tipo, l.nomeContagem) }, h25("td", null, h25("b", null, l.nomeContagem), h25("div", { className: "pmini" }, l.produto ? `${l.produto.nome} · ${l.produto.referencia}` : "Sem produto correspondente")), h25("td", null, unidade), h25("td", { className: "num" }, l.atual === null ? "—" : l.atual.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num" }, l.serie.length < 2 ? "—" : l.consumoSemanal.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num" }, l.alvo === null ? "—" : l.alvo.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num buy-qty" }, l.quantidadeCompra ? `${l.quantidadeCompra.toLocaleString("pt-BR")} ${compraUnidade}` : "—"), h25("td", { className: "num" }, l.produto ? brl(l.produto.preco) : "—"), h25("td", { className: "num buy-cost" }, l.quantidadeCompra ? brl(l.custo) : "—"), h25("td", null, h25("span", { className: l.status === "Comprar" || l.status === "Compra externa/manual" ? "purchase-alert" : l.status === "Indisponível no portal" ? "purchase-unavailable" : "clean-note" }, l.status))); }),
+            h25("tbody", null, linhas.map(l => { const unidade = l.tipo === "bala" ? "kg" : "un", dec = l.tipo === "bala" ? 3 : 1, compraUnidade = l.tipo === "bala" ? "pct./pote" : "un"; return h25("tr", { key: chaveVinculoCompra(l.tipo, l.nomeContagem) }, h25("td", null, h25("b", null, l.nomeContagem), h25("div", { className: "pmini" }, l.produto ? `${l.produto.nome} · ${l.produto.referencia}` : "Sem produto correspondente")), h25("td", null, unidade), h25("td", { className: "num" }, l.atual === null ? "—" : l.atual.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num" }, l.serie.length < 2 ? "—" : l.consumoSemanal.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num" }, l.alvo === null ? "—" : l.alvo.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num buy-qty" }, l.quantidadeCompra ? `${l.quantidadeCompra.toLocaleString("pt-BR")} ${compraUnidade}` : "—"), h25("td", { className: "num" }, l.produto ? brl(l.produto.preco) : "—"), h25("td", { className: "num buy-cost" }, l.quantidadeCompra ? brl(l.custo) : "—"), h25("td", null, h25("span", { className: l.status === "Comprar" || l.status === "Compra externa/manual" ? "purchase-alert" : l.status === "Indisponível no portal" ? "purchase-unavailable" : "clean-note" }, l.status), l.quantidadeCompra > 0 && l.semanasDepois !== null && h25("div", { className: "pmini" }, `Com a compra dura ~${l.semanasDepois.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} sem.`))); }),
                 !linhas.length && h25("tr", null, h25("td", { colSpan: 9, style: { textAlign: "center", padding: 22 } }, "Confirme os vínculos dos produtos para gerar a sugestão de compra."))))),
-        h25("div", { className: "clean-note", style: { marginTop: 10 } }, "Estimativa gerencial: como o sistema ainda não registra cada entrada de compra, reposições entre duas contagens podem reduzir o consumo aparente. Revise a sugestão antes de fechar o pedido."));
+        h25("div", { className: "clean-note", style: { marginTop: 10 } }, "Lance as compras recebidas em Entradas: sem elas, a mercadoria que chegou parece \"sobra\" e a semana fica fora do cálculo. Revise a sugestão antes de fechar o pedido."));
 }
 
 function mensagemExtensaoCatalogo(tipo, timeoutMs = 90000, dados = {}) {
@@ -3569,6 +3913,11 @@ function CatalogoComprasV51({ itens, balas }) {
             exigirExtensaoNova(resposta);
             const adicionados = Array.isArray(resposta.adicionados) ? resposta.adicionados : [];
             const idsAdicionados = new Set(adicionados.map(x => String(x.id ?? x)));
+            if (idsAdicionados.size) {
+                const itensEnviados = disponiveisPedido.filter(x => idsAdicionados.has(String(x.produto.id))).map(x => ({ catalogoId: String(x.produto.id), nome: x.produto.nome, quantidade: x.quantidade, preco: precoPedidoCatalogo(x.produto) }));
+                try { await salvarDocumentoSeguro("fini_pedidos_enviados", `ped_${Date.now()}`, { criadoEm: new Date().toISOString(), status: "enviado", itens: itensEnviados, valor: itensEnviados.reduce((s, x) => s + x.quantidade * x.preco, 0), versao: FINI_BUILD }, "PEDIDO_ENVIADO"); }
+                catch (e) { console.warn("Pedido enviado não ficou registrado para a entrada", e); }
+            }
             if (idsAdicionados.size) pedidoDoc.update(d => {
                 const restantes = { ...(d.quantidades || {}) };
                 idsAdicionados.forEach(id => delete restantes[id]);
@@ -3580,7 +3929,7 @@ function CatalogoComprasV51({ itens, balas }) {
             const nomeDe = x => x?.nome || (produtos.find(p => String(p.id) === String(x?.id ?? x))?.nome) || `código ${x?.id ?? x}`;
             if (indisponiveis.length) partes.push(`${indisponiveis.length} indisponível(is) no portal: ${indisponiveis.map(nomeDe).join(", ")}.`);
             if (falhas.length) partes.push(`${falhas.length} não entrou/entraram no carrinho (as quantidades ficaram no sistema): ${falhas.map(x => `${nomeDe(x)}${x?.motivo ? ` (${x.motivo})` : ""}`).join("; ")}.`);
-            partes.push(adicionados.length ? "O carrinho do portal foi aberto para sua conferência. O pedido ainda não foi finalizado." : "Nenhum produto foi adicionado. Revise as quantidades e a disponibilidade.");
+            partes.push(adicionados.length ? "Quando a mercadoria chegar, toque em Recebi na aba Entradas.\n\nO carrinho do portal foi aberto para sua conferência. O pedido ainda não foi finalizado." : "Nenhum produto foi adicionado. Revise as quantidades e a disponibilidade.");
             alert(partes.join("\n\n"));
         }
         catch (e) {
@@ -3653,7 +4002,7 @@ function CatalogoComprasV51({ itens, balas }) {
 }
 
 /* ══ APP ══ */
-const MODS = [{ id: "estoque", ic: "📦", lbl: "Itens" }, { id: "balas", ic: "🍬", lbl: "Balas" }, { id: "comp", ic: "🔎", lbl: "Consultar" }, { id: "catalogo", ic: "🛍️", lbl: "Catálogo" }, { id: "desp", ic: "⚠️", lbl: "Desperdício" }, { id: "vendas", ic: "📈", lbl: "Vendas Diárias" }, { id: "metaitens", ic: "🎯", lbl: "Meta Itens" }, { id: "caixa", ic: "💵", lbl: "Caixa / Troco" }, { id: "consumo", ic: "🥤", lbl: "Consumo" }, { id: "escala", ic: "📅", lbl: "Escala" }, { id: "ponto", ic: "🕒", lbl: "Folha de Ponto" }];
+const MODS = [{ id: "estoque", ic: "📦", lbl: "Itens" }, { id: "balas", ic: "🍬", lbl: "Balas" }, { id: "comp", ic: "🔎", lbl: "Análise" }, { id: "entradas", ic: "📥", lbl: "Entradas" }, { id: "painelbalas", ic: "📊", lbl: "Painel Balas" }, { id: "catalogo", ic: "🛍️", lbl: "Catálogo" }, { id: "desp", ic: "⚠️", lbl: "Desperdício" }, { id: "vendas", ic: "📈", lbl: "Vendas Diárias" }, { id: "metaitens", ic: "🎯", lbl: "Meta Itens" }, { id: "caixa", ic: "💵", lbl: "Caixa / Troco" }, { id: "consumo", ic: "🥤", lbl: "Consumo" }, { id: "escala", ic: "📅", lbl: "Escala" }, { id: "ponto", ic: "🕒", lbl: "Folha de Ponto" }];
 function App() {
     const abaInicial = new URLSearchParams(window.location.search).get("aba");
     const [aba, setAba] = useState(MODS.some(m => m.id === abaInicial) ? abaInicial : "estoque");
@@ -3706,6 +4055,8 @@ function App() {
             aba === "estoque" && React.createElement(EstoqueV25, { itens: itens, onSaveItens: saveItens, alvoCorrecao: correcaoContagem, onConsumirCorrecao: () => setCorrecaoContagem(null) }),
             aba === "balas" && React.createElement(BalasV25, { balas: balas, onSaveBalas: saveBalas, alvoCorrecao: correcaoContagem, onConsumirCorrecao: () => setCorrecaoContagem(null) }),
             aba === "comp" && React.createElement(ConsultarV26, { itens: itens, balas: balas, onCorrigir: abrirCorrecaoContagem }),
+            aba === "entradas" && React.createElement(EntradasV62, { itens: itens, balas: balas }),
+            aba === "painelbalas" && React.createElement(PainelBalasV62, { itens: itens, balas: balas }),
             aba === "catalogo" && React.createElement(CatalogoComprasV51, { itens: itens, balas: balas }),
             aba === "desp" && React.createElement(DesperdicioV25, null),
             aba === "vendas" && React.createElement(VendasV25, null),
@@ -3746,3 +4097,4 @@ catch (e) {
 <!-- Versao V58 2026-11-23: exige extensao 2.x (leitura completa do portal, conferida por cartao); pedido no preco/unidade do portal; filtro de vinculos sem compra no portal -->
 <!-- Versao V60 2026-11-28: contagem digitada enquanto o banco ainda carrega nao se perde mais (mescla na fila do React) -->
 <!-- Versao V61 2026-11-28: Corrigir + Enter nao reabre o campo vazio em aparelho lento (foco no clique; select so se ainda corrigindo) -->
+<!-- Versao V62 2026-11-28: contagem total+partes e as cegas; Entradas (pedido recebido + avulsa); Analise semana a semana; Sugestao pelo movimento real; Painel das balas -->
