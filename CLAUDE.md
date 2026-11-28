@@ -25,7 +25,7 @@ Gestão do quiosque FINI Pátio Petrópolis (franquia de balas): estoque, balas 
 
 ## Fluxo de trabalho
 - Editar → extrair o `<script>` e validar com `node --check` → testar com dados de teste, nunca na coleção real → commit em português.
-- Publicação: GitHub Pages da `main` (https://marcelomreidogado-cmd.github.io/EstoqueFini/), automática a cada push (1–2 min). Ao mudar a versão, atualizar `FINI_BUILD`, `APP_VERSION`, o `<title>` e o parâmetro `v` do `index.html`.
+- Publicação: GitHub Pages (https://marcelomreidogado-cmd.github.io/EstoqueFini/) pelo GitHub Actions desde 28/11/2026 (Settings › Pages › Source = "GitHub Actions"): cada push na `main` roda `conferir-e-publicar.yml` e **só publica se a conferência passar** (3–5 min). Teste falhou = o site continua na versão anterior. Ao mudar a versão, atualizar `FINI_BUILD`, `APP_VERSION`, o `<title>` e o parâmetro `v` do `index.html`.
 - Nunca apagar/sobrescrever coleções do Firestore sem backup.
 - Usuário (Marcelo) trabalha em português do Brasil, no Mac, e prefere soluções simples, sem terminal.
 
