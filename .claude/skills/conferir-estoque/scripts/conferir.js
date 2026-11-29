@@ -309,7 +309,7 @@ async function nova(browser, w, h, aba, opts = {}) {
     conferir(f.bancoLento && f.bancoLento.valor === "7", `Banco lento: digitar 7 enquanto carregava deu ${f.bancoLento && JSON.stringify(f.bancoLento.valor)}`);
     conferir(ba.baleirosBotao === "2", `Balas: dois toques em + deveriam dar 2 baleiros, deu ${ba.baleirosBotao}`);
     conferir(ba.brutoBanana === "3,500" && ba.baleirosBanana === "2", `Balas: pesagens 1,8 + 1,7 deram ${ba.brutoBanana} com ${ba.baleirosBanana} baleiro(s) (esperado 3,500 e 2)`);
-    conferir(ba.gravado && ba.gravado.liquido === "1,980" && ba.gravado.liquidoBanana === "1,980" && ba.gravado.rascunho === false, `Balas: gravou ${JSON.stringify(ba.gravado)} (líquido esperado 1,980)`);
+    conferir(ba.gravado && ba.gravado.liquido === "2,074" && ba.gravado.liquidoBanana === "2,074" && ba.gravado.rascunho === false, `Balas: gravou ${JSON.stringify(ba.gravado)} (líquido esperado 2,074 = 3,500 − 2 × 0,713)`);
     const an = f.analise || {};
     conferir(/50 un/.test(an.linhaAgua || "") && /20 un/.test(an.linhaAgua || "") && /30 un/.test(an.linhaAgua || ""), `Análise: água 09→16 deveria ser tinha 50, tem 20, saiu 30: "${an.linhaAgua}"`);
     conferir(/\+36 un/.test(an.linhaAgua0209 || "") && /16 un/.test(an.linhaAgua0209 || ""), `Análise: água 02→09 deveria ter entrada +36 e saída 16: "${an.linhaAgua0209}"`);

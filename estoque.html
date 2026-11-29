@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V65</title>
+<title>FINI Petrópolis · Gestão V66</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -452,9 +452,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "29/11/2026 - V65_LINK_RECEBIMENTO";
+const FINI_BUILD = "29/11/2026 - V66_TARA_0713";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "29/11/2026 · V65_LINK_RECEBIMENTO";
+const APP_VERSION = "29/11/2026 · V66_TARA_0713";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -490,7 +490,7 @@ const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const PONTO_OCORRENCIAS = ["Feriado", "Folga", "Folga extra", "Atestado", "Falta"];
 const PONTO_JORNADAS = ["7:20h"];
 const PONTO_REGIMES = ["6x1"];
-const TARA_BALEIRO_KG = 0.760;
+const TARA_BALEIRO_KG = 0.713; // média dos 3 baleiros pesados vazios em 29/11/2026: 0,700 · 0,726 · 0,714
 const PESO_BALA_MAXIMO_SEM_REVISAO_KG = 50;
 const PORTAL_COMPRAS_FINI = "https://fini.sults.com.br/comercial/compras/produto?ctx=compras-list&u=272";
 const CATALOGO_COMPRAS_ATUALIZADO_EM = "14/09/2026 16:53";
@@ -2712,7 +2712,7 @@ function BalasV25({ balas, onSaveBalas, alvoCorrecao, onConsumirCorrecao }) {
             h25("div", { className: "tl" }, h25("button", { className: "btn ghost sm", onClick: () => setShowM(true) }, "Gerir catálogo"), h25("button", { className: "btn primary", disabled: !doc.dirty || doc.status === "load", onClick: salvarDia }, doc.status === "load" ? "Salvando…" : "Salvar o dia"))),
         h25("div", { className: "totbar" },
             h25("div", { className: "tt" }, h25("span", null, "Baleiros"), h25("b", null, totalBaleiros.toLocaleString("pt-BR"))),
-            h25("div", { className: "tt" }, h25("span", null, "Tara · 0,760 kg cada"), h25("b", null, kgF(totalTara))),
+            h25("div", { className: "tt" }, h25("span", null, "Tara · 0,713 kg cada"), h25("b", null, kgF(totalTara))),
             h25("div", { className: "tt" }, h25("span", null, "Peso bruto"), h25("b", null, kgF(totalBruto))),
             h25("div", { className: "tt" }, h25("span", null, "Peso líquido"), h25("b", { className: "hl" }, kgF(totalLiquido))),
             h25("div", { className: "tt" }, h25("span", null, "Pacotes / potes"), h25("b", null, totalPacotes.toLocaleString("pt-BR"))),
