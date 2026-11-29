@@ -71,7 +71,7 @@ jobs:
           cp -r extensao-catalogo-fini _site/
       - uses: actions/configure-pages@v5
         if: steps.modo.outputs.tipo == 'workflow'
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         if: steps.modo.outputs.tipo == 'workflow'
         with: { path: _site }
       - id: deploy
