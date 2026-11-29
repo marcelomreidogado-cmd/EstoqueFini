@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V63</title>
+<title>FINI Petrópolis · Gestão V64</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -327,7 +327,7 @@ body{font-variant-numeric:tabular-nums}
 .passo62-btn{height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--fini-deep);font:800 17px 'DM Sans';cursor:pointer;line-height:1;padding:0}
 .passo62-btn:disabled{opacity:.35;cursor:default}
 .passo62-num{text-align:center;padding-left:2px;padding-right:2px;font-variant-numeric:tabular-nums}
-.entradas62-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;margin-bottom:14px}
+.entradas62-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.3fr);gap:12px;margin-bottom:14px}
 .entradas62-box{padding:14px}
 .box62-titulo{font:700 14px 'DM Sans';margin:0 0 10px;color:var(--ink)}
 .pedido62{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft)}
@@ -339,6 +339,14 @@ body{font-variant-numeric:tabular-nums}
 .tabela62 td.num,.tabela62 th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .vazio62{text-align:center;padding:22px;color:var(--ink-faint)}
 .modal62{max-width:620px}
+.nf62-arquivo{display:none}
+.nf62-box .btn{width:100%;margin-top:6px}
+.nf62-campos{display:flex;flex-wrap:wrap;gap:10px}.nf62-campos .field{flex:1 1 150px;min-width:0}
+.receber62-linha.nf62-linha{grid-template-columns:minmax(0,1.2fr) 96px minmax(0,1fr) 104px}
+.nf62-lido{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nf62-qtd{display:flex;align-items:center;gap:4px}.nf62-qtd .inp{width:52px;text-align:right}.nf62-qtd .un{white-space:nowrap}
+.nf62-qtd.conferir .inp{border-color:#e0a33a;background:#fff8ec}.nf62-qtd.conferir .un{color:#a35c00;font-weight:600}
+.nf62-rodape{display:flex;flex-direction:column;gap:6px;padding:8px 2px;font-size:13px}
 .receber62{display:flex;flex-direction:column}
 .receber62-linha{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 110px;gap:8px;align-items:center;padding:9px 10px;border-top:1px solid var(--line-soft)}
 .receber62-linha:first-child{border-top:0}
@@ -397,6 +405,8 @@ body{font-variant-numeric:tabular-nums}
   .entradas62-grid,.painel62-grid{grid-template-columns:1fr}
   .painel62-ranking{grid-row:auto}
   .receber62-linha{grid-template-columns:1fr 100px}
+  .receber62-linha.nf62-linha{grid-template-columns:auto minmax(0,1fr) 92px}
+  .nf62-qtd .un{display:none}.nf62-qtd.conferir .un{display:inline}
   .receber62-linha>div:first-child{grid-column:1/-1}
   .detalhe62-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .desliza62{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px}
@@ -437,9 +447,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "28/11/2026 - V63_PAINEL_BALAS_AJUSTES";
+const FINI_BUILD = "29/11/2026 - V64_NOTA_FISCAL_FOTO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "28/11/2026 · V63_PAINEL_BALAS_AJUSTES";
+const APP_VERSION = "29/11/2026 · V64_NOTA_FISCAL_FOTO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3523,12 +3533,104 @@ function novoIdEntrada62() { return `ent_${Date.now()}_${Math.random().toString(
 async function lancarEntradas62(lista, origem) {
     for (const e of lista) await salvarDocumentoSeguro("fini_entradas_estoque", e.id || novoIdEntrada62(), { ...e, criadoEm: new Date().toISOString(), removido: false, versao: FINI_BUILD }, origem);
 }
+/* ── V64: nota fiscal por foto — leitura da nota fiscal (texto do OCR → linhas do catálogo) ── */
+const CONFUSAO_NF62 = [["0","O"],["0","D"],["0","Q"],["1","I"],["1","L"],["1","T"],["2","Z"],["4","A"],["5","S"],["6","G"],["5","G"],["8","B"],["3","B"],["7","T"],["9","G"],["M","N"],["M","H"],["8","R"],["0","C"],["5","M"]];
+function normNF62(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase(); }
+function custoTrocaNF62(a, b) { if (a === b) return 0; return CONFUSAO_NF62.some(([x, y]) => (a === x && b === y) || (a === y && b === x)) ? 0.35 : 1; }
+function distanciaCodigoNF62(a, b) {
+    const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+    for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + custoTrocaNF62(a[i - 1], b[j - 1]));
+    return d[m][n];
+}
+function palavrasNF62(s) { return normNF62(s).replace(/[^A-Z0-9 ]/g, " ").split(/\s+/).filter(p => p.length >= 3 && !/^\d+(G|UN|KG)?$/.test(p) && !["PCT", "COM"].includes(p)); }
+function semelhancaNomeNF62(lido, nome) {
+    const a = palavrasNF62(lido), b = palavrasNF62(nome);
+    if (!b.length) return 0;
+    const casa = p => a.some(q => q === p || (p.length >= 4 && q.length >= 4 && (q.startsWith(p) || p.startsWith(q))) || (p.length >= 5 && q.length >= 5 && distanciaCodigoNF62(p, q) <= 1));
+    return b.filter(casa).length / b.length;
+}
+function numeroBRNF62(s) { const t = String(s).replace(/\./g, "").replace(",", "."); const v = parseFloat(t); return Number.isFinite(v) ? v : null; }
+function lerNotaFiscal62(texto, produtos) {
+    const linhasTexto = String(texto || "").split(/\r?\n/), catalogo = (produtos || []).filter(p => p && p.nome);
+    const refs = catalogo.map(p => ({ p, ref: normNF62(p.referencia).replace(/[^A-Z0-9]/g, "") }));
+    const saida = [], usados = new Set();
+    linhasTexto.forEach((bruta, idx) => {
+        const linha = normNF62(bruta);
+        const unidade = linha.match(/[\s|\[(]\s*(PA|PT|UN|CX|KG|PC|PCT)\s*[|\]\s]/);
+        const compacto = linha.slice(0, 45).replace(/[^A-Z0-9]/g, "").slice(0, 18);
+        const tokens = [...(linha.match(/[A-Z0-9]{10,14}/g) || []), compacto].filter(t => t.length >= 10 && (t.match(/\d/g) || []).length >= 7);
+        if (!unidade && !tokens.length) return;
+        if (/^(BASE|VALOR|TOTAL|CNPJ|INSCRI|CHAVE)/.test(linha.trim())) return;
+        let melhor = null;
+        for (const { p, ref } of refs) {
+            let simCod = 0;
+            if (ref.length >= 10) for (const t of tokens) { for (let corte = 0; corte <= Math.max(0, t.length - ref.length); corte++) { const pedaco = t.slice(corte, corte + ref.length); simCod = Math.max(simCod, 1 - distanciaCodigoNF62(pedaco, ref) / ref.length); } }
+            const simNome = semelhancaNomeNF62(linha, p.nome);
+            const nota = Math.max(simCod >= 0.85 ? 0.55 + simCod * 0.25 + simNome * 0.2 : 0, simNome * 0.75 + Math.max(0, simCod - 0.5) * 0.5);
+            if (!melhor || nota > melhor.nota) melhor = { p, nota, simCod, simNome };
+        }
+        if (!melhor || melhor.nota < 0.5) { if (unidade && /\d{2,}/.test(linha)) saida.push({ linhaTexto: bruta.trim(), produto: null, confianca: 0, quantidade: "", qtdSegura: false }); return; }
+        const depois = unidade ? linha.slice(unidade.index + unidade[0].length) : linha;
+        const nums = [...depois.matchAll(/(\d{1,3}(?:\.\d{3})*|\d+)[,.](\d{2,4})/g)].map(m => ({ txt: m[0], v: numeroBRNF62(m[0].replace(/[.,](\d{2,4})$/, ",$1")) , casas: m[2].length }));
+        let quantidade = "", qtdSegura = false;
+        const preco = Number(melhor.p.preco) || 0;
+        const qtdCand = nums.find(n => n.casas === 4 && n.v > 0 && n.v < 1000 && Number.isInteger(n.v));
+        if (qtdCand) quantidade = String(qtdCand.v);
+        else { const m = depois.match(/^[^0-9]{0,6}(\d{1,3})0000\d?\b/); if (m) quantidade = m[1]; }
+        if (preco > 0) {
+            const totais = nums.map(n => n.v).filter(v => v > 0);
+            const qtdPorTotal = totais.map(t => t / preco).find(q => q >= 1 && Math.abs(q - Math.round(q)) < 0.02 && Math.round(q) < 500 && totais.some(v => Math.abs(v - preco) < 0.02));
+            if (quantidade && totais.some(t => Math.abs(t - num(quantidade) * preco) < 0.05) && totais.some(v => Math.abs(v - preco) < 0.02)) qtdSegura = true;
+            else if (!quantidade && qtdPorTotal) quantidade = String(Math.round(qtdPorTotal));
+        }
+        const chave = String(melhor.p.id);
+        saida.push({ linhaTexto: bruta.trim(), produto: melhor.p, confianca: Math.round(melhor.nota * 100), quantidade, qtdSegura, repetido: usados.has(chave) });
+        usados.add(chave);
+    });
+    const tudo = normNF62(texto).replace(/[^0-9A-Z.\s]/g, " ");
+    const digitos = tudo.replace(/\s|\./g, "");
+    let numero = "";
+    const chave44 = (tudo.match(/(\d{4}\s?){11}/) || [""])[0].replace(/\s/g, "");
+    if (chave44.length === 44) numero = String(parseInt(chave44.slice(25, 34), 10));
+    if (!numero) { const m = tudo.match(/N[O0]?\s*[.:]?\s*0{0,3}\.?(\d{3}\.\d{3})/) || tudo.match(/\b0{2,3}\.?(\d{3}\.?\d{3})\b/) || tudo.match(/^\s*(\d{6,9})\b/m); if (m) numero = String(parseInt(m[1].replace(/\D/g, ""), 10)); }
+    return { numero, linhas: saida };
+}
+
+let tesseractPromessa62 = null;
+function carregarTesseract62() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!tesseractPromessa62) tesseractPromessa62 = new Promise((ok, erro) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"; s.onload = () => ok(window.Tesseract); s.onerror = () => { tesseractPromessa62 = null; erro(new Error("Não consegui baixar o leitor de texto. Confira a internet.")); }; document.head.appendChild(s); });
+    return tesseractPromessa62;
+}
+async function prepararFotoNF62(arquivo) {
+    const img = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
+    const largura = Math.min(3200, Math.max(img.width, 2400)), escala = largura / img.width;
+    const c = document.createElement("canvas"); c.width = largura; c.height = Math.round(img.height * escala);
+    const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, c.width, c.height);
+    const px = ctx.getImageData(0, 0, c.width, c.height), d = px.data; let min = 255, max = 0;
+    for (let i = 0; i < d.length; i += 4) { const g = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114; d[i] = g; if (g < min) min = g; if (g > max) max = g; }
+    const faixa = Math.max(1, max - min);
+    for (let i = 0; i < d.length; i += 4) { const v = Math.max(0, Math.min(255, ((d[i] - min) * 255 / faixa) * 1.4 - 40)); d[i] = d[i + 1] = d[i + 2] = v; }
+    ctx.putImageData(px, 0, 0); return c;
+}
+async function lerFotosNF62(arquivos, aoProgredir) {
+    const T = await carregarTesseract62();
+    const w = await T.createWorker("eng", 1, { logger: m => { if (m.status === "recognizing text" && aoProgredir) aoProgredir(m.progress); } });
+    try {
+        await w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
+        let texto = "";
+        for (const a of arquivos) { const c = await prepararFotoNF62(a); const { data } = await w.recognize(c); texto += "\n" + data.text; }
+        return texto;
+    } finally { await w.terminate(); }
+}
 function EntradasV62({ itens, balas }) {
     const { hist, vinculosDoc } = useAnaliseEstoque62(itens, balas);
     const catalogo = useFireDoc("fini_catalogo_compras", "atual", { produtos: D_CATALOGO_COMPRA });
     const produtosCat = Array.isArray(catalogo.data.produtos) ? catalogo.data.produtos : [];
     const vinculos = vinculosDoc.data.vinculos || {};
-    const [pedidos, setPedidos] = useState([]), [carregandoPedidos, setCarregandoPedidos] = useState(true), [recebendo, setRecebendo] = useState(null), [salvando, setSalvando] = useState(false);
+    const [pedidos, setPedidos] = useState([]), [carregandoPedidos, setCarregandoPedidos] = useState(true), [recebendo, setRecebendo] = useState(null), [salvando, setSalvando] = useState(false), [lendoNF, setLendoNF] = useState("");
+    const fotoNFRef = useRef(null);
     const [form, setForm] = useState({ data: HOJE, tipo: "item", nome: "", quantidade: "", unidadeBala: "pacotes", obs: "" });
     const carregarPedidos = async () => { setCarregandoPedidos(true); try { const s = await db.collection("fini_pedidos_enviados").get(); setPedidos(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)))); } catch (e) { console.error(e); } setCarregandoPedidos(false); };
     useEffect(() => { carregarPedidos(); }, []);
@@ -3542,7 +3644,39 @@ function EntradasV62({ itens, balas }) {
         return String(produto && /valor\s+unit/i.test(produto.nome || "") ? linha.quantidade * d.unidadesPorCompra : linha.quantidade);
     };
     const abrirRecebimento = p => setRecebendo({ pedido: p, data: HOJE, linhas: (p.itens || []).map(l => { const produto = produtosCat.find(x => String(x.id) === String(l.catalogoId)), destinos = destinosDoProduto(l.catalogoId), destino = destinos[0] || null; return { ...l, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: quantidadeContagem(l, produto, destino) }; }) });
+    const importarFotoNF = async lista => {
+        const arquivos = [...(lista || [])].filter(a => /^image\//.test(a.type));
+        if (!arquivos.length) return;
+        setLendoNF("Abrindo o leitor…");
+        try {
+            const texto = await lerFotosNF62(arquivos, p => setLendoNF(`Lendo a nota… ${Math.round(p * 100)}%`));
+            const lida = lerNotaFiscal62(texto, produtosCat);
+            const reconhecidas = lida.linhas.filter(l => l.produto && !l.repetido), naoLidas = lida.linhas.filter(l => !l.produto).map(l => l.linhaTexto);
+            if (!reconhecidas.length) { alert("Não consegui reconhecer produtos nessa foto. Tente outra foto: nota inteira, reta, com boa luz e sem sombra. Ou lance pela entrada avulsa."); return; }
+            setRecebendo({ nf: { numero: lida.numero, naoLidas }, pedido: null, pedidoId: "", data: HOJE, linhas: reconhecidas.map(l => { const produto = l.produto, destinos = destinosDoProduto(produto.id), destino = destinos[0] || null, base = { catalogoId: produto.id, nome: produto.nome, preco: produto.preco, quantidade: l.quantidade, qtdSegura: l.qtdSegura, lido: l.linhaTexto }; return { ...base, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: num(l.quantidade) > 0 ? quantidadeContagem({ quantidade: num(l.quantidade) }, produto, destino) : "" }; }) });
+        } catch (e) { console.error(e); alert(`Não foi possível ler a foto. ${e.message || ""}`); }
+        finally { setLendoNF(""); if (fotoNFRef.current) fotoNFRef.current.value = ""; }
+    };
+    const confirmarNota = async () => {
+        const r = recebendo, numero = String(r.nf.numero || "").replace(/\D/g, "").replace(/^0+/, "");
+        if (!numero) { alert("Digite o número da nota (Nº no alto da nota)."); return; }
+        const linhasOk = r.linhas.filter(l => l.destinoChave && num(l.qtd) > 0);
+        if (!linhasOk.length) { alert("Confira a quantidade e o produto da contagem de cada linha."); return; }
+        const semConferir = r.linhas.filter(l => !l.qtdSegura && !l.conferida && num(l.qtd) > 0).length;
+        const jaLancada = (hist.entradas || []).some(e => String(e.nf || "") === numero);
+        if (jaLancada && !confirm(`A nota ${numero} já foi lançada antes. Lançar de novo substitui as mesmas linhas. Continuar?`)) return;
+        if (!confirm(`Lançar ${linhasOk.length} entrada(s) da nota ${numero} em ${fmtD(r.data)}?${semConferir ? `\n\nAtenção: ${semConferir} quantidade(s) marcadas com ⚠ não foram conferidas com a nota.` : ""}`)) return;
+        setSalvando(true);
+        try {
+            await lancarEntradas62(linhasOk.map(l => { const i = r.linhas.indexOf(l), [tipo, ...resto] = l.destinoChave.split("::"); return { id: `ent_nf_${numero}_${i}`, data: r.data, tipo, nome: resto.join("::"), quantidade: num(l.qtd), unidade: tipo === "bala" ? "kg" : "un", pacotes: tipo === "bala" ? num(l.quantidade) : null, origem: "nota", nf: numero, pedidoId: r.pedidoId || null, catalogoId: String(l.catalogoId), produtoPortal: l.nome || "", obs: `NF ${numero}` }; }), "ENTRADA_NOTA");
+            if (r.pedidoId) await salvarDocumentoSeguro("fini_pedidos_enviados", r.pedidoId, { status: "recebido", recebidoEm: new Date().toISOString(), dataRecebimento: r.data, nf: numero }, "PEDIDO_RECEBIDO");
+            setRecebendo(null); await carregarPedidos(); hist.recarregar();
+        } catch (e) { alert(`Não foi possível lançar as entradas. ${e.message || ""}`); }
+        setSalvando(false);
+    };
+    const mudarPacotesNF = (i, valor) => setRecebendo(r => { const linhas = [...r.linhas], l = linhas[i], destino = l.destinoChave ? { tipo: l.destinoChave.split("::")[0], nomeContagem: l.destinoChave.split("::").slice(1).join("::"), fator: (vinculos[l.destinoChave] || {}).fator } : null; linhas[i] = { ...l, quantidade: valor, conferida: true, qtd: num(valor) > 0 ? quantidadeContagem({ quantidade: num(valor) }, l.produto, destino) : "" }; return { ...r, linhas }; });
     const confirmarRecebimento = async () => {
+        if (recebendo.nf) return confirmarNota();
         const r = recebendo, linhasOk = r.linhas.filter(l => l.destinoChave && num(l.qtd) > 0);
         if (!linhasOk.length) { alert("Escolha para qual produto da contagem vai cada item e a quantidade recebida."); return; }
         if (!confirm(`Lançar ${linhasOk.length} entrada(s) em ${fmtD(r.data)}?`)) return;
@@ -3583,6 +3717,12 @@ function EntradasV62({ itens, balas }) {
                 h25("h2", { className: "box62-titulo" }, "📦 Pedidos enviados ao portal"),
                 carregandoPedidos ? h25("p", { className: "clean-note" }, "Carregando…") : !pendentes.length ? h25("p", { className: "clean-note" }, "Nenhum pedido aguardando chegada. Os pedidos enviados pelo Catálogo aparecem aqui.") :
                     pendentes.map(p => h25("div", { key: p.id, className: "pedido62" }, h25("div", null, h25("b", null, `Pedido de ${fmtD(String(p.criadoEm || "").slice(0, 10))}`), h25("div", { className: "pmini" }, `${(p.itens || []).length} produto(s) · ${brl(p.valor)}`)), h25("button", { className: "btn primary sm", onClick: () => abrirRecebimento(p) }, "Recebi")))),
+            h25("section", { className: "panel entradas62-box nf62-box" },
+                h25("h2", { className: "box62-titulo" }, "🧾 Nota fiscal por foto"),
+                h25("p", { className: "clean-note" }, "Chegou mercadoria? Fotografe a nota (a parte dos produtos, reta e com boa luz). O sistema acha os produtos e você só confere as quantidades."),
+                h25("input", { ref: fotoNFRef, type: "file", accept: "image/*", capture: "environment", multiple: true, className: "nf62-arquivo", "aria-label": "Foto da nota fiscal", onChange: e => importarFotoNF(e.target.files) }),
+                h25("button", { className: "btn primary", disabled: !!lendoNF, onClick: () => fotoNFRef.current && fotoNFRef.current.click() }, lendoNF || "📷 Fotografar / escolher a nota"),
+                lendoNF && h25("p", { className: "clean-note" }, "Leva de 20 a 60 segundos. Não feche a tela.")),
             h25("section", { className: "panel entradas62-box" },
                 h25("h2", { className: "box62-titulo" }, "✍️ Entrada avulsa"),
                 h25("div", { className: "form62" },
@@ -3597,18 +3737,25 @@ function EntradasV62({ itens, balas }) {
         h25("div", { className: "cat" }, h25("span", null, "Últimas entradas"), h25("span", { className: "ct" }, hist.carregando ? "carregando…" : `${(hist.entradas || []).length} no total`)),
         h25("div", { className: "panel table-wrap" }, h25("table", { className: "tabela62" },
             h25("thead", null, h25("tr", null, h25("th", null, "Data"), h25("th", null, "Produto"), h25("th", { className: "num" }, "Quantidade"), h25("th", null, "Origem"), h25("th", null, ""))),
-            h25("tbody", null, recentes.map(e => h25("tr", { key: e.id }, h25("td", null, fmtD(e.data)), h25("td", null, e.nome, e.obs && h25("div", { className: "pmini" }, e.obs)), h25("td", { className: "num" }, formatarQtd62(e.quantidade, e.tipo), e.pacotes ? h25("div", { className: "pmini" }, `${e.pacotes} pct.`) : null), h25("td", null, e.origem === "pedido" ? "Pedido portal" : "Avulsa"), h25("td", { className: "count-action" }, h25("button", { className: "btn ghost sm", onClick: () => desfazer(e) }, "Desfazer")))),
+            h25("tbody", null, recentes.map(e => h25("tr", { key: e.id }, h25("td", null, fmtD(e.data)), h25("td", null, e.nome, e.obs && h25("div", { className: "pmini" }, e.obs)), h25("td", { className: "num" }, formatarQtd62(e.quantidade, e.tipo), e.pacotes ? h25("div", { className: "pmini" }, `${e.pacotes} pct.`) : null), h25("td", null, e.origem === "pedido" ? "Pedido portal" : e.origem === "nota" ? `Nota ${e.nf || ""}` : "Avulsa"), h25("td", { className: "count-action" }, h25("button", { className: "btn ghost sm", onClick: () => desfazer(e) }, "Desfazer")))),
                 !recentes.length && h25("tr", null, h25("td", { colSpan: 5, className: "vazio62" }, "Nenhuma entrada lançada ainda."))))),
         recebendo && h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget && !salvando) setRecebendo(null); } }, h25("div", { className: "mbox modal62", role: "dialog", "aria-label": "Receber pedido" },
-            h25("h2", null, "📦 Receber pedido"),
-            h25("p", { className: "clean-note" }, "Confira o que chegou de verdade. Ajuste a quantidade se veio diferente; deixe 0 no que não veio."),
-            h25("div", { className: "field" }, h25("label", null, "Data que chegou"), h25("input", { className: "inp", type: "date", value: recebendo.data, max: HOJE, onChange: e => setRecebendo(r => ({ ...r, data: e.target.value })) })),
-            h25("div", { className: "mscroll receber62" }, recebendo.linhas.map((l, i) => h25("div", { key: i, className: "receber62-linha" },
-                h25("div", null, h25("b", null, l.nome || l.produto?.nome || `Código ${l.catalogoId}`), h25("div", { className: "pmini" }, `Pedido: ${l.quantidade} no portal`)),
+            h25("h2", null, recebendo.nf ? "🧾 Conferir a nota" : "📦 Receber pedido"),
+            h25("p", { className: "clean-note" }, recebendo.nf ? "Olhe a nota em papel e confira a quantidade de cada linha (coluna QUANT.). As marcadas com ⚠ o sistema não leu com certeza." : "Confira o que chegou de verdade. Ajuste a quantidade se veio diferente; deixe 0 no que não veio."),
+            h25("div", { className: "nf62-campos" },
+                h25("div", { className: "field" }, h25("label", null, "Data que chegou"), h25("input", { className: "inp", type: "date", value: recebendo.data, max: HOJE, onChange: e => setRecebendo(r => ({ ...r, data: e.target.value })) })),
+                recebendo.nf && h25("div", { className: "field" }, h25("label", { htmlFor: "nf62-numero" }, "Nº da nota"), h25("input", { id: "nf62-numero", className: "inp num", inputMode: "numeric", value: recebendo.nf.numero, onChange: e => setRecebendo(r => ({ ...r, nf: { ...r.nf, numero: e.target.value } })) })),
+                recebendo.nf && pendentes.length > 0 && h25("div", { className: "field" }, h25("label", { htmlFor: "nf62-pedido" }, "É de um pedido enviado?"), h25("select", { id: "nf62-pedido", className: "inp", value: recebendo.pedidoId, onChange: e => setRecebendo(r => ({ ...r, pedidoId: e.target.value })) }, h25("option", { value: "" }, "Não / não sei"), pendentes.map(p => h25("option", { key: p.id, value: p.id }, `Pedido de ${fmtD(String(p.criadoEm || "").slice(0, 10))} · ${brl(p.valor)}`))))),
+            h25("div", { className: "mscroll receber62" }, recebendo.linhas.map((l, i) => h25("div", { key: i, className: `receber62-linha${recebendo.nf ? " nf62-linha" : ""}` },
+                recebendo.nf ? h25("div", null, h25("b", null, l.nome), h25("div", { className: "pmini nf62-lido", title: l.lido }, `Lido: ${l.lido}`)) : h25("div", null, h25("b", null, l.nome || l.produto?.nome || `Código ${l.catalogoId}`), h25("div", { className: "pmini" }, `Pedido: ${l.quantidade} no portal`)),
+                recebendo.nf && h25("div", { className: `nf62-qtd${!l.qtdSegura && !l.conferida ? " conferir" : ""}` }, h25("input", { className: "inp num", inputMode: "numeric", value: l.quantidade, placeholder: "?", "aria-label": `Quantidade na nota de ${l.nome}`, title: "Quantidade na nota (coluna QUANT.)", onChange: e => mudarPacotesNF(i, e.target.value) }), h25("span", { className: "un" }, !l.qtdSegura && !l.conferida ? "⚠" : "na nota")),
                 h25("select", { className: "inp", value: l.destinoChave, "aria-label": `Produto da contagem para ${l.nome}`, onChange: e => setRecebendo(r => { const linhas = [...r.linhas]; const [tipo, ...nm] = e.target.value.split("::"); const destino = e.target.value ? { tipo, nomeContagem: nm.join("::"), fator: ((vinculos)[e.target.value] || {}).fator } : null; linhas[i] = { ...l, destinoChave: e.target.value, qtd: quantidadeContagem(l, l.produto, destino) }; return { ...r, linhas }; }) },
                     h25("option", { value: "" }, "Escolha o produto da contagem"),
                     (l.destinos.length ? l.destinos : Object.values(vinculos)).map(v => h25("option", { key: chave62(v.tipo, v.nomeContagem), value: chave62(v.tipo, v.nomeContagem) }, `${v.tipo === "bala" ? "Bala" : "Item"} · ${v.nomeContagem}`))),
                 h25("div", { className: "receber62-qtd" }, h25("input", { className: "inp num", inputMode: "decimal", value: l.qtd, "aria-label": `Quantidade recebida de ${l.nome}`, onChange: e => setRecebendo(r => { const linhas = [...r.linhas]; linhas[i] = { ...l, qtd: e.target.value }; return { ...r, linhas }; }) }), h25("span", { className: "un" }, l.destinoChave.startsWith("bala::") ? "kg" : "un"))))),
+            recebendo.nf && h25("div", { className: "nf62-rodape" },
+                h25("span", null, "Soma pelo preço do catálogo: ", h25("b", { className: "num" }, brl(recebendo.linhas.reduce((s, l) => s + num(l.quantidade) * num(l.preco), 0))), " — compare com o VALOR TOTAL DOS PRODUTOS da nota."),
+                recebendo.nf.naoLidas.length > 0 && h25("details", null, h25("summary", null, `${recebendo.nf.naoLidas.length} linha(s) que não reconheci`), h25("p", { className: "clean-note" }, "Se for produto, lance pela entrada avulsa."), recebendo.nf.naoLidas.map((t, i) => h25("div", { key: i, className: "pmini nf62-lido" }, t)))),
             h25("div", { className: "ma" }, h25("button", { className: "btn ghost", disabled: salvando, onClick: () => setRecebendo(null) }, "Cancelar"), h25("button", { className: "btn primary", disabled: salvando, onClick: confirmarRecebimento }, salvando ? "Lançando…" : "Lançar entradas")))));
 }
 
@@ -4103,3 +4250,4 @@ catch (e) {
 <!-- Versao V61 2026-11-28: Corrigir + Enter nao reabre o campo vazio em aparelho lento (foco no clique; select so se ainda corrigindo) -->
 <!-- Versao V62 2026-11-28: contagem total+partes e as cegas; Entradas (pedido recebido + avulsa); Analise semana a semana; Sugestao pelo movimento real; Painel das balas -->
 <!-- Versao V63 2026-11-28: painel das balas separa parada (nao vende) de estoque alto; queda so com estoque; campea zerada -->
+<!-- Versao V64 2026-11-29: Entradas — nota fiscal por foto (leitura no aparelho, confere quantidades, ids ent_nf_<numero>_<linha>) -->

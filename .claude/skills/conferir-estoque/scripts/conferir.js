@@ -196,6 +196,33 @@ async function nova(browser, w, h, aba, opts = {}) {
     await page.screenshot({ path: `${OUT}/entradas-1440.png` });
     await ctx.close();
   }
+  // Nota fiscal por foto: leitor de texto falso devolve um DANFE; confere, corrige a quantidade e lança
+  {
+    const textoNF = "DANFE N 000.123.456 SERIE 2\n| 321001T00502 |TORTUGAS BR 1KG |17049020/000/6102 |PA| 3,0000| 35,2500 | 105,75 |\n~[R372 |URSO GG 1KG |17049020/000/6102 |PA| 2,0000| 39,3400 | 78,68 |\n| 999999X99999 |PRODUTO DESCONHECIDO XYZ |PA| 1,0000| 9,0000 |";
+    const falso = `window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>({data:{text:${JSON.stringify(textoNF)}}}),terminate:async()=>{}})};`;
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==", "base64");
+    const res = {};
+    for (const [w, hh] of [[390, 844], [1440, 900]]) {
+      const { ctx, page, erros } = await nova(browser, w, hh, "entradas", { extra: falso });
+      await page.waitForTimeout(800);
+      await page.getByLabel("Foto da nota fiscal").setInputFiles({ name: "nota.png", mimeType: "image/png", buffer: png });
+      await page.getByRole("dialog").waitFor({ timeout: 8000 });
+      const numero = await page.locator("#nf62-numero").inputValue();
+      const linhas = await page.locator(".nf62-linha b").allTextContents();
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      await page.screenshot({ path: `${OUT}/nota-${w}.png` });
+      if (w === 1440) {
+        await page.getByLabel("Quantidade na nota de URSO GG 1KG").fill("4");
+        await page.getByRole("button", { name: "Lançar entradas" }).click();
+        await page.waitForTimeout(800);
+        const ent = await page.evaluate(() => Object.entries(window.__STORE__.fini_entradas_estoque || {}).filter(([k]) => k.startsWith("ent_nf_")).map(([k, e]) => [k, e.tipo, e.nome, e.quantidade, e.origem, e.nf]));
+        res.lancadas = ent; res.dialogs = page.__dialogs;
+      }
+      res[w] = { numero, linhas, sw, erros };
+      await ctx.close();
+    }
+    rel.fluxos.nota = res;
+  }
   // Painel das balas abre e mostra o ranking
   for (const [w, hh] of [[390, 844], [1440, 900]]) {
     const { ctx, page, erros } = await nova(browser, w, hh, "painelbalas");
@@ -283,6 +310,10 @@ async function nova(browser, w, h, aba, opts = {}) {
     conferir(en.qtdRecebida === "24", `Entradas: 2 caixas de água com 12 deveriam virar 24 un, deu ${en.qtdRecebida}`);
     conferir((en.entradas || []).some(e => e[1] === "AGUA MINERAL S/ GAS 500ML" && e[2] === 24 && e[3] === "pedido") && en.pedidoStatus === "recebido", `Entradas: recebimento do pedido não gravou certo: ${JSON.stringify(en)}`);
     conferir((en.entradas || []).some(e => e[0] === "bala" && e[1] === "Urso GG 1KG" && e[2] === 2), `Entradas: 2 pacotes de Urso (1 kg cada) deveriam virar 2 kg: ${JSON.stringify(en.entradas)}`);
+    const nf = f.nota || {};
+    conferir(nf[1440] && nf[1440].numero === "123456" && nf[1440].linhas.includes("TORTUGAS BR 1KG") && nf[1440].linhas.includes("URSO GG 1KG"), `Nota por foto: não achou o número ou os produtos: ${JSON.stringify(nf[1440])}`);
+    conferir((nf.lancadas || []).some(e => e[0] === "ent_nf_123456_1" && e[1] === "bala" && e[2] === "Urso GG 1KG" && e[3] === 4 && e[4] === "nota" && e[5] === "123456"), `Nota por foto: 4 pacotes de Urso deveriam virar 4 kg com id da nota: ${JSON.stringify(nf.lancadas)}`);
+    for (const w of [390, 1440]) conferir(nf[w] && nf[w].sw <= w && !(nf[w].erros || []).length, `Nota por foto ${w}px: largura ${nf[w] && nf[w].sw} ou erros ${nf[w] && nf[w].erros}`);
     for (const k of Object.keys(f).filter(k => /^(vinculos|sugestao|analise|painel)-/.test(k))) conferir(f[k].sw <= Number(k.split("-")[1]) && !(f[k].erros || []).length, `${k}: largura ${f[k].sw} ou erros ${f[k].erros}`);
     conferir((f["painel-1440"] || {}).ranking > 0, "Painel das balas: ranking vazio");
     conferir(f.catalogoV1 && f.catalogoV1.total === 6, "Catálogo: aceitou a extensão antiga 1.x");
