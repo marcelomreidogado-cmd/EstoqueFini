@@ -236,6 +236,9 @@ async function nova(browser, w, h, aba, opts = {}) {
     const { ctx, page, erros } = await nova(browser, w, hh, "painelbalas");
     await page.waitForTimeout(900);
     rel.fluxos[`painel-${w}`] = { sw: await page.evaluate(() => document.documentElement.scrollWidth), ranking: await page.locator(".painel62-ranking li").count(), erros };
+    await page.locator(".painel62-ranking .barras62-btn").first().click(); await page.waitForTimeout(200);
+    rel.fluxos[`painel-${w}`].detalhe = await page.locator(".detalhe62[role=dialog]").count(); rel.fluxos[`painel-${w}`].swDetalhe = await page.evaluate(() => document.documentElement.scrollWidth);
+    await page.screenshot({ path: `${OUT}/painelbalas-detalhe-${w}.png` });
     await page.screenshot({ path: `${OUT}/painelbalas-${w}.png`, fullPage: true });
     await ctx.close();
   }
@@ -325,6 +328,7 @@ async function nova(browser, w, h, aba, opts = {}) {
     for (const w of [390, 1440]) conferir(nf[w] && nf[w].sw <= w && !(nf[w].erros || []).length, `Nota por foto ${w}px: largura ${nf[w] && nf[w].sw} ou erros ${nf[w] && nf[w].erros}`);
     for (const k of Object.keys(f).filter(k => /^(vinculos|sugestao|analise|painel)-/.test(k))) conferir(f[k].sw <= Number(k.split("-")[1]) && !(f[k].erros || []).length, `${k}: largura ${f[k].sw} ou erros ${f[k].erros}`);
     conferir((f["painel-1440"] || {}).ranking > 0, "Painel das balas: ranking vazio");
+    for (const w of [390, 1440]) conferir((f[`painel-${w}`] || {}).detalhe === 1 && f[`painel-${w}`].swDetalhe <= w, `Painel ${w}px: detalhe da bala não abriu ou passou da largura`);
     conferir(f.catalogoV1 && f.catalogoV1.total === 6, "Catálogo: aceitou a extensão antiga 1.x");
     conferir(f.catalogoIncompleto && f.catalogoIncompleto.total === 6, "Catálogo: aceitou leitura incompleta");
     conferir(ca.depois229 && ca.depois229[0] === "TORTUGAS BR 1KG", `Catálogo: leitura misturada trocou o produto 229 para ${ca.depois229 && ca.depois229[0]}`);
