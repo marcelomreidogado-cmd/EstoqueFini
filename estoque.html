@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V64</title>
+<title>FINI Petrópolis · Gestão V65</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -340,6 +340,11 @@ body{font-variant-numeric:tabular-nums}
 .vazio62{text-align:center;padding:22px;color:var(--ink-faint)}
 .modal62{max-width:620px}
 .nf62-arquivo{display:none}
+.entradas62-grid.simples .nf62-box{order:-1}
+.recebimento62{min-height:100vh}
+.recebimento62-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1a0810;color:#ffeef5;padding:12px 16px}
+.recebimento62-topo .logo{font-size:18px}.recebimento62-topo a{color:#ffd6e6;font-size:12px;text-decoration:none}
+.recebimento62 .main{max-width:1100px;margin:0 auto}
 .nf62-box .btn{width:100%;margin-top:6px}
 .nf62-campos{display:flex;flex-wrap:wrap;gap:10px}.nf62-campos .field{flex:1 1 150px;min-width:0}
 .receber62-linha.nf62-linha{grid-template-columns:minmax(0,1.2fr) 96px minmax(0,1fr) 104px}
@@ -447,9 +452,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "29/11/2026 - V64_NOTA_FISCAL_FOTO";
+const FINI_BUILD = "29/11/2026 - V65_LINK_RECEBIMENTO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "29/11/2026 · V64_NOTA_FISCAL_FOTO";
+const APP_VERSION = "29/11/2026 · V65_LINK_RECEBIMENTO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3624,7 +3629,7 @@ async function lerFotosNF62(arquivos, aoProgredir) {
         return texto;
     } finally { await w.terminate(); }
 }
-function EntradasV62({ itens, balas }) {
+function EntradasV62({ itens, balas, simples }) {
     const { hist, vinculosDoc } = useAnaliseEstoque62(itens, balas);
     const catalogo = useFireDoc("fini_catalogo_compras", "atual", { produtos: D_CATALOGO_COMPRA });
     const produtosCat = Array.isArray(catalogo.data.produtos) ? catalogo.data.produtos : [];
@@ -3711,9 +3716,9 @@ function EntradasV62({ itens, balas }) {
     const recentes = [...(hist.entradas || [])].reverse().slice(0, 80);
     const pendentes = pedidos.filter(p => p.status !== "recebido");
     return h25(React.Fragment, null,
-        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Entradas no estoque"), h25("div", { className: "hsub" }, "Tudo que chega na loja: pedido do portal ou compra avulsa. Sem entrada, a análise acha que o produto apareceu do nada."))),
-        h25("div", { className: "entradas62-grid" },
-            h25("section", { className: "panel entradas62-box" },
+        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, simples ? "Chegou mercadoria?" : "Entradas no estoque"), h25("div", { className: "hsub" }, simples ? "Fotografe a nota fiscal, confira as quantidades e toque em Lançar entradas. Sem nota, use a entrada avulsa." : "Tudo que chega na loja: pedido do portal ou compra avulsa. Sem entrada, a análise acha que o produto apareceu do nada."))),
+        h25("div", { className: `entradas62-grid${simples ? " simples" : ""}` },
+            h25("section", { className: "panel entradas62-box pedidos62-box" },
                 h25("h2", { className: "box62-titulo" }, "📦 Pedidos enviados ao portal"),
                 carregandoPedidos ? h25("p", { className: "clean-note" }, "Carregando…") : !pendentes.length ? h25("p", { className: "clean-note" }, "Nenhum pedido aguardando chegada. Os pedidos enviados pelo Catálogo aparecem aqui.") :
                     pendentes.map(p => h25("div", { key: p.id, className: "pedido62" }, h25("div", null, h25("b", null, `Pedido de ${fmtD(String(p.criadoEm || "").slice(0, 10))}`), h25("div", { className: "pmini" }, `${(p.itens || []).length} produto(s) · ${brl(p.valor)}`)), h25("button", { className: "btn primary sm", onClick: () => abrirRecebimento(p) }, "Recebi")))),
@@ -4192,6 +4197,10 @@ function App() {
         setCorrecaoContagem({ tipo, nome, data, token: Date.now() });
         setAba(tipo === "bala" ? "balas" : "estoque");
     };
+    if (new URLSearchParams(window.location.search).get("modo") === "recebimento")
+        return React.createElement("div", { className: "recebimento62" },
+            React.createElement("header", { className: "recebimento62-topo" }, React.createElement("div", { className: "logo" }, "FINI ", React.createElement("em", null, "Petr\u00F3polis"), " · Recebimento"), React.createElement("a", { href: "estoque.html?aba=entradas" }, "Abrir o sistema")),
+            React.createElement("main", { className: "main" }, React.createElement(EntradasV62, { itens: itens, balas: balas, simples: true })));
     return React.createElement("div", { className: "app" },
         React.createElement("nav", { className: "side" },
             React.createElement("div", { className: "logo" },
@@ -4251,3 +4260,4 @@ catch (e) {
 <!-- Versao V62 2026-11-28: contagem total+partes e as cegas; Entradas (pedido recebido + avulsa); Analise semana a semana; Sugestao pelo movimento real; Painel das balas -->
 <!-- Versao V63 2026-11-28: painel das balas separa parada (nao vende) de estoque alto; queda so com estoque; campea zerada -->
 <!-- Versao V64 2026-11-29: Entradas — nota fiscal por foto (leitura no aparelho, confere quantidades, ids ent_nf_<numero>_<linha>) -->
+<!-- Versao V65 2026-11-29: link só de recebimento (recebimento.html → estoque.html?modo=recebimento) -->

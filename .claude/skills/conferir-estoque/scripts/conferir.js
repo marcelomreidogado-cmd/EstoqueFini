@@ -223,6 +223,14 @@ async function nova(browser, w, h, aba, opts = {}) {
     }
     rel.fluxos.nota = res;
   }
+  // Link só de recebimento (?modo=recebimento): sem menu, nota primeiro
+  for (const [w, hh] of [[390, 844], [1440, 900]]) {
+    const { ctx, page, erros } = await nova(browser, w, hh, "entradas&modo=recebimento");
+    await page.waitForTimeout(600);
+    rel.fluxos[`recebimento-${w}`] = { sw: await page.evaluate(() => document.documentElement.scrollWidth), menu: await page.locator(".navb").count(), primeiro: await page.locator(".entradas62-box").evaluateAll(es => { const v = es.map(e => [e.getBoundingClientRect().top, e.getBoundingClientRect().left, e.querySelector("h2").textContent]); v.sort((a, b) => a[0] - b[0] || a[1] - b[1]); return v[0][2]; }), erros };
+    await page.screenshot({ path: `${OUT}/recebimento-${w}.png`, fullPage: true });
+    await ctx.close();
+  }
   // Painel das balas abre e mostra o ranking
   for (const [w, hh] of [[390, 844], [1440, 900]]) {
     const { ctx, page, erros } = await nova(browser, w, hh, "painelbalas");
@@ -310,6 +318,7 @@ async function nova(browser, w, h, aba, opts = {}) {
     conferir(en.qtdRecebida === "24", `Entradas: 2 caixas de água com 12 deveriam virar 24 un, deu ${en.qtdRecebida}`);
     conferir((en.entradas || []).some(e => e[1] === "AGUA MINERAL S/ GAS 500ML" && e[2] === 24 && e[3] === "pedido") && en.pedidoStatus === "recebido", `Entradas: recebimento do pedido não gravou certo: ${JSON.stringify(en)}`);
     conferir((en.entradas || []).some(e => e[0] === "bala" && e[1] === "Urso GG 1KG" && e[2] === 2), `Entradas: 2 pacotes de Urso (1 kg cada) deveriam virar 2 kg: ${JSON.stringify(en.entradas)}`);
+    for (const w of [390, 1440]) { const r = f[`recebimento-${w}`] || {}; conferir(r.sw <= w && r.menu === 0 && /Nota fiscal/.test(r.primeiro || "") && !(r.erros || []).length, `Recebimento ${w}px: ${JSON.stringify(r)}`); }
     const nf = f.nota || {};
     conferir(nf[1440] && nf[1440].numero === "123456" && nf[1440].linhas.includes("TORTUGAS BR 1KG") && nf[1440].linhas.includes("URSO GG 1KG"), `Nota por foto: não achou o número ou os produtos: ${JSON.stringify(nf[1440])}`);
     conferir((nf.lancadas || []).some(e => e[0] === "ent_nf_123456_1" && e[1] === "bala" && e[2] === "Urso GG 1KG" && e[3] === 4 && e[4] === "nota" && e[5] === "123456"), `Nota por foto: 4 pacotes de Urso deveriam virar 4 kg com id da nota: ${JSON.stringify(nf.lancadas)}`);
