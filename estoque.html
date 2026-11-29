@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V67</title>
+<title>FINI Petrópolis · Gestão V68</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -356,7 +356,7 @@ body{font-variant-numeric:tabular-nums}
 .acoes62-vazio{padding:14px;margin-bottom:18px}
 .acao62{padding:12px 14px;min-width:0;border-top:3px solid var(--line)}
 .acao62-comprar{border-top-color:var(--fini)}.acao62-girar,.acao62-segurar,.acao62-queda{border-top-color:#e0a33a}.acao62-alta{border-top-color:var(--green)}
-.acao62 header{display:flex;align-items:center;gap:7px}
+.acao62-cab{display:flex;align-items:center;gap:7px;width:100%;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}.acao62-cab:hover h3{text-decoration:underline;text-underline-offset:3px}.acao62-seta{font-size:18px;line-height:1;color:var(--ink-faint)}
 .acao62 h3{margin:0;font:800 14px 'DM Sans';flex:1}
 .acao62-n{font:800 11px 'DM Sans';background:var(--line-soft);color:var(--ink-soft);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
 .acao62>p{margin:4px 0 6px;font-size:11.5px;color:var(--ink-soft);line-height:1.35}
@@ -367,7 +367,8 @@ body{font-variant-numeric:tabular-nums}
 .acao62-nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acao62-valor{flex:0 0 auto;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .acao62-valor.forte{color:var(--fini);font-weight:800}
-.acao62-mais{display:block;margin-top:4px;font-size:11px;color:var(--ink-faint)}
+.acao62-mais{display:block;margin-top:6px;border:0;background:none;padding:0;font:700 12px 'DM Sans';color:var(--fini);cursor:pointer}.cartao62{max-width:760px}.cartao62 .table-wrap{max-height:60vh;overflow:auto;margin:8px 0}.cartao62-tabela td.forte62{color:var(--fini);font-weight:800}.ov+.ov{z-index:1001}
+@media (max-width:820px){.cartao62-tabela th:nth-child(4),.cartao62-tabela td:nth-child(4),.cartao62-tabela .pmini{display:none}}
 .box62-titulo small{font-size:11px;font-weight:600;color:var(--ink-faint)}
 .painel62-vertodas{margin-top:8px}
 .painel62-grid .painel62-ranking{grid-row:auto}.painel62-grid{align-items:start}
@@ -490,9 +491,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "29/11/2026 - V67_PAINEL_BALAS_NOVO";
+const FINI_BUILD = "29/11/2026 - V68_PAINEL_CARTOES_ABREM";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "29/11/2026 · V67_PAINEL_BALAS_NOVO";
+const APP_VERSION = "29/11/2026 · V68_PAINEL_CARTOES_ABREM";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3853,7 +3854,12 @@ function AnaliseSemanalV62({ itens, balas, onCorrigir }) {
 function PainelBalasV62({ itens, balas }) {
     const { hist, analise } = useAnaliseEstoque62(itens, balas);
     const custos = useValorizacaoCatalogo25();
-    const [periodo, setPeriodo] = useState(8), [categoria, setCategoria] = useState(""), [escolhida, setEscolhida] = useState(""), [painelTodas, setPainelTodas] = useState(false);
+    const [periodo, setPeriodo] = useState(8), [categoria, setCategoria] = useState(""), [escolhida, setEscolhida] = useState(""), [painelTodas, setPainelTodas] = useState(false), [cartaoAberto, setCartaoAberto] = useState("");
+    useEffect(() => {
+        const tecla = e => { if (e.key !== "Escape") return; if (escolhida) setEscolhida(""); else if (cartaoAberto) setCartaoAberto(""); };
+        window.addEventListener("keydown", tecla);
+        return () => window.removeEventListener("keydown", tecla);
+    }, [escolhida, cartaoAberto]);
     if (hist.carregando || !analise) return h25(React.Fragment, null, h25("div", { className: "htop" }, h25("h1", null, "Painel das balas")), h25("p", { className: "clean-note" }, hist.erro || "Carregando contagens…"));
     const todas = Object.values(analise.produtos).filter(p => p.tipo === "bala");
     const ritmoPeriodo = p => { const l = p.movimentos.filter(m => m.saiu !== null && !m.alerta).slice(-periodo); const dias = l.reduce((s, m) => s + m.dias, 0); return dias ? l.reduce((s, m) => s + Math.max(0, m.saiu), 0) * 7 / dias : 0; };
@@ -3879,13 +3885,14 @@ function PainelBalasV62({ itens, balas }) {
     const fmtPct = v => `${Math.abs(Math.round(v * 100))}%`;
     const acoes = [
         { id: "comprar", ic: "🛒", titulo: "Comprar já", dica: "Campeãs acabando: incluir no próximo pedido e deixar no baleiro da frente.", lista: acabando, valor: p => p.atual <= 0.05 ? "zerada" : `dura ${fmtSemV(p.coberturaSemanas)}`, forte: p => p.atual <= 0.05 },
-        { id: "girar", ic: "🍬", titulo: "Girar as paradas", dica: "Quase não saem: degustação e baleiro ao lado da campeã da categoria.", lista: paradas, valor: p => kgF(p.atual), titulo2: p => { const c = campeaDaCategoria(p.cat); return c && c.nome !== p.nome ? `Colocar ao lado de ${c.nome}` : ""; } },
-        { id: "segurar", ic: "📦", titulo: "Segurar a compra", dica: "Estoque para mais de 8 semanas: não comprar agora e deixar em destaque.", lista: estoqueAlto, valor: p => `dura ${fmtSemV(p.coberturaSemanas)}` },
+        { id: "girar", ic: "🍬", titulo: "Girar as paradas", dica: "Quase não saem: degustação e baleiro ao lado da campeã da categoria.", lista: paradas, valor: p => kgF(p.atual), valorModal: p => { const c = campeaDaCategoria(p.cat); return c && c.nome !== p.nome ? `ao lado de ${c.nome}` : "degustação"; }, titulo2: p => { const c = campeaDaCategoria(p.cat); return c && c.nome !== p.nome ? `Colocar ao lado de ${c.nome}` : ""; } },
+        { id: "segurar", ic: "📦", titulo: "Segurar a compra", dica: "Estoque para mais de 8 semanas: não comprar agora e deixar em destaque.", lista: estoqueAlto, valor: p => `dura ${fmtSemV(p.coberturaSemanas)}`, valorModal: () => "não comprar" },
         { id: "alta", ic: "📈", titulo: "Dar mais espaço", dica: "Vendendo bem mais que antes: um baleiro a mais ou posição melhor.", lista: emAlta, valor: p => `▲ ${fmtPct(p.tendencia)}` },
         { id: "queda", ic: "🔎", titulo: "Conferir no baleiro", dica: "Caiu com estoque disponível: ver aparência, validade e posição.", lista: emQueda, valor: p => `▼ ${fmtPct(p.tendencia)}` },
         { id: "diferenca", ic: "⚖️", titulo: "Diferença de contagem", dica: "Quase sempre é compra que chegou sem lançar: lance em Entradas.", lista: diferencas, valor: p => `${p.alertasRecentes} sem.` }
     ].filter(a => a.lista.length);
     const [verTodas, setVerTodas] = [painelTodas, setPainelTodas];
+    const cartao = cartaoAberto ? acoes.find(a => a.id === cartaoAberto) : null;
     const det = escolhida ? dados.find(p => p.nome === escolhida) : null;
     const movDet = det ? det.movimentos.filter(m => m.saiu !== null).slice(-12) : [];
     const maxDet = movDet.length ? Math.max(...movDet.map(m => Math.max(0, m.saiu)), 0.001) : 1;
@@ -3903,10 +3910,10 @@ function PainelBalasV62({ itens, balas }) {
             h25("div", { className: "kpi62" }, h25("span", null, "Estoque alto"), h25("b", null, estoqueAlto.length), h25("small", null, "dura mais de 8 semanas"))),
         h25("h2", { className: "secao62" }, "O que fazer esta semana"),
         acoes.length ? h25("div", { className: "acoes62" }, acoes.map(a => h25("section", { key: a.id, className: `panel acao62 acao62-${a.id}` },
-            h25("header", null, h25("span", { className: "acao62-ic", "aria-hidden": true }, a.ic), h25("h3", null, a.titulo), h25("span", { className: "acao62-n" }, a.lista.length)),
+            h25("button", { type: "button", className: "acao62-cab", onClick: () => setCartaoAberto(a.id), title: `Ver todas as ${a.lista.length} balas` }, h25("span", { className: "acao62-ic", "aria-hidden": true }, a.ic), h25("h3", null, a.titulo), h25("span", { className: "acao62-n" }, a.lista.length), h25("span", { className: "acao62-seta", "aria-hidden": true }, "›")),
             h25("p", null, a.dica),
             h25("ul", null, a.lista.slice(0, 5).map(p => h25("li", { key: p.nome }, h25("button", { type: "button", onClick: () => setEscolhida(p.nome), title: a.titulo2 ? a.titulo2(p) : `${p.nome} · ${p.cat}` }, h25("span", { className: "acao62-nome" }, p.nome), h25("span", { className: `acao62-valor${a.forte && a.forte(p) ? " forte" : ""}` }, a.valor(p)))))),
-            a.lista.length > 5 && h25("small", { className: "acao62-mais" }, `+ ${a.lista.length - 5} na tabela abaixo`)))) : h25("p", { className: "panel clean-note acoes62-vazio" }, "Nada urgente esta semana. 👍"),
+            h25("button", { type: "button", className: "acao62-mais", onClick: () => setCartaoAberto(a.id) }, a.lista.length > 5 ? `Ver todas as ${a.lista.length} →` : "Ver detalhes →")))) : h25("p", { className: "panel clean-note acoes62-vazio" }, "Nada urgente esta semana. 👍"),
         h25("div", { className: "painel62-grid" },
             h25("section", { className: "panel painel62-ranking" },
                 h25("h2", { className: "box62-titulo" }, "🏆 O que mais vende", h25("small", null, ` kg por semana`)),
@@ -3923,6 +3930,12 @@ function PainelBalasV62({ itens, balas }) {
             h25("div", { className: "table-wrap" }, h25("table", { className: "tabela62 painel62-tabela" },
                 h25("thead", null, h25("tr", null, h25("th", null, "Bala"), h25("th", { className: "num" }, "Sai/semana"), h25("th", { className: "num" }, "Estoque"), h25("th", { className: "num" }, "Dura"), h25("th", { className: "num" }, "Tendência"))),
                 h25("tbody", null, [...filtradas].sort((a, b) => b.ritmo - a.ritmo).map(p => h25("tr", { key: p.nome }, h25("td", null, h25("button", { type: "button", className: "link62", onClick: () => setEscolhida(p.nome) }, p.nome), h25("span", { className: "pmini" }, ` · ${p.cat}`)), h25("td", { className: "num" }, formatarRitmo62(p.ritmo, "bala")), h25("td", { className: "num" }, p.atual === null ? "—" : kgF(p.atual)), h25("td", { className: "num" }, fmtSemV(p.coberturaSemanas)), h25("td", { className: "num" }, p.tendencia === null ? "—" : `${p.tendencia > 0 ? "▲" : p.tendencia < 0 ? "▼" : ""} ${fmtPct(p.tendencia)}`))))))),
+        cartao && h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) setCartaoAberto(""); } }, h25("div", { className: "mbox modal62 cartao62", role: "dialog", "aria-label": cartao.titulo },
+            h25("div", { className: "detalhe62-topo" }, h25("div", null, h25("h2", null, `${cartao.ic} ${cartao.titulo}`), h25("div", { className: "pmini" }, `${cartao.lista.length} bala(s)${categoria ? ` · ${categoria}` : ""} · ${cartao.dica}`)), h25("button", { className: "btn ghost sm", onClick: () => setCartaoAberto("") }, "Fechar")),
+            h25("div", { className: "mscroll table-wrap" }, h25("table", { className: "tabela62 cartao62-tabela" },
+                h25("thead", null, h25("tr", null, h25("th", null, "Bala"), h25("th", { className: "num" }, "Situação"), h25("th", { className: "num" }, "Estoque"), h25("th", { className: "num" }, "Sai/sem."), h25("th", { className: "num" }, "Dura"))),
+                h25("tbody", null, cartao.lista.map(p => h25("tr", { key: p.nome }, h25("td", null, h25("button", { type: "button", className: "link62", onClick: () => setEscolhida(p.nome), title: cartao.titulo2 ? cartao.titulo2(p) : "" }, p.nome), h25("span", { className: "pmini" }, ` · ${p.cat}`)), h25("td", { className: `num${cartao.forte && cartao.forte(p) ? " forte62" : ""}` }, (cartao.valorModal || cartao.valor)(p)), h25("td", { className: "num" }, p.atual === null ? "—" : kgF(p.atual)), h25("td", { className: "num" }, formatarRitmo62(p.ritmo, "bala")), h25("td", { className: "num" }, fmtSemV(p.coberturaSemanas))))))),
+            h25("p", { className: "clean-note" }, "Toque numa bala para ver a semana a semana. Esc fecha."))),
         det && h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) setEscolhida(""); } }, h25("div", { className: "mbox modal62 detalhe62", role: "dialog", "aria-label": det.nome },
             h25("div", { className: "detalhe62-topo" }, h25("div", null, h25("h2", null, det.nome), h25("div", { className: "pmini" }, det.cat)), h25("button", { className: "btn ghost sm", onClick: () => setEscolhida("") }, "Fechar")),
             h25("div", { className: "detalhe62-kpis" }, h25("div", null, h25("span", null, "Sai/semana"), h25("b", null, formatarRitmo62(det.ritmo, "bala"))), h25("div", null, h25("span", null, "Estoque"), h25("b", null, det.atual === null ? "—" : kgF(det.atual))), h25("div", null, h25("span", null, "Dura"), h25("b", null, fmtSemV(det.coberturaSemanas))), h25("div", null, h25("span", null, "Venda est./sem."), h25("b", null, det.vendaEstimada > 0 ? brl(det.vendaEstimada) : "—"))),

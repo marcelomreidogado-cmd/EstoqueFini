@@ -239,6 +239,14 @@ async function nova(browser, w, h, aba, opts = {}) {
     await page.locator(".painel62-ranking .barras62-btn").first().click(); await page.waitForTimeout(200);
     rel.fluxos[`painel-${w}`].detalhe = await page.locator(".detalhe62[role=dialog]").count(); rel.fluxos[`painel-${w}`].swDetalhe = await page.evaluate(() => document.documentElement.scrollWidth);
     await page.screenshot({ path: `${OUT}/painelbalas-detalhe-${w}.png` });
+    await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+    rel.fluxos[`painel-${w}`].escFechou = (await page.locator(".detalhe62[role=dialog]").count()) === 0;
+    const nCartao = Number(await page.locator(".acao62-n").first().textContent());
+    await page.locator(".acao62-cab").first().click(); await page.waitForTimeout(150);
+    rel.fluxos[`painel-${w}`].cartao = { esperado: nCartao, linhas: await page.locator(".cartao62 tbody tr").count(), sw: await page.evaluate(() => document.documentElement.scrollWidth) };
+    await page.screenshot({ path: `${OUT}/painelbalas-cartao-${w}.png` });
+    await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+    rel.fluxos[`painel-${w}`].cartao.fechou = (await page.locator(".cartao62").count()) === 0;
     await page.screenshot({ path: `${OUT}/painelbalas-${w}.png`, fullPage: true });
     await ctx.close();
   }
@@ -328,6 +336,7 @@ async function nova(browser, w, h, aba, opts = {}) {
     for (const w of [390, 1440]) conferir(nf[w] && nf[w].sw <= w && !(nf[w].erros || []).length, `Nota por foto ${w}px: largura ${nf[w] && nf[w].sw} ou erros ${nf[w] && nf[w].erros}`);
     for (const k of Object.keys(f).filter(k => /^(vinculos|sugestao|analise|painel)-/.test(k))) conferir(f[k].sw <= Number(k.split("-")[1]) && !(f[k].erros || []).length, `${k}: largura ${f[k].sw} ou erros ${f[k].erros}`);
     conferir((f["painel-1440"] || {}).ranking > 0, "Painel das balas: ranking vazio");
+    for (const w of [390, 1440]) { const c = (f[`painel-${w}`] || {}).cartao || {}; conferir(f[`painel-${w}`].escFechou && c.linhas === c.esperado && c.linhas > 0 && c.fechou && c.sw <= w, `Painel ${w}px: cartão aberto ${JSON.stringify(c)}, Esc fechou o detalhe: ${f[`painel-${w}`].escFechou}`); }
     for (const w of [390, 1440]) conferir((f[`painel-${w}`] || {}).detalhe === 1 && f[`painel-${w}`].swDetalhe <= w, `Painel ${w}px: detalhe da bala não abriu ou passou da largura`);
     conferir(f.catalogoV1 && f.catalogoV1.total === 6, "Catálogo: aceitou a extensão antiga 1.x");
     conferir(f.catalogoIncompleto && f.catalogoIncompleto.total === 6, "Catálogo: aceitou leitura incompleta");
