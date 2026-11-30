@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V69</title>
+<title>FINI Petrópolis · Gestão V70</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -350,17 +350,13 @@ body{font-variant-numeric:tabular-nums}
 .cx69-sec{font:800 13px 'DM Sans';margin:14px 0 6px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
 .cx69-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .cx69-campo{display:flex;flex-direction:column;gap:3px;min-width:0}.cx69-campo>span{font-size:11.5px;color:var(--ink-soft)}
-.cx69-campo .inp{width:100%}.cx69-campo b{padding:8px 0}
+.cx69-campo .inp{width:100%;text-align:right}.cx69-campo b{padding:8px 0;font-size:16px}.cx69-manual{grid-template-columns:repeat(3,minmax(0,1fr))}
 .inp.erro{border-color:#d33;background:#fff2f2}
-.cx69-tabela{table-layout:fixed;width:100%}.cx69-tabela th:first-child{width:22%}.cx69-tabela th:nth-child(4){width:18%}.cx69-tabela .inp{width:100%;max-width:150px;text-align:right}.cx69-dif{white-space:nowrap}
-.cx69-tabela tfoot td{font-weight:800;border-top:1px solid var(--line)}
 .neg62{color:#b42318}.pos62{color:#a35c00}
-.cx69-contas{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
-.cx69-contas li.ok{color:var(--green)}.cx69-contas li.erro{color:#b42318;font-weight:700}.cx69-contas small{font-weight:500;color:var(--ink-soft)}
 .cx69-recentes{padding:14px}.cx69-recentes ul{list-style:none;margin:0;padding:0}
 .cx69-recentes li{display:grid;grid-template-columns:90px 1fr 1fr 22px 22px;gap:8px;padding:6px 0;border-top:1px solid var(--line-soft);font-size:12.5px;align-items:center}
 .cx69-recentes li:first-child{border-top:0}
-@media (max-width:820px){.cx69-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.cx69-tabela .inp{max-width:none;padding-left:6px;padding-right:6px}.cx69-tabela th,.cx69-tabela td{padding-left:4px;padding-right:4px}.cx69-tabela th:first-child{width:21%}.cx69-tabela th:nth-child(4){width:19%}.cx69-dif{font-size:11.5px}.cx69-recentes li{grid-template-columns:78px 1fr 1fr 18px 18px}}
+@media (max-width:820px){.cx69-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.cx69-recentes li{grid-template-columns:78px 1fr 1fr 18px 18px}}
 
 /* V67: Painel das balas redesenhado */
 .painel62-topo{align-items:flex-end}
@@ -514,9 +510,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "30/11/2026 - V69_FECHAMENTO_CAIXA_FOTO";
+const FINI_BUILD = "30/11/2026 - V70_CAIXA_SO_CONTADO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "30/11/2026 · V69_FECHAMENTO_CAIXA_FOTO";
+const APP_VERSION = "30/11/2026 · V70_CAIXA_SO_CONTADO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3747,8 +3743,17 @@ async function fotoCompacta69(arquivo) {
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", 0.62);
 }
-const CAMPOS_CAIXA69 = [["vendaBruta", "Venda bruta"], ["suprimento", "(+) Suprimento"], ["sangria", "(−) Sangria"], ["resultado", "Res. operacional"]];
-function formVazioCaixa69(data) { return { data: data || HOJE, vendaBruta: "", suprimento: "", sangria: "", resultado: "", fundoInicial: "", troco: "", tc: "", formas: Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, { sistema: "", manual: "" }])), fotos: [], lido: false }; }
+const CAMPOS_CAIXA69 = [["vendaBruta", "Venda bruta"], ["suprimento", "(+) Suprimento"], ["sangria", "(−) Sangria"], ["fundoInicial", "Fundo inicial"]];
+function formVazioCaixa69(data) { return { data: data || HOJE, vendaBruta: "", suprimento: "", sangria: "", fundoInicial: "", tc: "", manual: Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, ""])), lidoSistema: null, lidoResultado: null, fotos: [], lido: false }; }
+// O "Sistema" de cada forma (e o resultado operacional) só vem da foto e fica escondido: elas digitam só o que contaram (Manual).
+// O sistema só é guardado quando as contas do cupom fecham (soma das formas = venda + suprimento − sangria), para não acusar diferença por erro de leitura.
+function sistemaConfiavel69(lidoSistema, venda, supr, sang) {
+    if (!lidoSistema) return null;
+    const vals = FORMAS_CAIXA69.map(([k]) => lidoSistema[k]);
+    if (vals.some(v => v === null || v === undefined || Number.isNaN(v))) return null;
+    const soma = vals.reduce((s, v) => s + v, 0);
+    return Math.abs(soma - ((venda || 0) + (supr || 0) - (sang || 0))) <= 0.02 ? lidoSistema : null;
+}
 function FechamentoCaixaV69({ simples }) {
     const [form, setForm] = useState(null), [lendo, setLendo] = useState(""), [salvando, setSalvando] = useState(false), [recentes, setRecentes] = useState([]);
     const fotoRef = useRef(null);
@@ -3771,43 +3776,52 @@ function FechamentoCaixaV69({ simples }) {
             } catch (e) { console.warn("Leitura do cupom falhou", e); }
             const dataLida = lido && lido.data && lido.data <= HOJE && diasEntre62(lido.data, HOJE) <= 7 ? lido.data : HOJE;
             const base = formVazioCaixa69(dataLida);
-            if (lido) { ["vendaBruta", "suprimento", "sangria", "resultado", "fundoInicial", "troco"].forEach(k => { if (lido[k] !== null) base[k] = fmtCaixa69(lido[k]); }); if (lido.tc) base.tc = String(lido.tc); FORMAS_CAIXA69.forEach(([k]) => { const f = lido.formas[k]; if (f) base.formas[k] = { sistema: fmtCaixa69(f.sistema), manual: fmtCaixa69(f.manual) }; }); base.lido = true; }
+            if (lido) {
+                ["vendaBruta", "suprimento", "sangria", "fundoInicial"].forEach(k => { if (lido[k] !== null) base[k] = fmtCaixa69(lido[k]); });
+                if (lido.tc) base.tc = String(lido.tc);
+                // Manual vem preenchido da foto; o sistema fica guardado à parte, sem aparecer.
+                FORMAS_CAIXA69.forEach(([k]) => { const f = lido.formas[k]; if (f && f.manual !== null && f.manual !== undefined) base.manual[k] = fmtCaixa69(f.manual); });
+                base.lidoSistema = Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, lido.formas[k] ? lido.formas[k].sistema : null]));
+                base.lidoResultado = lido.resultado; base.lido = true;
+            }
             setForm({ ...base, fotos });
         } catch (e) { alert(`Não foi possível abrir a foto. ${e.message || ""}`); }
         finally { setLendo(""); if (fotoRef.current) fotoRef.current.value = ""; }
     };
-    const valores = form ? { ...Object.fromEntries(["vendaBruta", "suprimento", "sangria", "resultado", "fundoInicial", "troco"].map(k => [k, numCaixa69(form[k])])), tc: numCaixa69(form.tc), formas: Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, { sistema: numCaixa69(form.formas[k].sistema), manual: numCaixa69(form.formas[k].manual) }])) } : null;
-    const conf = valores ? conferirFechamento69(valores) : null;
-    const invalidos = valores ? [...Object.entries(valores).filter(([k, v]) => k !== "formas" && Number.isNaN(v)).map(([k]) => k), ...Object.entries(valores.formas).filter(([, f]) => Number.isNaN(f.sistema) || Number.isNaN(f.manual)).map(([k]) => k)] : [];
-    const faltando = valores ? ["vendaBruta", "resultado", "tc"].filter(k => valores[k] === null) : [];
-    const mudar = (k, v) => setForm(f => ({ ...f, [k]: v }));
-    const mudarForma = (k, c, v) => setForm(f => ({ ...f, formas: { ...f.formas, [k]: { ...f.formas[k], [c]: v } } }));
+    const v = form ? { ...Object.fromEntries(["vendaBruta", "suprimento", "sangria", "fundoInicial"].map(k => [k, numCaixa69(form[k])])), tc: numCaixa69(form.tc), manual: Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, numCaixa69(form.manual[k])])) } : null;
+    const invalidos = v ? [...Object.entries(v).filter(([k, x]) => k !== "manual" && Number.isNaN(x)), ...Object.entries(v.manual).filter(([, x]) => Number.isNaN(x))] : [];
+    const totalContado = v ? Object.values(v.manual).reduce((s, x) => s + (Number(x) || 0), 0) : 0;
+    const mudar = (k, x) => setForm(f => ({ ...f, [k]: x }));
+    const mudarManual = (k, x) => setForm(f => ({ ...f, manual: { ...f.manual, [k]: x } }));
     const enviar = async () => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(form.data) || form.data > HOJE) { alert("Confira a data do fechamento."); return; }
-        if (invalidos.length) { alert("Tem número escrito errado. Use só números e vírgula, ex.: 1.903,41"); return; }
-        if (faltando.length) { alert("Preencha pelo menos venda bruta, resultado operacional e TC (total de cupons)."); return; }
-        const erradas = conf.contas.filter(c => !c.ok);
+        if (invalidos.length) { alert("Tem número escrito errado. Use só números e vírgula, ex.: 1.087,10"); return; }
+        if (v.vendaBruta === null || v.tc === null) { alert("Preencha a venda bruta e o TC (total de cupons)."); return; }
+        if (Object.values(v.manual).every(x => x === null)) { alert("Preencha o que você contou em cada forma de pagamento (deixe 0 onde não teve)."); return; }
         const [ano, mes, dia] = form.data.split("-"), periodo = `${ano}-${mes}`;
         let aviso = "";
         try {
             const ja = await db.collection("fini_fechamentos_caixa").doc(form.data).get(); if (ja.exists) aviso += `\n\nJá existe fechamento de ${fmtD(form.data)}: este substitui o anterior.`;
             const vd = await db.collection("fini_vendas_diarias").doc(periodo).get(), diaVd = ((vd.exists && vd.data().dias) || {})[dia];
-            if (diaVd && numCaixa69(diaVd.vendas) > 0 && Math.abs(numCaixa69(diaVd.vendas) - valores.vendaBruta) >= 0.01) aviso += `\n\nVendas Diárias tinha ${brl(numCaixa69(diaVd.vendas))} nesse dia: vai trocar por ${brl(valores.vendaBruta)}.`;
+            if (diaVd && numCaixa69(diaVd.vendas) > 0 && Math.abs(numCaixa69(diaVd.vendas) - v.vendaBruta) >= 0.01) aviso += `\n\nVendas Diárias tinha ${brl(numCaixa69(diaVd.vendas))} nesse dia: vai trocar por ${brl(v.vendaBruta)}.`;
         } catch (e) { console.warn(e); }
-        if (!confirm(`Enviar o fechamento de ${fmtD(form.data)}?\nVenda ${brl(valores.vendaBruta)} · ${valores.tc} cupons · diferença do caixa ${brl(conf.diferenca)}${erradas.length ? `\n\n⚠ As contas não fecham: ${erradas.map(c => c.txt).join("; ")}. Confira os números com o cupom.` : ""}${aviso}`)) return;
+        if (!confirm(`Enviar o fechamento de ${fmtD(form.data)}?\nVenda ${brl(v.vendaBruta)} · ${v.tc} cupons · total contado ${brl(totalContado)}${aviso}`)) return;
         setSalvando(true);
         try {
+            const supr = v.suprimento || 0, sang = v.sangria || 0, resultado = Math.round((v.vendaBruta + supr - sang) * 100) / 100;
+            const sistema = sistemaConfiavel69(form.lidoSistema, v.vendaBruta, supr, sang);
+            const formas = Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, { manual: v.manual[k] === null ? 0 : v.manual[k], sistema: sistema ? sistema[k] : null }]));
             const fotosIds = [];
             for (let i = 0; i < form.fotos.length; i++) { const id = `${form.data}_${i + 1}`; await salvarDocumentoSeguro("fini_fechamentos_caixa_fotos", id, { data: form.data, ordem: i + 1, imagem: form.fotos[i], criadoEm: new Date().toISOString() }, "FECHAMENTO_CAIXA_FOTO"); fotosIds.push(id); }
-            await salvarDocumentoSeguro("fini_fechamentos_caixa", form.data, { data: form.data, vendaBruta: valores.vendaBruta, suprimento: valores.suprimento || 0, sangria: valores.sangria || 0, resultado: valores.resultado, fundoInicial: valores.fundoInicial, troco: valores.troco, tc: valores.tc, formas: Object.fromEntries(Object.entries(valores.formas).map(([k, f]) => [k, { sistema: f.sistema || 0, manual: f.manual === null ? null : f.manual }])), diferenca: conf.diferenca, contasOk: !erradas.length, fotos: fotosIds, lidoDaFoto: !!form.lido, enviadoEm: new Date().toISOString(), origem: simples ? "link" : "sistema" }, "FECHAMENTO_CAIXA");
-            await salvarDocumentoSeguro("fini_vendas_diarias", periodo, { dias: { [dia]: { vendas: valores.vendaBruta.toFixed(2), tc: String(Math.round(valores.tc)), origem: "fechamento" } } }, "VENDA_DO_FECHAMENTO");
+            await salvarDocumentoSeguro("fini_fechamentos_caixa", form.data, { data: form.data, vendaBruta: v.vendaBruta, suprimento: supr, sangria: sang, resultado, fundoInicial: v.fundoInicial, tc: v.tc, formas, sistemaDaFoto: !!sistema, resultadoLido: form.lidoResultado ?? null, totalContado: Math.round(totalContado * 100) / 100, diferenca: Math.round((totalContado - resultado) * 100) / 100, contasOk: !!sistema, fotos: fotosIds, lidoDaFoto: !!form.lido, enviadoEm: new Date().toISOString(), origem: simples ? "link" : "sistema" }, "FECHAMENTO_CAIXA");
+            await salvarDocumentoSeguro("fini_vendas_diarias", periodo, { dias: { [dia]: { vendas: v.vendaBruta.toFixed(2), tc: String(Math.round(v.tc)), origem: "fechamento" } } }, "VENDA_DO_FECHAMENTO");
             setForm(null); await carregar(); alert("Fechamento enviado. Obrigado!");
         } catch (e) { alert(`Não foi possível enviar. ${e.message || ""}`); }
         setSalvando(false);
     };
-    const campo = (k, rot, extra = {}) => h25("label", { key: k, className: "cx69-campo" }, h25("span", null, rot), h25("input", { className: `inp num${valores && Number.isNaN(valores[k]) ? " erro" : ""}`, inputMode: "decimal", value: form[k], placeholder: "0,00", onChange: e => mudar(k, e.target.value), ...extra }));
+    const campo = (k, rot, extra = {}) => h25("label", { key: k, className: "cx69-campo" }, h25("span", null, rot), h25("input", { className: `inp num${v && Number.isNaN(v[k]) ? " erro" : ""}`, inputMode: "decimal", value: form[k], placeholder: "0,00", onChange: e => mudar(k, e.target.value), ...extra }));
     return h25(React.Fragment, null,
-        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Fechamento de caixa"), h25("div", { className: "hsub" }, "No fim do dia, fotografe o cupom FECHAMENTO DE CAIXA inteiro (pode ser em 2 fotos). Confira os números com o papel e toque em Enviar."))),
+        h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Fechamento de caixa"), h25("div", { className: "hsub" }, "No fim do dia, fotografe o cupom FECHAMENTO DE CAIXA inteiro (pode ser em 2 fotos). Confira com o papel e toque em Enviar."))),
         !form && h25("section", { className: "panel cx69-inicio" },
             h25("input", { ref: fotoRef, type: "file", accept: "image/*", capture: "environment", multiple: true, className: "nf62-arquivo", "aria-label": "Foto do fechamento de caixa", onChange: e => lerFotos(e.target.files) }),
             h25("button", { className: "btn primary", disabled: !!lendo, onClick: () => fotoRef.current && fotoRef.current.click() }, lendo || "📷 Fotografar o fechamento"),
@@ -3817,20 +3831,15 @@ function FechamentoCaixaV69({ simples }) {
             h25("div", { className: "cx69-topo" },
                 h25("label", { className: "cx69-campo" }, h25("span", null, "Data do fechamento"), h25("input", { className: "inp", type: "date", value: form.data, max: HOJE, onChange: e => mudar("data", e.target.value) })),
                 form.fotos.length > 0 && h25("div", { className: "cx69-fotos" }, form.fotos.map((f, i) => h25("a", { key: i, href: f, target: "_blank", rel: "noopener", title: "Abrir a foto" }, h25("img", { src: f, alt: `Foto ${i + 1} do cupom` }))))),
-            form.lido && h25("p", { className: "clean-note" }, "O sistema preencheu o que conseguiu ler. Confira cada número com o cupom; os campos vazios você digita."),
-            h25("h3", { className: "cx69-sec" }, "Resultado operacional"),
-            h25("div", { className: "cx69-grade" }, CAMPOS_CAIXA69.map(([k, r]) => campo(k, r))),
-            h25("h3", { className: "cx69-sec" }, "Contagem de numerários"),
-            h25("div", { className: "table-wrap" }, h25("table", { className: "tabela62 cx69-tabela" },
-                h25("thead", null, h25("tr", null, h25("th", null, "Forma"), h25("th", { className: "num" }, "Sistema"), h25("th", { className: "num" }, "Manual"), h25("th", { className: "num" }, "Dif."))),
-                h25("tbody", null, FORMAS_CAIXA69.map(([k, rot]) => { const f = valores.formas[k], d = f.manual === null || Number.isNaN(f.manual) || Number.isNaN(f.sistema) ? null : (f.manual || 0) - (f.sistema || 0); return h25("tr", { key: k }, h25("td", null, rot), ["sistema", "manual"].map(c => h25("td", { key: c, className: "num" }, h25("input", { className: `inp num${Number.isNaN(f[c]) ? " erro" : ""}`, inputMode: "decimal", value: form.formas[k][c], placeholder: "0,00", "aria-label": `${rot} ${c}`, onChange: e => mudarForma(k, c, e.target.value) }))), h25("td", { className: `num cx69-dif${d !== null && Math.abs(d) >= 0.01 ? (d < 0 ? " neg62" : " pos62") : ""}` }, d === null ? "—" : fmtCaixa69(d))); })),
-                h25("tfoot", null, h25("tr", null, h25("td", null, "Total"), h25("td", { className: "num" }, fmtCaixa69(conf.somaSistema)), h25("td", { className: "num" }, fmtCaixa69(conf.somaManual)), h25("td", { className: "num cx69-dif" }, h25("b", null, fmtCaixa69(conf.diferenca))))))),
-            h25("h3", { className: "cx69-sec" }, "Cupons e troco"),
-            h25("div", { className: "cx69-grade" }, campo("tc", "TC (total de cupons)", { inputMode: "numeric", placeholder: "0" }), campo("fundoInicial", "Fundo inicial"), campo("troco", "Troco"), h25("div", { className: "cx69-campo" }, h25("span", null, "Ticket médio"), h25("b", { className: "num" }, conf.tm ? brl(conf.tm) : "—"))),
-            h25("ul", { className: "cx69-contas" }, conf.contas.map((c, i) => h25("li", { key: i, className: c.ok ? "ok" : "erro" }, c.ok ? "✓ " : "⚠ ", c.txt, !c.ok && i === 0 && valores.vendaBruta !== null && valores.suprimento !== null && valores.sangria !== null && h25("small", null, ` (pela conta: ${brl((valores.vendaBruta || 0) + (valores.suprimento || 0) - (valores.sangria || 0))}) `, h25("button", { type: "button", className: "link62", onClick: () => mudar("resultado", fmtCaixa69((valores.vendaBruta || 0) + (valores.suprimento || 0) - (valores.sangria || 0))) }, "é esse? usar")), !c.ok && i === 1 && h25("small", null, ` (soma: ${brl(conf.somaSistema)})`)))),
+            form.lido && h25("p", { className: "clean-note" }, "Já preenchemos o que deu para ler da foto. Confira cada número com o cupom; os campos vazios você digita."),
+            h25("h3", { className: "cx69-sec" }, "Do cupom"),
+            h25("div", { className: "cx69-grade" }, CAMPOS_CAIXA69.map(([k, r]) => campo(k, r)), campo("tc", "TC (total de cupons)", { inputMode: "numeric", placeholder: "0" })),
+            h25("h3", { className: "cx69-sec" }, "O que você contou (Manual)"),
+            h25("div", { className: "cx69-grade cx69-manual" }, FORMAS_CAIXA69.map(([k, rot]) => h25("label", { key: k, className: "cx69-campo" }, h25("span", null, rot), h25("input", { className: `inp num${Number.isNaN(v.manual[k]) ? " erro" : ""}`, inputMode: "decimal", value: form.manual[k], placeholder: "0,00", "aria-label": `${rot} contado`, onChange: e => mudarManual(k, e.target.value) }))),
+                h25("div", { className: "cx69-campo" }, h25("span", null, "Total contado"), h25("b", { className: "num" }, brl(totalContado)))),
             h25("div", { className: "ma" }, h25("button", { className: "btn ghost", disabled: salvando, onClick: () => setForm(null) }, "Cancelar"), h25("button", { className: "btn primary", disabled: salvando, onClick: enviar }, salvando ? "Enviando…" : "Enviar fechamento"))),
         h25("section", { className: "panel cx69-recentes" }, h25("h2", { className: "box62-titulo" }, "Últimos fechamentos enviados"),
-            recentes.length ? h25("ul", null, recentes.map(r => h25("li", { key: r.id }, h25("b", null, fmtD(r.id)), h25("span", { className: "num" }, brl(r.vendaBruta)), h25("span", { className: `num${Math.abs(Number(r.diferenca) || 0) >= 2 ? " neg62" : ""}` }, `dif. ${brl(r.diferenca || 0)}`), h25("span", { title: r.contasOk ? "As contas do cupom fecham" : "As contas do cupom não fecharam" }, r.contasOk ? "✓" : "⚠"), (r.fotos || []).length > 0 && h25("span", { title: "Com foto" }, "📷")))) : h25("p", { className: "clean-note" }, "Nenhum fechamento enviado ainda.")));
+            recentes.length ? h25("ul", null, recentes.map(r => h25("li", { key: r.id }, h25("b", null, fmtD(r.id)), h25("span", { className: "num" }, brl(r.vendaBruta)), h25("span", { className: "num" }, `${r.tc || 0} cupons`), h25("span", { title: "Enviado" }, "✓"), (r.fotos || []).length > 0 && h25("span", { title: "Com foto" }, "📷")))) : h25("p", { className: "clean-note" }, "Nenhum fechamento enviado ainda.")));
 }
 function EntradasV62({ itens, balas, simples }) {
     const { hist, vinculosDoc } = useAnaliseEstoque62(itens, balas);
