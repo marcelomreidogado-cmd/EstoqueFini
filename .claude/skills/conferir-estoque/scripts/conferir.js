@@ -255,6 +255,24 @@ async function nova(browser, w, h, aba, opts = {}) {
       await ctx.close();
     }
   }
+  // Escala 5x2 a partir de 13/12/2026: jornada 08:24 no ponto, saída na escala e banco de horas (domingo, 23/12, 31/12)
+  {
+    const { ctx, page, erros } = await nova(browser, 1440, 900, "ponto");
+    await page.waitForTimeout(500);
+    rel.fluxos.ponto5x2 = await page.evaluate(() => {
+      const f = { nome: "Ana", jornada: "7:20h" }, linha = (e, sa, ra, s) => ({ tipo: "", entrada: e, saidaAlmoco: sa, retornoAlmoco: ra, saida: s, intervalo: sa ? "01:00" : "00:00" });
+      const dom = calcPonto(linha("12:00", "16:00", "17:00", "21:10"), 2026, 11, "13", f);
+      const d23 = calcPonto(linha("08:50", "12:50", "13:50", "19:50"), 2026, 11, "23", f);
+      const d31 = calcPonto(linha("09:50", "", "", "16:10"), 2026, 11, "31", f);
+      const nov = calcPonto(linha("09:40", "13:00", "14:00", "18:00"), 2026, 10, "10", f);
+      const sug31 = escalaSugeridaPonto(2026, 11, "31", f, "", { slots: [{ hora: "09:50", fim: "16:10", nome: "Ana" }] });
+      const sugSem = escalaSugeridaPonto(2026, 11, "14", f, "", { slots: [{ hora: "12:46", fim: "22:10", nome: "Ana" }] });
+      const falta = calcPonto({ tipo: "Falta" }, 2026, 11, "15", f);
+      return { dom: dom.banco, d23: d23.banco, d31: d31.banco, nov: [nov.prevista, nov.banco], sug31: [sug31.entrada, sug31.saida, sug31.intervalo], sugSem: [sugSem.entrada, sugSem.saidaAlmoco, sugSem.retornoAlmoco, sugSem.saida], falta: falta.banco };
+    });
+    rel.fluxos.ponto5x2.erros = erros;
+    await ctx.close();
+  }
   // Painel das balas abre e mostra o ranking
   for (const [w, hh] of [[390, 844], [1440, 900]]) {
     const { ctx, page, erros } = await nova(browser, w, hh, "painelbalas");
@@ -357,6 +375,7 @@ async function nova(browser, w, h, aba, opts = {}) {
     for (const w of [390, 1440]) { const r = f[`caixa-${w}`] || {}; conferir(r.abas === 2 && r.mostraSistema === false && r.manualCredito === "540,48" && r.sw <= w && !(r.erros || []).length, `Fechamento de caixa ${w}px: ${JSON.stringify(r)}`); }
     { const s = (f["caixa-1440"] || {}).salvo || {}; conferir(s.f && s.f[0] === 2188.46 && s.f[1] === 85 && s.f[2] === 0.1 && s.f[3] === true && s.f[4].manual === 540.48 && s.f[4].sistema === 500.11 && s.f[5] === 1 && s.f[6] === 1903.41 && s.f[7] === 300 && s.vd && s.vd.vendas === "2188.46" && s.vd.tc === "85" && s.foto.length === 1, `Fechamento de caixa não gravou certo: ${JSON.stringify(s)}`); }
     conferir((f.pedidosLista || []).includes("#31319 · 04/11/2026"), `Entradas: lista de pedidos do portal: ${JSON.stringify(f.pedidosLista)}`);
+    { const q = f.ponto5x2 || {}; conferir(q.dom === -14 && q.d23 === 96 && q.d31 === -124 && q.nov && q.nov[0] === 440 && q.nov[1] === 0 && q.falta === -504 && JSON.stringify(q.sug31) === '["09:50","16:10","00:00"]' && JSON.stringify(q.sugSem) === '["12:46","16:46","17:46","22:10"]', `Ponto 5x2: ${JSON.stringify(q)}`); }
     const nf = f.nota || {};
     conferir(nf[1440] && nf[1440].numero === "123456" && nf[1440].linhas.includes("TORTUGAS BR 1KG") && nf[1440].linhas.includes("URSO GG 1KG"), `Nota por foto: não achou o número ou os produtos: ${JSON.stringify(nf[1440])}`);
     conferir((nf.lancadas || []).some(e => e[0] === "ent_nf_123456_1" && e[1] === "bala" && e[2] === "Urso GG 1KG" && e[3] === 4 && e[4] === "nota" && e[5] === "123456"), `Nota por foto: 4 pacotes de Urso deveriam virar 4 kg com id da nota: ${JSON.stringify(nf.lancadas)}`);

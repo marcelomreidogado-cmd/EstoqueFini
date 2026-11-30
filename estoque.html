@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V72</title>
+<title>FINI Petrópolis · Gestão V73</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -127,6 +127,7 @@ tr.hojerow{background:#fff5f8}.neg{color:var(--fini)}
 .ce-tag{font-size:8px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;border-radius:20px;padding:3px 5px;line-height:1;white-space:nowrap;flex-shrink:0}
 .ce-tag.folga{background:var(--fini);color:#fff}
 .ce-tag.hora{background:var(--line-soft);color:var(--ink-soft)}
+.ce-hora-fim{font-size:.82em;color:var(--ink-soft);font-weight:600;margin-left:1px;font-variant-numeric:tabular-nums}
 .ce-hora{font-family:'DM Sans';font-size:10.5px;color:var(--fini);cursor:pointer;min-width:40px;padding:2px 4px;border-radius:5px;line-height:1.4;text-align:center;flex-shrink:0}
 .ce-hora:hover{background:var(--line-soft)}
 .ce-hora-inp{font-family:'DM Sans';font-size:10.5px;width:46px;border:1px solid var(--fini);border-radius:6px;padding:2px 4px;outline:none;color:var(--fini);flex-shrink:0;text-align:center;background:#fff}
@@ -515,9 +516,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "30/11/2026 - V72_PEDIDOS_PORTAL_SEM_REGRAVAR";
+const FINI_BUILD = "30/11/2026 - V73_ESCALA_5X2_PONTO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "30/11/2026 · V72_PEDIDOS_PORTAL_SEM_REGRAVAR";
+const APP_VERSION = "30/11/2026 · V73_ESCALA_5X2_PONTO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -1108,13 +1109,13 @@ function normalizarEscalaDia(raw, especial, funcs) {
     }
     else if (raw && typeof raw === "object") {
         folga = raw.folga || raw.folgaNome || "";
-        slots = Array.isArray(raw.slots) ? raw.slots.map(s => ({ hora: s.hora || "", nome: s.nome || "" })) : [];
+        slots = Array.isArray(raw.slots) ? raw.slots.map(s => ({ hora: s.hora || "", nome: s.nome || "", ...(s.fim ? { fim: s.fim } : {}) })) : [];
     }
     const quantidade = Math.max(base.slots.length, slots.length);
     slots = Array.from({ length: quantidade }, (_, i) => {
         const anterior = slots[i] || {};
         const def = base.slots[i] || base.slots[base.slots.length - 1] || { hora: "", nome: "" };
-        return { hora: anterior.hora || def.hora, nome: anterior.nome !== undefined ? anterior.nome : def.nome };
+        return { hora: anterior.hora || def.hora, nome: anterior.nome !== undefined ? anterior.nome : def.nome, ...(anterior.fim ? { fim: anterior.fim } : {}) };
     });
     return { folga, slots, tipoFolga: raw && raw.tipoFolga || "", feriadoOrigem: raw && raw.feriadoOrigem || "" };
 }
@@ -1141,7 +1142,11 @@ function EscalaSlot({ slot, idx, funcs, onChange, alerta }) {
             setEditH(false);
             return;
         }
-        if (hora !== slot.hora) onChange({ ...slot, hora });
+        if (hora !== slot.hora) {
+            // V73: com horário de saída na escala, mudar a entrada leva a saída junto (mesma duração do turno).
+            const fim = slot.fim && slot.hora ? minParaHora73(horaToMin(hora) + diffHora(slot.hora, slot.fim)) : slot.fim;
+            onChange({ ...slot, hora, ...(fim ? { fim } : {}) });
+        }
         setTmpH(hora);
         setEditH(false);
     };
@@ -1149,7 +1154,7 @@ function EscalaSlot({ slot, idx, funcs, onChange, alerta }) {
         React.createElement("span", { className: "ce-tag hora" }, idx + 1),
         editH
             ? React.createElement("input", { className: "ce-hora-inp", value: tmpH, inputMode: "numeric", maxLength: 5, placeholder: "00:00", "aria-label": `Editar horário ${idx + 1}`, onChange: e => setTmpH(e.target.value), onBlur: commit, onFocus: e => e.currentTarget.select(), onKeyDown: e => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setTmpH(slot.hora || ""); setEditH(false); } }, autoFocus: true })
-            : React.createElement("span", { className: "ce-hora", role: "button", tabIndex: 0, title: "Clique para editar o horário de entrada", "aria-label": `Editar horário ${slot.hora || "não definido"}`, onClick: abrirEdicao, onKeyDown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirEdicao(); } } }, slot.hora || "aberto"),
+            : React.createElement("span", { className: "ce-hora", role: "button", tabIndex: 0, title: slot.fim ? `Turno ${slot.hora}–${slot.fim}. Clique para mudar a entrada (a saída acompanha).` : "Clique para editar o horário de entrada", "aria-label": `Editar horário ${slot.hora || "não definido"}`, onClick: abrirEdicao, onKeyDown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirEdicao(); } } }, slot.hora || "aberto", slot.fim && React.createElement("small", { className: "ce-hora-fim" }, `–${slot.fim}`)),
         React.createElement("select", { className: "ce-select", value: slot.nome || "", onChange: e => onChange({ ...slot, nome: e.target.value }), title: "Escolher funcion\u00E1ria do hor\u00E1rio" },
             React.createElement("option", { value: "" }, "Escolher\u2026"),
             funcs.map(f => React.createElement("option", { key: f.nome, value: f.nome }, f.nome))),
@@ -1921,13 +1926,29 @@ function ResumoCompensacoes({ compensacao, mesChave, nome }) {
                     avisos.map(v => React.createElement("div", { key: compensacao.chave(v.nome, v.data) },
                         `${v.nome} · ${dataCurtaCompensacao(v.data)} · ${v.aviso}`)))));
 }
-function jornadaMinFunc(func) { return String((func === null || func === void 0 ? void 0 : func.jornada) || "7:20h") === "7h" ? durToMin("07:00") : durToMin("07:20"); }
+// V73: a partir de 13/12/2026 a loja está na escala 5x2 — jornada de 08:24 (42h/semana), 1h de almoço, 15 min de intervalo dentro da jornada.
+// O que faltar ou sobrar no dia (domingo 12:00–21:10 = 8:10; 31/12 curto; 23/12 compensação) vai para o banco de horas.
+const INICIO_5X2 = "2026-12-13", JORNADA_5X2 = "08:24";
+function minParaHora73(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; }
+function dataPonto73(ano, mes, dd) { return `${keyMes(ano, mes)}-${pad(Number(dd))}`; }
+function jornadaMinFunc(func, data) { if (data && data >= INICIO_5X2) return durToMin(JORNADA_5X2); return String((func === null || func === void 0 ? void 0 : func.jornada) || "7:20h") === "7h" ? durToMin("07:00") : durToMin("07:20"); }
+// Turno da funcionária no dia, pela escala (entrada e saída). Só a partir da 5x2, quando a escala guarda a saída.
+function turnoEscala73(escDia, nome) { const s = ((escDia && escDia.slots) || []).find(x => x && x.nome === nome && x.hora); return s ? { entrada: normalizaHora25(s.hora), saida: s.fim ? normalizaHora25(s.fim) : "" } : null; }
 function isFolgaTipo(tipo) { return ["Folga", "Folga extra", "Folga feriado"].includes(normalizeTipoPonto(tipo)); }
 function isFeriadoTipo(tipo) { return normalizeTipoPonto(tipo) === "Feriado"; }
-function escalaSugeridaPonto(ano, mes, dd, func, tipo) {
+function escalaSugeridaPonto(ano, mes, dd, func, tipo, escDia) {
     const tp = normalizeTipoPonto(tipo);
     if (isFolgaTipo(tp) || tp === "Atestado" || tp === "Falta")
         return { entrada: "", saidaAlmoco: "", retornoAlmoco: "", saida: "", intervalo: "00:00", jornada: "00:00" };
+    if (dataPonto73(ano, mes, dd) >= INICIO_5X2) {
+        const t = turnoEscala73(escDia, func && func.nome);
+        if (t && t.saida) {
+            const ini = horaToMin(t.entrada), presenca = diffHora(t.entrada, t.saida);
+            if (presenca <= 6 * 60 + 30) return { entrada: t.entrada, saidaAlmoco: "", retornoAlmoco: "", saida: t.saida, intervalo: "00:00", jornada: JORNADA_5X2 }; // dia curto: só os 15 min, dentro da jornada
+            return { entrada: t.entrada, saidaAlmoco: minParaHora73(ini + 240), retornoAlmoco: minParaHora73(ini + 300), saida: t.saida, intervalo: "01:00", jornada: JORNADA_5X2 };
+        }
+        return { entrada: "", saidaAlmoco: "", retornoAlmoco: "", saida: "", intervalo: "01:00", jornada: JORNADA_5X2 };
+    }
     if (tp === "Feriado")
         return { entrada: "11:00", saidaAlmoco: "14:00", retornoAlmoco: "15:00", saida: "19:20", intervalo: "01:00", jornada: "07:20" };
     const jorn = String((func === null || func === void 0 ? void 0 : func.jornada) || "7:20h");
@@ -1935,15 +1956,15 @@ function escalaSugeridaPonto(ano, mes, dd, func, tipo) {
         return { entrada: "09:40", saidaAlmoco: "13:00", retornoAlmoco: "14:00", saida: "17:40", intervalo: "01:00", jornada: "07:00" };
     return { entrada: "09:40", saidaAlmoco: "13:00", retornoAlmoco: "14:00", saida: "18:00", intervalo: "01:00", jornada: "07:20" };
 }
-function horarioBasePonto(ano, mes, dd, func, tipo) {
-    const sug = escalaSugeridaPonto(ano, mes, dd, func, tipo);
+function horarioBasePonto(ano, mes, dd, func, tipo, escDia) {
+    const sug = escalaSugeridaPonto(ano, mes, dd, func, tipo, escDia);
     return { entrada: "", saidaAlmoco: "", retornoAlmoco: "", saida: "", intervalo: sug.intervalo, jornada: sug.jornada };
 }
-function defaultPontoRow(ano, mes, dd, func) { return { tipo: "", ajuste: "", obs: "", registrosPonto: [], ...horarioBasePonto(ano, mes, dd, func, "") }; }
-function aplicarTipoPonto(row, tipo, ano, mes, dd, func) {
+function defaultPontoRow(ano, mes, dd, func, escDia) { return { tipo: "", ajuste: "", obs: "", registrosPonto: [], ...horarioBasePonto(ano, mes, dd, func, "", escDia) }; }
+function aplicarTipoPonto(row, tipo, ano, mes, dd, func, escDia) {
     const tp = normalizeTipoPonto(tipo);
     if (tp === "Feriado" || (tp === "" && isFeriadoTipo(row.tipo))) return { ...row, tipo: tp };
-    return { ...row, tipo: tp, ...horarioBasePonto(ano, mes, dd, func, tp) };
+    return { ...row, tipo: tp, ...horarioBasePonto(ano, mes, dd, func, tp, escDia) };
 }
 function opcoesTipoPonto() { return PONTO_OCORRENCIAS; }
 function rowAtivaPonto(row, ano, mes, dd) {
@@ -1967,16 +1988,16 @@ function calcPonto(row, ano, mes, dd, func) {
         return { ativa: true, prevista: 0, trabalhada: 0, intervalo: 0, extra: Math.max(0, banco), devida: 0, banco, credito: Math.max(0, banco), debito: Math.max(0, -banco) };
     }
     if (tp === "Falta") {
-        const prevista = jornadaMinFunc(func), banco = -prevista + ajuste;
+        const prevista = jornadaMinFunc(func, dataPonto73(ano, mes, dd)), banco = -prevista + ajuste;
         return { ativa: true, prevista, trabalhada: 0, intervalo: 0, extra: Math.max(0, banco), devida: prevista, banco, credito: Math.max(0, banco), debito: Math.max(0, -banco) };
     }
     if (tp === "Folga extra" || tp === "Folga feriado") {
-        const banco = -(tp === "Folga feriado" ? durToMin("07:20") : jornadaMinFunc(func)) + ajuste;
+        const banco = -(tp === "Folga feriado" && dataPonto73(ano, mes, dd) < INICIO_5X2 ? durToMin("07:20") : jornadaMinFunc(func, dataPonto73(ano, mes, dd))) + ajuste;
         return { ativa: true, prevista: 0, trabalhada: 0, intervalo: 0, extra: 0, devida: 0, banco, credito: Math.max(0, banco), debito: Math.max(0, -banco) };
     }
     // A jornada prevista vem sempre do cadastro atual da funcionária.
     // Assim, se mudar de 7h para 7:20h, a folha recalcula automaticamente, inclusive dias já lançados.
-    const prevista = jornadaMinFunc(func);
+    const prevista = jornadaMinFunc(func, dataPonto73(ano, mes, dd));
     const intervalo = (row.saidaAlmoco && row.retornoAlmoco) ? diffHora(row.saidaAlmoco, row.retornoAlmoco) : durToMin(row.intervalo);
     const trabalhada = minutosTrabalhadosPonto(row, intervalo);
     let banco = 0, extra = 0, devida = 0;
@@ -2048,7 +2069,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
         const data = `${mesChave}-${dd}`;
         const origem = compensacao.pronto && compensacao.compensadas.get(compensacao.chave(func.nome, data));
         const tipo = origem ? "Folga feriado" : tipoDiaComEscala(raw, diasEscala[dd], func.nome, ferEscala[data] || feriadosAno[data]);
-        return { ...defaultPontoRow(ano, mes, dd, func), ...raw, tipo, origemCompensacao: origem || "", tipoAutoEscala: Boolean(tipo && tipo !== normalizeTipoPonto(raw.tipo)) };
+        return { ...defaultPontoRow(ano, mes, dd, func, diasEscala[dd]), ...raw, tipo, origemCompensacao: origem || "", tipoAutoEscala: Boolean(tipo && tipo !== normalizeTipoPonto(raw.tipo)) };
     };
     const getRow = dd => montarLinha(dd, funcAtual, dias[dd] || {});
     const liberarAdmin = () => {
@@ -2083,7 +2104,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
             const base = { ...defaultPontoRow(ano, mes, dd, funcAtual), ...(((_a = fd.dias) === null || _a === void 0 ? void 0 : _a[dd]) || {}) };
             let row = { ...base, [k]: v };
             if (isTipoLivre)
-                row = { ...aplicarTipoPonto(base, v, ano, mes, dd, funcAtual), tipoManual: true, tipoAutoEscala: false };
+                row = { ...aplicarTipoPonto(base, v, ano, mes, dd, funcAtual, diasEscala[dd]), tipoManual: true, tipoAutoEscala: false };
             row = {
                 ...row,
                 alteradoManualEm: new Date().toISOString(),
@@ -2365,7 +2386,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                         React.createElement("th", null, "Obs"),
                         React.createElement("th", null))),
                 React.createElement("tbody", null, Array.from({ length: nd }, (_, i) => i + 1).map(i => {
-                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual), sug = escalaSugeridaPonto(ano, mes, dd, funcAtual, row.tipo), isDom = dt.getDay() === 0, isFer = isFeriadoTipo(row.tipo), isFolga = isFolgaTipo(row.tipo), cls = (isFer ? " pfer" : "") + (isFolga ? " pfolga" : "") + (calc.banco < 0 ? " palert" : "");
+                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual), sug = escalaSugeridaPonto(ano, mes, dd, funcAtual, row.tipo, diasEscala[dd]), isDom = dt.getDay() === 0, isFer = isFeriadoTipo(row.tipo), isFolga = isFolgaTipo(row.tipo), cls = (isFer ? " pfer" : "") + (isFolga ? " pfolga" : "") + (calc.banco < 0 ? " palert" : "");
                     return React.createElement("tr", { key: dd, className: cls },
                         React.createElement("td", { className: (isDom ? "pdate pdom" : "pdate") },
                             dd,
