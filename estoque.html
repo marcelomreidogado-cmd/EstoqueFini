@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V74</title>
+<title>FINI Petrópolis · Gestão V75</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -526,9 +526,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "30/11/2026 - V74_SUGESTAO_5X2_PREVIA";
+const FINI_BUILD = "30/11/2026 - V75_COMPENSACAO_AUTOMATICA";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "30/11/2026 · V74_SUGESTAO_5X2_PREVIA";
+const APP_VERSION = "30/11/2026 · V75_COMPENSACAO_AUTOMATICA";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -1726,6 +1726,29 @@ function letrasEscala74(dias, nomes, ano, mes, especialFn, paraAvisos = false) {
     return out;
 }
 const FECHADOS_74 = new Set(["12-25", "01-01"]);
+// V75: compensação automática — quem trabalha no dia "por" faz o dia "dia" mais longo (presença 11:00 = 10h trabalhadas);
+// quem não trabalha volta ao turno normal (09:24). Abertura mantém a entrada; fechamento mantém a saída.
+const COMPENSACOES_75 = [{ dia: "12-23", por: "12-31", normalMin: 9 * 60 + 24, compensadoMin: 11 * 60 }];
+function aplicarCompensacao75(dias, ano, mes) {
+    let out = dias;
+    COMPENSACOES_75.forEach(c => {
+        const [mDia, dDia] = c.dia.split("-").map(Number), [mPor, dPor] = c.por.split("-").map(Number);
+        if (mDia !== mes + 1 || mPor !== mes + 1 || `${ano}-${c.dia}` < INICIO_5X2) return;
+        const ddDia = pad(dDia), ddPor = pad(dPor), alvo = out[ddDia];
+        if (!alvo || !Array.isArray(alvo.slots)) return;
+        const porDia = out[ddPor] || {}, quemTrabalha = new Set((porDia.slots || []).map(s => s && s.nome).filter(Boolean));
+        let mudou = false;
+        const slots = alvo.slots.map(s => {
+            if (!s || !s.nome || !s.hora || !s.fim) return s;
+            const dur = quemTrabalha.has(s.nome) ? c.compensadoMin : c.normalMin, ini = horaToMin(s.hora), fim = horaToMin(s.fim);
+            const novo = ini < 11 * 60 ? { ...s, fim: minParaHora73(ini + dur) } : { ...s, hora: minParaHora73(fim - dur) };
+            if (novo.hora !== s.hora || novo.fim !== s.fim) mudou = true;
+            return novo;
+        });
+        if (mudou) out = { ...out, [ddDia]: { ...alvo, slots } };
+    });
+    return out;
+}
 // Letras → dia da escala do Estoque. Mantém os horários que o dia já tem (ex.: fim de ano); dia sem horário novo usa o padrão 5x2.
 function diasDeLetras74(letras, nomes, ano, mes, diasAtuais, especialFn, aPartirDe) {
     const out = {};
@@ -1854,7 +1877,7 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
         const temNomes = salvo.folga || salvo.slots.some(s => s.nome);
         return temNomes ? salvo : recuperarDoPonto(dd, date, iso);
     };
-    const setDia = (dd, next) => doc.updateAndSave(d => ({ dias: { ...d.dias, [dd]: next } }));
+    const setDia = (dd, next) => doc.updateAndSave(d => ({ dias: aplicarCompensacao75({ ...d.dias, [dd]: next }, ano, mes) }));
     const updateFolga = (dd, date, iso, nome) => setDia(dd, { ...getEscala(dd, date, iso), folga: nome, tipoFolga: nome ? "manual" : "", feriadoOrigem: "" });
     const updateSlot = (dd, date, iso, idx, slot) => {
         const base = getEscala(dd, date, iso), anterior = base.slots[idx] || {}, slots = [...base.slots];
@@ -1927,7 +1950,7 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
                 const travados = {}; nomes.forEach(n => { travados[n] = {}; Object.entries(letrasAtual[n] || {}).forEach(([dd, v]) => { if (isoDia(ano, mes, Number(dd)) < aPartirDe && v) travados[n][dd] = v; }); });
                 ESCF_CFG_ATUAL74 = { minSemana: 2, minSabado: 3, minDomingo: 2, fechados: "25/12, 01/01", regras: { regime: "5x2", domMulher: "2x1", domHomemCada: 3, folgaSemanaDomingo: "seguidas", folgaOutraSemana: "qualquer", diasFolga: "seg-sex", intercalar: true, rodizio: "semanal" }, funcs: nomes.map(n => ({ nome: n, sexo: "F", ativo: true })), feriadoFn: iso => !!ehFeriado(iso), docs: { [ant.pp]: { dias: letrasEscala74(diasAnt, nomes, anoAnt, mesAnt, especialFn) }, [periodo]: { travados } } };
                 const letrasSug = gerarEscalaFiniCompleta(periodo).mes;
-                const sugerida = diasDeLetras74(letrasSug, nomes, ano, mes, diasAtuais, especialFn, aPartirDe);
+                const sugerida = aplicarCompensacao75(diasDeLetras74(letrasSug, nomes, ano, mes, diasAtuais, especialFn, aPartirDe), ano, mes);
                 setPrevia74({ atual: diasAtuais, sugerida, aPartirDe, avisosAtual: avisosEscala74(letrasEscala74(diasAtuais, nomes, ano, mes, especialFn, true), nomes, ano, mes, aPartirDe), avisosSugerida: avisosEscala74(letrasEscala74(sugerida, nomes, ano, mes, especialFn, true), nomes, ano, mes, aPartirDe) });
             } catch (e) { console.error(e); alert(`Não consegui montar a sugestão. ${e.message || ""}`); }
             return;
@@ -1950,7 +1973,7 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
     const usarSugestao74 = async () => {
         if (!previa74 || !confirm(`Trocar a escala de ${MESES[mes]} pela sugestão a partir de ${fmtD(previa74.aPartirDe)}? Uma cópia da escala atual fica guardada.`)) return;
         await criarBackupEscala(keyMes(ano, mes), doc.data, "SUBSTITUIR_POR_SUGESTAO_5X2");
-        const salvo = await doc.updateAndSave(d => ({ dias: { ...(d.dias || {}), ...previa74.sugerida }, atualizadoEm: new Date().toISOString() }));
+        const salvo = await doc.updateAndSave(d => ({ dias: aplicarCompensacao75({ ...(d.dias || {}), ...previa74.sugerida }, ano, mes), atualizadoEm: new Date().toISOString() }));
         if (salvo) setPrevia74(null);
     };
     const resumo = useMemo(() => {
