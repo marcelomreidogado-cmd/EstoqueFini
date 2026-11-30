@@ -231,6 +231,27 @@ async function nova(browser, w, h, aba, opts = {}) {
     await page.screenshot({ path: `${OUT}/recebimento-${w}.png`, fullPage: true });
     await ctx.close();
   }
+  // Fechamento de caixa pelo link (?modo=caixa): leitor falso devolve o cupom, confere as contas e envia
+  {
+    const ontem = new Date(Date.now() - 864e5), dd = String(ontem.getDate()).padStart(2, "0"), mm = String(ontem.getMonth() + 1).padStart(2, "0"), aaaa = ontem.getFullYear();
+    const cupom = `FECHAMENTO DE CAIXA\nReducao..........: ${dd}/${mm}/${aaaa} 21:04\nFundo Inicial....:    300,00\nFaturamento Bruto: 2.188,46\n(+) Suprimento...:    50,00\n(-) Sangria......:   335,05\nRES. OPERACIONAL.: 1.903,41\n*** CONTAGEM DE NUMERARIOS ***\nDINHEIRO   40,27  2,12   0,00  0,00\nPOS Credit 500,11 26,27 540,48 28,40\nPOS Debito 1087,10 57,11 1087,10 57,11\nIFOOD ONLI 0,00 0,00 0,00 0,00\nPIX   275,93 14,50 275,93 14,50\nTroco.......: 208,53\nTC-Total Cupom..............:       85\nTM-Ticket Medio por Cupom...:    25,75`;
+    const falso = `window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>({data:{text:${JSON.stringify(cupom)}}}),terminate:async()=>{}})};`;
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==", "base64");
+    for (const [w, hh] of [[390, 844], [1440, 900]]) {
+      const { ctx, page, erros } = await nova(browser, w, hh, "entradas&modo=caixa", { extra: falso });
+      await page.waitForTimeout(600);
+      await page.getByLabel("Foto do fechamento de caixa").setInputFiles({ name: "cupom.png", mimeType: "image/png", buffer: png });
+      await page.locator(".cx69-form").waitFor({ timeout: 8000 });
+      const r = { abas: await page.locator(".link69-abas a").count(), contasOk: await page.locator(".cx69-contas li.ok").count(), sw: await page.evaluate(() => document.documentElement.scrollWidth), erros };
+      await page.screenshot({ path: `${OUT}/caixa-${w}.png`, fullPage: true });
+      if (w === 1440) {
+        await page.getByRole("button", { name: "Enviar fechamento" }).click(); await page.waitForTimeout(900);
+        r.salvo = await page.evaluate(k => { const s = window.__STORE__ || {}; const f = (s.fini_fechamentos_caixa || {})[k]; const v = ((s.fini_vendas_diarias || {})[k.slice(0, 7)] || {}).dias || {}; return { f: f && [f.vendaBruta, f.tc, f.diferenca, f.contasOk, (f.formas || {}).credito, (f.fotos || []).length], vd: v[k.slice(8)], foto: Object.keys(s.fini_fechamentos_caixa_fotos || {}) }; }, `${aaaa}-${mm}-${dd}`);
+      }
+      rel.fluxos[`caixa-${w}`] = r;
+      await ctx.close();
+    }
+  }
   // Painel das balas abre e mostra o ranking
   for (const [w, hh] of [[390, 844], [1440, 900]]) {
     const { ctx, page, erros } = await nova(browser, w, hh, "painelbalas");
@@ -330,6 +351,8 @@ async function nova(browser, w, h, aba, opts = {}) {
     conferir((en.entradas || []).some(e => e[1] === "AGUA MINERAL S/ GAS 500ML" && e[2] === 24 && e[3] === "pedido") && en.pedidoStatus === "recebido", `Entradas: recebimento do pedido não gravou certo: ${JSON.stringify(en)}`);
     conferir((en.entradas || []).some(e => e[0] === "bala" && e[1] === "Urso GG 1KG" && e[2] === 2), `Entradas: 2 pacotes de Urso (1 kg cada) deveriam virar 2 kg: ${JSON.stringify(en.entradas)}`);
     for (const w of [390, 1440]) { const r = f[`recebimento-${w}`] || {}; conferir(r.sw <= w && r.menu === 0 && /Nota fiscal/.test(r.primeiro || "") && !(r.erros || []).length, `Recebimento ${w}px: ${JSON.stringify(r)}`); }
+    for (const w of [390, 1440]) { const r = f[`caixa-${w}`] || {}; conferir(r.abas === 2 && r.contasOk === 2 && r.sw <= w && !(r.erros || []).length, `Fechamento de caixa ${w}px: ${JSON.stringify(r)}`); }
+    { const s = (f["caixa-1440"] || {}).salvo || {}; conferir(s.f && s.f[0] === 2188.46 && s.f[1] === 85 && s.f[2] === 0.1 && s.f[3] === true && s.f[4].manual === 540.48 && s.f[5] === 1 && s.vd && s.vd.vendas === "2188.46" && s.vd.tc === "85" && s.foto.length === 1, `Fechamento de caixa não gravou certo: ${JSON.stringify(s)}`); }
     const nf = f.nota || {};
     conferir(nf[1440] && nf[1440].numero === "123456" && nf[1440].linhas.includes("TORTUGAS BR 1KG") && nf[1440].linhas.includes("URSO GG 1KG"), `Nota por foto: não achou o número ou os produtos: ${JSON.stringify(nf[1440])}`);
     conferir((nf.lancadas || []).some(e => e[0] === "ent_nf_123456_1" && e[1] === "bala" && e[2] === "Urso GG 1KG" && e[3] === 4 && e[4] === "nota" && e[5] === "123456"), `Nota por foto: 4 pacotes de Urso deveriam virar 4 kg com id da nota: ${JSON.stringify(nf.lancadas)}`);
