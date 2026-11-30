@@ -1,4 +1,4 @@
-# Extensão FINI · Catálogo e Pedido (versão 2)
+# Extensão FINI · Catálogo e Pedido (versão 2.1)
 
 Liga o sistema **Estoque FINI** ao portal de compras da FINI (SULTS), na unidade **70270F | Pátio Petrópolis Shopping**.
 
@@ -8,6 +8,14 @@ Liga o sistema **Estoque FINI** ao portal de compras da FINI (SULTS), na unidade
 - **Enviar ao carrinho:** coloca a quantidade de cada produto no carrinho do portal, já no
   múltiplo de venda. Se o produto já estiver no carrinho, a quantidade é **trocada** (não somada).
   **Nunca finaliza o pedido.**
+- **Meus pedidos (2.1):** lê os pedidos abertos da unidade em *Meus pedidos* (últimos 90 dias, sem os
+  entregues/cancelados) com os produtos de cada um. No sistema eles viram **Pedidos a chegar** na aba
+  Entradas. Só lê, não mexe em nada no portal.
+
+## Atualizar da 2.0 para a 2.1
+1. Troque os arquivos da pasta `extensao-catalogo-fini` pelos novos (ou descompacte o .zip novo no lugar).
+2. Em `chrome://extensions`, clique no ↻ (recarregar) da extensão FINI.
+3. Recarregue a página do sistema (Cmd+R).
 
 ## Por que trocar a versão 1
 A versão 1 lia o portal rolando a página. Os cartões são reaproveitados enquanto a página

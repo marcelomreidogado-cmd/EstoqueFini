@@ -81,3 +81,37 @@ async function finiEnviarPedidoPortal(itens, unidadeEsperada) {
   }
   return { ok: true, adicionados, indisponiveis, falhas };
 }
+
+// v2.1: lê "Meus pedidos" (abertos) e os produtos de cada pedido da unidade, sem mexer em nada no portal.
+// O código do produto vem da foto (ComercialProduto/<id>/...), o mesmo id do catálogo.
+async function finiLerPedidosPortal(unidadeEsperada, dias) {
+  try {
+    const numero = s => Number(String(s || "").replace(/[^\d,]/g, "").replace(",", ".")) || 0;
+    const paraISO = s => { const m = String(s || "").match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; };
+    const baixar = async url => { const r = await fetch(url, { credentials: "include" }); if (!r.ok) throw new Error(`Portal respondeu ${r.status}`); const t = await r.text(); if (/login|j_password|Entrar no SULTS/i.test(t.slice(0, 4000)) && !/Meus pedidos/.test(t)) throw Object.assign(new Error("Faça login no portal FINI e tente de novo."), { codigo: "PORTAL_SEM_LOGIN" }); return new DOMParser().parseFromString(t, "text/html"); };
+    const limite = new Date(Date.now() - (dias || 90) * 864e5).toISOString().slice(0, 10);
+    const lista = await baixar("/comercial/compras/pedido");
+    const cartoes = [...lista.querySelectorAll('a[href*="/comercial/compras/pedido/"]')].filter(a => /Detalhes/.test(a.textContent)).map(a => {
+      let c = a; for (let i = 0; i < 10 && c && !/Pedido #\d+/.test(c.textContent); i++) c = c.parentElement;
+      const x = (c || a).textContent.replace(/\s+/g, " ");
+      return { numero: (a.getAttribute("href").match(/pedido\/(\d+)/) || [])[1], etapa: ((x.match(/Etapa: (.+?) Pedido feito/) || [])[1] || "").trim(), data: paraISO((x.match(/feito em: (\d{2}\/\d{2}\/\d{4})/) || [])[1]) };
+    }).filter(p => p.numero && p.data >= limite && !/cancel|entregue/i.test(p.etapa));
+    const pedidos = [];
+    for (const p of cartoes) {
+      const d = await baixar(`/comercial/compras/pedido/${p.numero}?menu=produtos`);
+      const txt = d.body.textContent.replace(/\s+/g, " ");
+      if (unidadeEsperada && !txt.includes(unidadeEsperada)) continue; // pedido de outra unidade
+      const itens = [...d.querySelectorAll("tr")].filter(tr => tr.cells.length >= 4 && /\d+\s+unidades?/.test(tr.cells[1].textContent)).map(tr => {
+        const img = tr.querySelector("img")?.getAttribute("src") || "";
+        return { catalogoId: (img.match(/ComercialProduto\/(\d+)\//) || [])[1] || "", nome: tr.cells[0].textContent.replace(/\s+/g, " ").trim(), quantidade: numero(tr.cells[1].textContent), preco: numero(tr.cells[2].textContent), total: numero(tr.cells[3].textContent) };
+      });
+      const total = numero((txt.match(/Valor total do pedido R\$ ([\d.,]+)/) || [])[1]);
+      const etapa = ((txt.match(/Etapa do pedido (.+?) Histórico/) || [])[1] || p.etapa).trim();
+      const quando = (txt.match(/Data do pedido (\d{2}\/\d{2}\/\d{4}), (\d{2}:\d{2})/) || []);
+      pedidos.push({ numero: p.numero, data: paraISO(quando[1]) || p.data, hora: quando[2] || "", etapa, total, itens, somaConfere: Math.abs(itens.reduce((s, i) => s + i.total, 0) - total) < 0.05 });
+    }
+    return { ok: true, pedidos, lidos: cartoes.length };
+  } catch (e) {
+    return { ok: false, codigo: e.codigo || "ERRO_LEITURA_PEDIDOS", mensagem: e.message || String(e) };
+  }
+}

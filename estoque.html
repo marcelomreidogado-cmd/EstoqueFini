@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V70</title>
+<title>FINI Petrópolis · Gestão V71</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -330,7 +330,7 @@ body{font-variant-numeric:tabular-nums}
 .entradas62-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.3fr);gap:12px;margin-bottom:14px}
 .entradas62-box{padding:14px}
 .box62-titulo{font:700 14px 'DM Sans';margin:0 0 10px;color:var(--ink)}
-.pedido62{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft)}
+.pedido62{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft)}.pedido62>div:first-child{min-width:0}.pedido62 b{display:block;font-size:13px}.pedido62 .pmini{white-space:normal}
 .form62{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
 .form62 .field{min-width:0}.form62 .inp{width:100%}
 .form62-largo{grid-column:1/-1}
@@ -398,6 +398,11 @@ body{font-variant-numeric:tabular-nums}
 @media (max-width:820px){.kpis62{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi62 b{font-size:21px}.acoes62{grid-template-columns:1fr}.painel62-topo{flex-wrap:wrap;gap:8px}}
 
 .nf62-arquivo{display:none}
+.box71-cab{display:flex;justify-content:space-between;align-items:center;gap:8px}.box71-cab .btn{white-space:nowrap}
+.pedidos71{max-height:360px;overflow:auto}
+.pedido71-acoes{display:flex;gap:4px;flex:0 0 auto}
+.nf71-resumo{font-size:12.5px;margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff8ec}
+.nf71-conf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nf71-conf.ok{color:var(--green)}.nf71-conf.diverge,.nf71-conf.naoLido,.nf71-conf.fora{color:#a35c00;font-weight:600}
 .entradas62-grid.simples .nf62-box{order:-1}
 .recebimento62{min-height:100vh}
 .recebimento62-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1a0810;color:#ffeef5;padding:12px 16px}
@@ -510,9 +515,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "30/11/2026 - V70_CAIXA_SO_CONTADO";
+const FINI_BUILD = "30/11/2026 - V71_PEDIDOS_DO_PORTAL";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "30/11/2026 · V70_CAIXA_SO_CONTADO";
+const APP_VERSION = "30/11/2026 · V71_PEDIDOS_DO_PORTAL";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3850,7 +3855,18 @@ function EntradasV62({ itens, balas, simples }) {
     const fotoNFRef = useRef(null);
     const [form, setForm] = useState({ data: HOJE, tipo: "item", nome: "", quantidade: "", unidadeBala: "pacotes", obs: "" });
     const carregarPedidos = async () => { setCarregandoPedidos(true); try { const s = await db.collection("fini_pedidos_enviados").get(); setPedidos(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)))); } catch (e) { console.error(e); } setCarregandoPedidos(false); };
-    useEffect(() => { carregarPedidos(); }, []);
+    const [buscandoPortal, setBuscandoPortal] = useState("");
+    const buscarPedidosPortal = async (silencioso = false) => {
+        if (!silencioso) setBuscandoPortal("Lendo o portal…");
+        try { const r = await sincronizarPedidosPortal71({ silencioso }); if (!r.pulou) await carregarPedidos(); if (!silencioso && !r.pulou) setBuscandoPortal(r.novos ? `${r.novos} pedido(s) novo(s) do portal` : "Nenhum pedido novo no portal"); }
+        catch (e) { if (!silencioso) setBuscandoPortal(e.codigo === "EXTENSAO_NAO_INSTALADA" ? "Para buscar os pedidos, abra pelo Chrome com a extensão FINI." : (e.message || "Não consegui ler o portal.")); }
+        if (!silencioso) setTimeout(() => setBuscandoPortal(""), 6000);
+    };
+    useEffect(() => { carregarPedidos(); if (!simples) buscarPedidosPortal(true); }, []);
+    const dispensarPedido = async p => {
+        if (!confirm(`Tirar o pedido ${p.numeroPortal ? `#${p.numeroPortal}` : ""} da lista sem dar entrada?\n\nUse quando ele já tinha chegado antes (e já está na contagem) ou não vai chegar.`)) return;
+        await salvarDocumentoSeguro("fini_pedidos_enviados", p.id, { status: "dispensado", dispensadoEm: new Date().toISOString() }, "PEDIDO_DISPENSADO"); await carregarPedidos();
+    };
     const nomesTipo = form.tipo === "item" ? itens : balas.flatMap(c => c.itens);
     const fatorBala = nome => num(((vinculos)[chave62("bala", nome)] || {}).fator);
     const destinosDoProduto = catalogoId => Object.values(vinculos).filter(v => String(v.catalogoId) === String(catalogoId) && (v.tipo === "item" ? itens.includes(v.nomeContagem) : balas.some(c => c.itens.includes(v.nomeContagem))));
@@ -3861,6 +3877,21 @@ function EntradasV62({ itens, balas, simples }) {
         return String(produto && /valor\s+unit/i.test(produto.nome || "") ? linha.quantidade * d.unidadesPorCompra : linha.quantidade);
     };
     const abrirRecebimento = p => setRecebendo({ pedido: p, data: HOJE, linhas: (p.itens || []).map(l => { const produto = produtosCat.find(x => String(x.id) === String(l.catalogoId)), destinos = destinosDoProduto(l.catalogoId), destino = destinos[0] || null; return { ...l, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: quantidadeContagem(l, produto, destino) }; }) });
+    // Encontro de contas nota × pedido: a lista vem do pedido (o que foi comprado) e a foto da nota confirma a quantidade.
+    const linhaEntrada71 = (produto, catalogoId, nome, preco, quantidade, extra) => { const destinos = destinosDoProduto(catalogoId), destino = destinos[0] || null; return { catalogoId, nome, preco, quantidade: String(quantidade ?? ""), produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: num(quantidade) > 0 ? quantidadeContagem({ quantidade: num(quantidade) }, produto, destino) : "", ...extra }; };
+    const linhasEncontroNF71 = (reconhecidas, pedido) => {
+        const daNota = new Map(reconhecidas.map(l => [String(l.produto.id), l])), usados = new Set();
+        const linhas = (pedido.itens || []).map(it => {
+            const id = String(it.catalogoId), l = daNota.get(id), produto = produtosCat.find(x => String(x.id) === id) || (l && l.produto) || null; usados.add(id);
+            const notaQtd = l && num(l.quantidade) > 0 ? num(l.quantidade) : null;
+            const conf = notaQtd === null ? "naoLido" : notaQtd === num(it.quantidade) ? "ok" : "diverge";
+            const qtd = conf === "diverge" && l.qtdSegura ? notaQtd : num(it.quantidade);
+            return linhaEntrada71(produto, id, it.nome || (produto && produto.nome), it.preco, qtd, { pedidoQtd: num(it.quantidade), notaQtd, conf, qtdSegura: conf === "ok", lido: l ? l.linhaTexto : "" });
+        });
+        reconhecidas.filter(l => !usados.has(String(l.produto.id))).forEach(l => linhas.push(linhaEntrada71(l.produto, String(l.produto.id), l.produto.nome, l.produto.preco, l.quantidade, { pedidoQtd: null, notaQtd: num(l.quantidade) || null, conf: "fora", qtdSegura: false, lido: l.linhaTexto })));
+        return linhas;
+    };
+    const trocarPedidoNF = pedidoId => setRecebendo(r => { const p = pedidos.find(x => x.id === pedidoId); const rec = r.nf.reconhecidas || []; return { ...r, pedidoId, linhas: p ? linhasEncontroNF71(rec, p) : rec.map(l => linhaEntrada71(l.produto, String(l.produto.id), l.produto.nome, l.produto.preco, l.quantidade, { qtdSegura: l.qtdSegura, lido: l.linhaTexto })) }; });
     const importarFotoNF = async lista => {
         const arquivos = [...(lista || [])].filter(a => /^image\//.test(a.type));
         if (!arquivos.length) return;
@@ -3870,7 +3901,10 @@ function EntradasV62({ itens, balas, simples }) {
             const lida = lerNotaFiscal62(texto, produtosCat);
             const reconhecidas = lida.linhas.filter(l => l.produto && !l.repetido), naoLidas = lida.linhas.filter(l => !l.produto).map(l => l.linhaTexto);
             if (!reconhecidas.length) { alert("Não consegui reconhecer produtos nessa foto. Tente outra foto: nota inteira, reta, com boa luz e sem sombra. Ou lance pela entrada avulsa."); return; }
-            setRecebendo({ nf: { numero: lida.numero, naoLidas }, pedido: null, pedidoId: "", data: HOJE, linhas: reconhecidas.map(l => { const produto = l.produto, destinos = destinosDoProduto(produto.id), destino = destinos[0] || null, base = { catalogoId: produto.id, nome: produto.nome, preco: produto.preco, quantidade: l.quantidade, qtdSegura: l.qtdSegura, lido: l.linhaTexto }; return { ...base, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: num(l.quantidade) > 0 ? quantidadeContagem({ quantidade: num(l.quantidade) }, produto, destino) : "" }; }) });
+            const pend = pedidos.filter(p => p.status !== "recebido" && p.status !== "dispensado"), idsNota = new Set(reconhecidas.map(l => String(l.produto.id)));
+            const melhor = pend.map(p => { const ids = new Set((p.itens || []).map(i => String(i.catalogoId))); const comuns = [...idsNota].filter(id => ids.has(id)).length; return { p, nota: comuns / Math.max(idsNota.size, ids.size, 1) }; }).sort((a, b) => b.nota - a.nota)[0];
+            if (melhor && melhor.nota >= 0.5) { setRecebendo({ nf: { numero: lida.numero, naoLidas, reconhecidas }, pedido: null, pedidoId: melhor.p.id, data: HOJE, linhas: linhasEncontroNF71(reconhecidas, melhor.p) }); return; }
+            setRecebendo({ nf: { numero: lida.numero, naoLidas, reconhecidas }, pedido: null, pedidoId: "", data: HOJE, linhas: reconhecidas.map(l => { const produto = l.produto, destinos = destinosDoProduto(produto.id), destino = destinos[0] || null, base = { catalogoId: produto.id, nome: produto.nome, preco: produto.preco, quantidade: l.quantidade, qtdSegura: l.qtdSegura, lido: l.linhaTexto }; return { ...base, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: num(l.quantidade) > 0 ? quantidadeContagem({ quantidade: num(l.quantidade) }, produto, destino) : "" }; }) });
         } catch (e) { console.error(e); alert(`Não foi possível ler a foto. ${e.message || ""}`); }
         finally { setLendoNF(""); if (fotoNFRef.current) fotoNFRef.current.value = ""; }
     };
@@ -3886,7 +3920,7 @@ function EntradasV62({ itens, balas, simples }) {
         setSalvando(true);
         try {
             await lancarEntradas62(linhasOk.map(l => { const i = r.linhas.indexOf(l), [tipo, ...resto] = l.destinoChave.split("::"); return { id: `ent_nf_${numero}_${i}`, data: r.data, tipo, nome: resto.join("::"), quantidade: num(l.qtd), unidade: tipo === "bala" ? "kg" : "un", pacotes: tipo === "bala" ? num(l.quantidade) : null, origem: "nota", nf: numero, pedidoId: r.pedidoId || null, catalogoId: String(l.catalogoId), produtoPortal: l.nome || "", obs: `NF ${numero}` }; }), "ENTRADA_NOTA");
-            if (r.pedidoId) await salvarDocumentoSeguro("fini_pedidos_enviados", r.pedidoId, { status: "recebido", recebidoEm: new Date().toISOString(), dataRecebimento: r.data, nf: numero }, "PEDIDO_RECEBIDO");
+            if (r.pedidoId) await salvarDocumentoSeguro("fini_pedidos_enviados", r.pedidoId, { status: "recebido", recebidoEm: new Date().toISOString(), dataRecebimento: r.data, nf: numero, conferencia: { ok: r.linhas.filter(l => l.conf === "ok").length, diferentes: r.linhas.filter(l => l.conf === "diverge").length, naoLidos: r.linhas.filter(l => l.conf === "naoLido").length, foraDoPedido: r.linhas.filter(l => l.conf === "fora").map(l => l.nome), naoVieram: r.linhas.filter(l => l.pedidoQtd && !(num(l.quantidade) > 0)).map(l => l.nome) } }, "PEDIDO_RECEBIDO");
             setRecebendo(null); await carregarPedidos(); hist.recarregar();
         } catch (e) { alert(`Não foi possível lançar as entradas. ${e.message || ""}`); }
         setSalvando(false);
@@ -3926,14 +3960,15 @@ function EntradasV62({ itens, balas, simples }) {
         hist.recarregar();
     };
     const recentes = [...(hist.entradas || [])].reverse().slice(0, 80);
-    const pendentes = pedidos.filter(p => p.status !== "recebido");
+    const pendentes = pedidos.filter(p => p.status !== "recebido" && p.status !== "dispensado");
     return h25(React.Fragment, null,
         h25("div", { className: "htop" }, h25("div", null, h25("h1", null, simples ? "Chegou mercadoria?" : "Entradas no estoque"), h25("div", { className: "hsub" }, simples ? "Fotografe a nota fiscal, confira as quantidades e toque em Lançar entradas. Sem nota, use a entrada avulsa." : "Tudo que chega na loja: pedido do portal ou compra avulsa. Sem entrada, a análise acha que o produto apareceu do nada."))),
         h25("div", { className: `entradas62-grid${simples ? " simples" : ""}` },
             h25("section", { className: "panel entradas62-box pedidos62-box" },
-                h25("h2", { className: "box62-titulo" }, "📦 Pedidos enviados ao portal"),
-                carregandoPedidos ? h25("p", { className: "clean-note" }, "Carregando…") : !pendentes.length ? h25("p", { className: "clean-note" }, "Nenhum pedido aguardando chegada. Os pedidos enviados pelo Catálogo aparecem aqui.") :
-                    pendentes.map(p => h25("div", { key: p.id, className: "pedido62" }, h25("div", null, h25("b", null, `Pedido de ${fmtD(String(p.criadoEm || "").slice(0, 10))}`), h25("div", { className: "pmini" }, `${(p.itens || []).length} produto(s) · ${brl(p.valor)}`)), h25("button", { className: "btn primary sm", onClick: () => abrirRecebimento(p) }, "Recebi")))),
+                h25("div", { className: "box71-cab" }, h25("h2", { className: "box62-titulo" }, `📦 A chegar${pendentes.length ? ` (${pendentes.length})` : ""}`), !simples && h25("button", { className: "btn ghost sm", disabled: buscandoPortal === "Lendo o portal…", onClick: () => buscarPedidosPortal(false), title: "Lê os pedidos abertos em Meus pedidos no portal FINI" }, "🔄 Portal")),
+                buscandoPortal && h25("p", { className: "clean-note" }, buscandoPortal),
+                carregandoPedidos ? h25("p", { className: "clean-note" }, "Carregando…") : !pendentes.length ? h25("p", { className: "clean-note" }, simples ? "Nenhum pedido aguardando chegada." : "Nenhum pedido aguardando chegada. Com o Catálogo aberto no Chrome (extensão FINI), os pedidos de Meus pedidos do portal aparecem aqui sozinhos.") :
+                    h25("div", { className: "pedidos71" }, [...pendentes].sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm))).map(p => h25("div", { key: p.id, className: "pedido62" }, h25("div", null, h25("b", null, p.numeroPortal ? `#${p.numeroPortal} · ${fmtD(String(p.criadoEm || "").slice(0, 10))}` : `Pedido de ${fmtD(String(p.criadoEm || "").slice(0, 10))}`), h25("div", { className: "pmini" }, `${(p.itens || []).length} produto(s) · ${brl(p.valor)}${p.etapa ? ` · ${p.etapa}` : ""}`)), h25("div", { className: "pedido71-acoes" }, h25("button", { className: "btn primary sm", onClick: () => abrirRecebimento(p) }, "Recebi"), !simples && h25("button", { className: "btn ghost sm", onClick: () => dispensarPedido(p), title: "Já tinha chegado antes ou não vai chegar: tira da lista sem dar entrada", "aria-label": `Tirar o pedido ${p.numeroPortal || ""} da lista` }, "×")))))),
             h25("section", { className: "panel entradas62-box nf62-box" },
                 h25("h2", { className: "box62-titulo" }, "🧾 Nota fiscal por foto"),
                 h25("p", { className: "clean-note" }, "Chegou mercadoria? Fotografe a nota (a parte dos produtos, reta e com boa luz). O sistema acha os produtos e você só confere as quantidades."),
@@ -3962,10 +3997,11 @@ function EntradasV62({ itens, balas, simples }) {
             h25("div", { className: "nf62-campos" },
                 h25("div", { className: "field" }, h25("label", null, "Data que chegou"), h25("input", { className: "inp", type: "date", value: recebendo.data, max: HOJE, onChange: e => setRecebendo(r => ({ ...r, data: e.target.value })) })),
                 recebendo.nf && h25("div", { className: "field" }, h25("label", { htmlFor: "nf62-numero" }, "Nº da nota"), h25("input", { id: "nf62-numero", className: "inp num", inputMode: "numeric", value: recebendo.nf.numero, onChange: e => setRecebendo(r => ({ ...r, nf: { ...r.nf, numero: e.target.value } })) })),
-                recebendo.nf && pendentes.length > 0 && h25("div", { className: "field" }, h25("label", { htmlFor: "nf62-pedido" }, "É de um pedido enviado?"), h25("select", { id: "nf62-pedido", className: "inp", value: recebendo.pedidoId, onChange: e => setRecebendo(r => ({ ...r, pedidoId: e.target.value })) }, h25("option", { value: "" }, "Não / não sei"), pendentes.map(p => h25("option", { key: p.id, value: p.id }, `Pedido de ${fmtD(String(p.criadoEm || "").slice(0, 10))} · ${brl(p.valor)}`))))),
+                recebendo.nf && pendentes.length > 0 && h25("div", { className: "field" }, h25("label", { htmlFor: "nf62-pedido" }, "É de um pedido enviado?"), h25("select", { id: "nf62-pedido", className: "inp", value: recebendo.pedidoId, onChange: e => trocarPedidoNF(e.target.value) }, h25("option", { value: "" }, "Não / não sei"), pendentes.map(p => h25("option", { key: p.id, value: p.id }, `${p.numeroPortal ? `#${p.numeroPortal} · ` : ""}${fmtD(String(p.criadoEm || "").slice(0, 10))} · ${brl(p.valor)}`))))),
+            recebendo.nf && recebendo.pedidoId && (() => { const c = k => recebendo.linhas.filter(l => l.conf === k).length; return h25("p", { className: "nf71-resumo" }, h25("b", null, "Encontro nota × pedido: "), `${c("ok")} confere(m)`, c("diverge") ? ` · ${c("diverge")} com quantidade diferente` : "", c("naoLido") ? ` · ${c("naoLido")} não li na nota` : "", c("fora") ? ` · ${c("fora")} fora do pedido` : "", ". Confira as marcadas com ⚠; o que não veio, deixe 0."); })(),
             h25("div", { className: "mscroll receber62" }, recebendo.linhas.map((l, i) => h25("div", { key: i, className: `receber62-linha${recebendo.nf ? " nf62-linha" : ""}` },
-                recebendo.nf ? h25("div", null, h25("b", null, l.nome), h25("div", { className: "pmini nf62-lido", title: l.lido }, `Lido: ${l.lido}`)) : h25("div", null, h25("b", null, l.nome || l.produto?.nome || `Código ${l.catalogoId}`), h25("div", { className: "pmini" }, `Pedido: ${l.quantidade} no portal`)),
-                recebendo.nf && h25("div", { className: `nf62-qtd${!l.qtdSegura && !l.conferida ? " conferir" : ""}` }, h25("input", { className: "inp num", inputMode: "numeric", value: l.quantidade, placeholder: "?", "aria-label": `Quantidade na nota de ${l.nome}`, title: "Quantidade na nota (coluna QUANT.)", onChange: e => mudarPacotesNF(i, e.target.value) }), h25("span", { className: "un" }, !l.qtdSegura && !l.conferida ? "⚠" : "na nota")),
+                recebendo.nf ? h25("div", null, h25("b", null, l.nome), l.conf ? h25("div", { className: `pmini nf71-conf ${l.conf}`, title: l.lido || "" }, l.conf === "ok" ? `✓ pedido ${l.pedidoQtd} · nota ${l.notaQtd}` : l.conf === "diverge" ? `⚠ pedido ${l.pedidoQtd} · nota ${l.notaQtd}` : l.conf === "naoLido" ? `⚠ pedido ${l.pedidoQtd} · não li na nota` : `⚠ fora do pedido · nota ${l.notaQtd ?? "?"}`) : h25("div", { className: "pmini nf62-lido", title: l.lido }, `Lido: ${l.lido}`)) : h25("div", null, h25("b", null, l.nome || l.produto?.nome || `Código ${l.catalogoId}`), h25("div", { className: "pmini" }, `Pedido: ${l.quantidade} no portal`)),
+                recebendo.nf && h25("div", { className: `nf62-qtd${!l.qtdSegura && !l.conferida ? " conferir" : ""}` }, h25("input", { className: "inp num", inputMode: "numeric", value: l.quantidade, placeholder: "?", "aria-label": `Quantidade na nota de ${l.nome}`, title: "Quantidade na nota (coluna QUANT.)", onChange: e => mudarPacotesNF(i, e.target.value) }), h25("span", { className: "un" }, !l.qtdSegura && !l.conferida ? "⚠" : (l.conf ? "chegou" : "na nota"))),
                 h25("select", { className: "inp", value: l.destinoChave, "aria-label": `Produto da contagem para ${l.nome}`, onChange: e => setRecebendo(r => { const linhas = [...r.linhas]; const [tipo, ...nm] = e.target.value.split("::"); const destino = e.target.value ? { tipo, nomeContagem: nm.join("::"), fator: ((vinculos)[e.target.value] || {}).fator } : null; linhas[i] = { ...l, destinoChave: e.target.value, qtd: quantidadeContagem(l, l.produto, destino) }; return { ...r, linhas }; }) },
                     h25("option", { value: "" }, "Escolha o produto da contagem"),
                     (l.destinos.length ? l.destinos : Object.values(vinculos)).map(v => h25("option", { key: chave62(v.tipo, v.nomeContagem), value: chave62(v.tipo, v.nomeContagem) }, `${v.tipo === "bala" ? "Bala" : "Item"} · ${v.nomeContagem}`))),
@@ -4189,6 +4225,29 @@ async function enviarPedidoComExtensao(itens) {
     await mensagemExtensaoCatalogo("PING", 1800);
     return mensagemExtensaoCatalogo("ENVIAR_PEDIDO", 180000, { itens });
 }
+// V71: pedidos abertos do portal ("Meus pedidos") viram entradas pendentes em fini_pedidos_enviados/portal_<numero>.
+// Pedido já recebido ou dispensado aqui não volta a ficar pendente. Precisa da extensão 2.1 ou mais nova.
+const SYNC_PEDIDOS_CHAVE71 = "fini_sync_pedidos_portal_em";
+async function sincronizarPedidosPortal71({ silencioso = false } = {}) {
+    if (silencioso) { try { const ultimo = Number(localStorage.getItem(SYNC_PEDIDOS_CHAVE71) || 0); if (Date.now() - ultimo < 30 * 60000) return { pulou: true }; } catch (e) { /* sem localStorage */ } }
+    await mensagemExtensaoCatalogo("PING", 1800);
+    const resposta = await mensagemExtensaoCatalogo("LER_PEDIDOS", 240000, { dias: 90 });
+    const [maior, menor] = String(resposta?.versaoExtensao || "0").split(".").map(Number);
+    if (!(maior > 2 || (maior === 2 && menor >= 1)) || !Array.isArray(resposta.pedidos)) throw Object.assign(new Error("Para buscar os pedidos do portal, atualize a extensão do Chrome para a versão 2.1 (pasta extensao-catalogo-fini) e recarregue esta página."), { codigo: "EXTENSAO_ANTIGA" });
+    const existentes = new Map((await db.collection("fini_pedidos_enviados").get()).docs.map(d => [d.id, d.data()]));
+    let novos = 0, atualizados = 0;
+    for (const p of resposta.pedidos) {
+        if (!p.numero || !Array.isArray(p.itens) || !p.itens.length) continue;
+        const id = `portal_${p.numero}`, antes = existentes.get(id);
+        const dados = { origem: "portal", numeroPortal: String(p.numero), criadoEm: `${p.data}T${p.hora || "00:00"}:00`, etapa: p.etapa || "", valor: num(p.total), somaConfere: !!p.somaConfere, lidoEm: new Date().toISOString(), itens: p.itens.map(i => ({ catalogoId: String(i.catalogoId || ""), nome: i.nome, quantidade: num(i.quantidade), preco: num(i.preco) })) };
+        if (!antes) { dados.status = "enviado"; novos++; }
+        else if (antes.etapa === dados.etapa && JSON.stringify(antes.itens) === JSON.stringify(dados.itens)) continue;
+        else atualizados++;
+        await salvarDocumentoSeguro("fini_pedidos_enviados", id, dados, "PEDIDO_PORTAL");
+    }
+    try { localStorage.setItem(SYNC_PEDIDOS_CHAVE71, String(Date.now())); } catch (e) { /* sem localStorage */ }
+    return { novos, atualizados, lidos: resposta.pedidos.length };
+}
 function idImagemCatalogo(produto) {
     const m = String(produto?.imagem || "").match(/ComercialProduto\/(\d+)\//);
     return m ? m[1] : null;
@@ -4256,6 +4315,8 @@ function CatalogoComprasV51({ itens, balas }) {
     const pedidoDoc = useFireDoc("fini_catalogo_compras", "pedido_rascunho", { quantidades: {} });
     const [modo, setModo] = useState("catalogo"), [busca, setBusca] = useState(""), [categoria, setCategoria] = useState("todas");
     const [atualizandoCatalogo, setAtualizandoCatalogo] = useState(false), [enviandoPedido, setEnviandoPedido] = useState(false);
+    // Com o Catálogo aberto, os pedidos do portal são buscados sozinhos (no máximo a cada 30 min) e ficam pendentes em Entradas.
+    useEffect(() => { sincronizarPedidosPortal71({ silencioso: true }).catch(() => { }); }, []);
     const produtos = Array.isArray(catalogo.data.produtos) ? catalogo.data.produtos : D_CATALOGO_COMPRA;
     const quantidadesPedido = pedidoDoc.data.quantidades || {};
     const normaliza = v => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
@@ -4300,11 +4361,7 @@ function CatalogoComprasV51({ itens, balas }) {
             exigirExtensaoNova(resposta);
             const adicionados = Array.isArray(resposta.adicionados) ? resposta.adicionados : [];
             const idsAdicionados = new Set(adicionados.map(x => String(x.id ?? x)));
-            if (idsAdicionados.size) {
-                const itensEnviados = disponiveisPedido.filter(x => idsAdicionados.has(String(x.produto.id))).map(x => ({ catalogoId: String(x.produto.id), nome: x.produto.nome, quantidade: x.quantidade, preco: precoPedidoCatalogo(x.produto) }));
-                try { await salvarDocumentoSeguro("fini_pedidos_enviados", `ped_${Date.now()}`, { criadoEm: new Date().toISOString(), status: "enviado", itens: itensEnviados, valor: itensEnviados.reduce((s, x) => s + x.quantidade * x.preco, 0), versao: FINI_BUILD }, "PEDIDO_ENVIADO"); }
-                catch (e) { console.warn("Pedido enviado não ficou registrado para a entrada", e); }
-            }
+            // V71: o pedido pendente vem do próprio portal (Meus pedidos) depois de finalizado; o carrinho não vira pedido aqui.
             if (idsAdicionados.size) pedidoDoc.update(d => {
                 const restantes = { ...(d.quantidades || {}) };
                 idsAdicionados.forEach(id => delete restantes[id]);

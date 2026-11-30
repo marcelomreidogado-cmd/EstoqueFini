@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "FINI · Catálogo e Pedido (Pátio Petrópolis)",
-  "version": "2.0.0",
-  "description": "Lê o catálogo completo do portal FINI (SULTS) e monta o carrinho a partir do sistema Estoque FINI. Não finaliza pedidos.",
+  "version": "2.1.0",
+  "description": "Lê o catálogo e os pedidos abertos do portal FINI (SULTS) e monta o carrinho a partir do sistema Estoque FINI. Não finaliza pedidos.",
   "permissions": ["scripting", "tabs"],
   "host_permissions": ["https://fini.sults.com.br/*"],
   "background": { "service_worker": "background.js" },

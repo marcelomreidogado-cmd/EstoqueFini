@@ -49,7 +49,7 @@ const seed = {
   },
   // Entrada de 36 águas em 05/11: semana 02→09 = 30 + 36 − 50 = saiu 16. Semana 09→16 = 50 − 20 = 30.
   fini_entradas_estoque: { ent_1: { data: "2026-11-05", tipo: "item", nome: "AGUA MINERAL S/ GAS 500ML", quantidade: 36, unidade: "un", origem: "avulsa", removido: false } },
-  fini_pedidos_enviados: { ped_1: { criadoEm: "2026-11-20T10:00:00.000Z", status: "enviado", valor: 36, itens: [{ catalogoId: "500", nome: "AGUA MINERAL S/ GAS 500ML CX 12 valor unitário R$ 1,50", quantidade: 2, preco: 18 }] } },
+  fini_pedidos_enviados: { portal_31319: { origem: "portal", numeroPortal: "31319", criadoEm: "2026-11-04T12:24:00", status: "enviado", etapa: "Em separação", valor: 220.13, itens: [{ catalogoId: "229", nome: "TORTUGAS BR 1KG", quantidade: 3, preco: 35.25 }, { catalogoId: "372", nome: "URSO GG 1KG", quantidade: 2, preco: 39.34 }, { catalogoId: "500", nome: "AGUA MINERAL", quantidade: 1, preco: 36 }] }, ped_1: { criadoEm: "2026-11-20T10:00:00.000Z", status: "enviado", valor: 36, itens: [{ catalogoId: "500", nome: "AGUA MINERAL S/ GAS 500ML CX 12 valor unitário R$ 1,50", quantidade: 2, preco: 18 }] } },
 };
 
 async function nova(browser, w, h, aba, opts = {}) {
@@ -181,7 +181,8 @@ async function nova(browser, w, h, aba, opts = {}) {
   {
     const { ctx, page, erros } = await nova(browser, 1440, 900, "entradas");
     await page.waitForTimeout(800);
-    await page.getByRole("button", { name: "Recebi" }).click();
+    rel.fluxos.pedidosLista = await page.locator(".pedido62 b").allTextContents();
+    await page.locator(".pedido62", { hasText: "Pedido de 20/11" }).getByRole("button", { name: "Recebi" }).click();
     await page.waitForTimeout(300);
     const qtdRecebida = await page.getByLabel(/^Quantidade recebida de /).first().inputValue();
     await page.getByRole("button", { name: "Lançar entradas" }).click();
@@ -209,6 +210,7 @@ async function nova(browser, w, h, aba, opts = {}) {
       await page.getByRole("dialog").waitFor({ timeout: 8000 });
       const numero = await page.locator("#nf62-numero").inputValue();
       const linhas = await page.locator(".nf62-linha b").allTextContents();
+      const confs = await page.locator(".nf71-conf").allTextContents(), pedidoSel = await page.locator("#nf62-pedido").inputValue();
       const sw = await page.evaluate(() => document.documentElement.scrollWidth);
       await page.screenshot({ path: `${OUT}/nota-${w}.png` });
       if (w === 1440) {
@@ -216,9 +218,10 @@ async function nova(browser, w, h, aba, opts = {}) {
         await page.getByRole("button", { name: "Lançar entradas" }).click();
         await page.waitForTimeout(800);
         const ent = await page.evaluate(() => Object.entries(window.__STORE__.fini_entradas_estoque || {}).filter(([k]) => k.startsWith("ent_nf_")).map(([k, e]) => [k, e.tipo, e.nome, e.quantidade, e.origem, e.nf]));
+        res.encontro = await page.evaluate(() => { const d = window.__STORE__.fini_pedidos_enviados.portal_31319; return { status: d.status, nf: d.nf, conf: d.conferencia }; });
         res.lancadas = ent; res.dialogs = page.__dialogs;
       }
-      res[w] = { numero, linhas, sw, erros };
+      res[w] = { numero, linhas, sw, erros, confs, pedidoSel };
       await ctx.close();
     }
     rel.fluxos.nota = res;
@@ -353,9 +356,12 @@ async function nova(browser, w, h, aba, opts = {}) {
     for (const w of [390, 1440]) { const r = f[`recebimento-${w}`] || {}; conferir(r.sw <= w && r.menu === 0 && /Nota fiscal/.test(r.primeiro || "") && !(r.erros || []).length, `Recebimento ${w}px: ${JSON.stringify(r)}`); }
     for (const w of [390, 1440]) { const r = f[`caixa-${w}`] || {}; conferir(r.abas === 2 && r.mostraSistema === false && r.manualCredito === "540,48" && r.sw <= w && !(r.erros || []).length, `Fechamento de caixa ${w}px: ${JSON.stringify(r)}`); }
     { const s = (f["caixa-1440"] || {}).salvo || {}; conferir(s.f && s.f[0] === 2188.46 && s.f[1] === 85 && s.f[2] === 0.1 && s.f[3] === true && s.f[4].manual === 540.48 && s.f[4].sistema === 500.11 && s.f[5] === 1 && s.f[6] === 1903.41 && s.f[7] === 300 && s.vd && s.vd.vendas === "2188.46" && s.vd.tc === "85" && s.foto.length === 1, `Fechamento de caixa não gravou certo: ${JSON.stringify(s)}`); }
+    conferir((f.pedidosLista || []).includes("#31319 · 04/11/2026"), `Entradas: lista de pedidos do portal: ${JSON.stringify(f.pedidosLista)}`);
     const nf = f.nota || {};
     conferir(nf[1440] && nf[1440].numero === "123456" && nf[1440].linhas.includes("TORTUGAS BR 1KG") && nf[1440].linhas.includes("URSO GG 1KG"), `Nota por foto: não achou o número ou os produtos: ${JSON.stringify(nf[1440])}`);
     conferir((nf.lancadas || []).some(e => e[0] === "ent_nf_123456_1" && e[1] === "bala" && e[2] === "Urso GG 1KG" && e[3] === 4 && e[4] === "nota" && e[5] === "123456"), `Nota por foto: 4 pacotes de Urso deveriam virar 4 kg com id da nota: ${JSON.stringify(nf.lancadas)}`);
+    conferir(nf[1440] && nf[1440].pedidoSel === "portal_31319" && nf[1440].confs.length === 3 && /✓ pedido 3 · nota 3/.test(nf[1440].confs[0]) && /não li na nota/.test(nf[1440].confs[2]), `Nota × pedido: não fez o encontro de contas: ${JSON.stringify(nf[1440] && [nf[1440].pedidoSel, nf[1440].confs])}`);
+    conferir(nf.encontro && nf.encontro.status === "recebido" && nf.encontro.nf === "123456" && nf.encontro.conf && nf.encontro.conf.ok === 2 && nf.encontro.conf.naoLidos === 1, `Nota × pedido: pedido não ficou recebido com a conferência: ${JSON.stringify(nf.encontro)}`);
     for (const w of [390, 1440]) conferir(nf[w] && nf[w].sw <= w && !(nf[w].erros || []).length, `Nota por foto ${w}px: largura ${nf[w] && nf[w].sw} ou erros ${nf[w] && nf[w].erros}`);
     for (const k of Object.keys(f).filter(k => /^(vinculos|sugestao|analise|painel)-/.test(k))) conferir(f[k].sw <= Number(k.split("-")[1]) && !(f[k].erros || []).length, `${k}: largura ${f[k].sw} ou erros ${f[k].erros}`);
     conferir((f["painel-1440"] || {}).ranking > 0, "Painel das balas: ranking vazio");

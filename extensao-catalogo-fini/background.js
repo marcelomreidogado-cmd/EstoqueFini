@@ -45,6 +45,10 @@ async function tratar(msg) {
     if (resposta.ok && resposta.adicionados?.length) await chrome.tabs.update(tabId, { url: PORTAL_CARRINHO, active: true });
     return resposta;
   }
+  if (msg.tipo === "LER_PEDIDOS") {
+    const tabId = await abrirPortal();
+    return rodarNoPortal(tabId, "finiLerPedidosPortal", [UNIDADE, msg.dias || 90]);
+  }
   return { ok: false, codigo: "TIPO_DESCONHECIDO", mensagem: "Pedido desconhecido." };
 }
 
