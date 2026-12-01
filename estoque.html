@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V79</title>
+<title>FINI Petrópolis · Gestão V80</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -545,9 +545,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "30/11/2026 - V79_ALMOCO_DIVIDIDO_BATIDA_FALTANDO";
+const FINI_BUILD = "30/11/2026 - V80_ADMIN_TOQUE_TITULO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "30/11/2026 · V79_ALMOCO_DIVIDIDO_BATIDA_FALTANDO";
+const APP_VERSION = "30/11/2026 · V80_ADMIN_TOQUE_TITULO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2053,6 +2053,7 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
         }
     };
     const [previa74, setPrevia74] = useState(null), [admin78, setAdmin78] = useState(adminAparelho78), [pedirSenha78, setPedirSenha78] = useState(() => !adminAparelho78() && /[?&]admin=1/.test(location.search));
+    const toquesAdmin78 = useRef([]); // V80: 3 toques no título "Escala de Trabalho" pedem a senha administrativa (a loja não vê botão)
     const sugerirEscalaMes = async () => {
         const funcsAtivas = funcs.filter(f => f && f.nome);
         if (!funcsAtivas.length) {
@@ -2143,7 +2144,7 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
         previa74 && React.createElement(PreviaEscala74, { ano, mes, ...previa74, onUsar: usarSugestao74, onFechar: () => setPrevia74(null) }),
         React.createElement("div", { className: "htop" },
             React.createElement("div", null,
-                React.createElement("h1", null, "Escala de Trabalho"),
+                React.createElement("h1", { onClick: () => { const t = Date.now(), r = toquesAdmin78.current; r.push(t); while (r.length && t - r[0] > 2000) r.shift(); if (r.length >= 3 && !admin78) { r.length = 0; setPedirSenha78(true); } } }, "Escala de Trabalho"),
                 React.createElement("div", { className: "hsub" }, "Calend\u00E1rio mensal \u00B7 clique em qualquer hor\u00E1rio de entrada para editar aquele dia")),
             React.createElement(Status, { ...doc })),
         React.createElement(ErrBox, { ...doc }),
