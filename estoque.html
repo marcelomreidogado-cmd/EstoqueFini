@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V77</title>
+<title>FINI Petrópolis · Gestão V78</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -348,7 +348,11 @@ body{font-variant-numeric:tabular-nums}
 .esc74-tabela td{vertical-align:top;font-size:12.5px;font-variant-numeric:tabular-nums}
 .esc74-tabela tr.dif td{background:#fff8ec}
 .esc74-folga{color:var(--ink-soft);font-size:11.5px;margin-top:2px}
-.esc76-senha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.esc76-senha .inp{width:110px;text-align:center}
+.esc76-senha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.esc76-painel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 12px;box-shadow:var(--shadow)}.esc76-painel.alerta{border-color:#e7b8a6}
+.esc76-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.esc76-resumo{flex:1 1 220px;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:left;min-width:0}
+.esc76-resumo span{color:var(--ink-soft);font-size:13px}.esc76-painel.alerta .esc76-resumo span{color:#b4451f;font-weight:600}.esc76-resumo .esc76-seta{margin-left:auto;color:var(--ink-faint)}
+.esc76-painel .table-wrap{margin-top:8px;overflow-x:auto}.esc76-painel>.pmini{margin-top:6px}.esc76-senha .inp{width:110px;text-align:center}
 .esc76-tabela td.esc76-ok{color:var(--ink-soft);white-space:nowrap}.esc76-tabela td.esc76-ruim{color:#b4451f;font-weight:700;white-space:nowrap}
 .esc76-lista{margin:0;padding-left:16px}.esc76-tabela tr:not(.esc76-av) td:first-child{white-space:nowrap}.esc76-tabela tr.esc76-av td{padding-top:0;border-top:0}
 .resumo77{margin:16px 0 14px}.resumo77-tit{font-family:'Fraunces',serif;font-weight:700;font-size:16px;margin-bottom:10px;color:var(--ink)}
@@ -539,9 +543,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "30/11/2026 - V77_RESUMO_ESCALA_BAIXA";
+const FINI_BUILD = "30/11/2026 - V78_CONFERENCIA_AO_VIVO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "30/11/2026 · V77_RESUMO_ESCALA_BAIXA";
+const APP_VERSION = "30/11/2026 · V78_CONFERENCIA_AO_VIVO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -765,10 +769,27 @@ if (typeof window !== "undefined") {
     setTimeout(() => { if (navigator.onLine) processarFilaOffline(); }, 1200);
 }
 /* useFireDoc */
-function useFireDoc(col, id, init) {
+function useFireDoc(col, id, init, opcoes) {
     const [data, setData] = useState(() => JSON.parse(JSON.stringify(init)));
     const [status, setStatus] = useState("load");
     const [dirty, setDirty] = useState(false);
+    const sujoRef = useRef(false);
+    useEffect(() => { sujoRef.current = dirty; }, [dirty]);
+    // V78: ao vivo — o que for gravado em outro aparelho/aba aparece na hora (só quando não há edição local pendente).
+    useEffect(() => {
+        if (!(opcoes && opcoes.vivo)) return;
+        const ref = db.collection(col).doc(id);
+        if (!ref.onSnapshot) return;
+        let desfazer = null;
+        try {
+            desfazer = ref.onSnapshot(sn => {
+                if (sujoRef.current || (sn.metadata && sn.metadata.hasPendingWrites)) return;
+                setData(sn.exists ? { ...JSON.parse(JSON.stringify(init)), ...sn.data() } : JSON.parse(JSON.stringify(init)));
+                setStatus(st => st === "err" ? st : "ok");
+            }, e => console.warn("Leitura ao vivo indisponível", col, id, e));
+        } catch (e) { console.warn("Leitura ao vivo indisponível", col, id, e); }
+        return () => { if (typeof desfazer === "function") desfazer(); };
+    }, [col, id]);
     const [erro, setErro] = useState(null);
     const revisao = useRef(0);
     const reload = useCallback(async () => { setStatus("load"); setErro(null); try {
@@ -1836,7 +1857,6 @@ function PreviaEscala74({ ano, mes, atual, sugerida, avisosAtual, avisosSugerida
 }
 // V76: conferência da escala manual (só o administrador). Cada semana seg–dom segue a regra da segunda-feira:
 // antes de 13/12 = 6x1 (1 folga semanal; folga de compensação de feriado não conta), depois = 5x2 (2 folgas).
-let adminEscala76 = false;
 function letrasPorData76(meses, nomes, especialFn) {
     const out = {};
     meses.forEach(({ ano, mes, dias }) => {
@@ -1882,39 +1902,44 @@ function conferirEscala76(letras, nomes, isoIni, isoFim) {
     semanas.forEach(sem => { sem.avisos.push(...avisos.filter(a => a.iso >= sem.seg && a.iso <= sem.fim).map(a => a.txt)); });
     return semanas;
 }
-function VerificarEscala76({ ano, mes, nomes, especialFn, diasAtual, onSugerir, onFechar }) {
-    const [liberado, setLiberado] = useState(adminEscala76), [senha, setSenha] = useState(""), [erro, setErro] = useState(""), [vizinhos, setVizinhos] = useState(null);
-    useEffect(() => { const t = e => { if (e.key === "Escape") onFechar(); }; window.addEventListener("keydown", t); return () => window.removeEventListener("keydown", t); }, []);
-    useEffect(() => {
-        if (!liberado) return;
-        const ant = mes === 0 ? [ano - 1, 11] : [ano, mes - 1], prox = mes === 11 ? [ano + 1, 0] : [ano, mes + 1];
-        Promise.all([ant, prox].map(([a, m]) => db.collection("fini_escala").doc(keyMes(a, m)).get().then(d => ({ ano: a, mes: m, dias: d.exists ? (d.data().dias || {}) : null })).catch(() => ({ ano: a, mes: m, dias: null }))))
-            .then(setVizinhos);
-    }, [liberado, ano, mes]);
-    const entrar = () => { if (String(senha).trim() === SENHA_ADMIN_PONTO) { adminEscala76 = true; setLiberado(true); } else setErro("Senha inválida."); };
-    let semanas = null;
-    if (liberado && vizinhos) {
-        const letras = letrasPorData76([vizinhos[0], { ano, mes, dias: diasAtual }, vizinhos[1]], nomes, especialFn);
-        semanas = conferirEscala76(letras, nomes, isoDia(ano, mes, 1), isoDia(ano, mes, diMes(ano, mes)));
-    }
-    const total = semanas ? semanas.reduce((t, s) => t + s.avisos.length, 0) : 0, comAviso = semanas ? semanas.filter(s => s.avisos.length).length : 0;
+// V78: aparelho do administrador — fica marcado depois da senha administrativa (aqui ou no Ponto); a loja não vê a conferência.
+const CHAVE_ADMIN_APARELHO78 = "fini_admin_aparelho";
+function adminAparelho78() { try { return localStorage.getItem(CHAVE_ADMIN_APARELHO78) === "1"; } catch (e) { return false; } }
+function marcarAdminAparelho78(sim) { try { if (sim) localStorage.setItem(CHAVE_ADMIN_APARELHO78, "1"); else localStorage.removeItem(CHAVE_ADMIN_APARELHO78); } catch (e) { } }
+function PainelConferencia76({ ano, mes, nomes, especialFn, diasAtual, onSugerir, onSair }) {
+    const [aberto, setAberto] = useState(false);
+    const ant = mes === 0 ? [ano - 1, 11] : [ano, mes - 1], prox = mes === 11 ? [ano + 1, 0] : [ano, mes + 1];
+    const docAnt = useFireDoc("fini_escala", keyMes(ant[0], ant[1]), { dias: {} }, { vivo: true });
+    const docProx = useFireDoc("fini_escala", keyMes(prox[0], prox[1]), { dias: {} }, { vivo: true });
+    const carregado = docAnt.status !== "load" && docProx.status !== "load";
+    const semanas = useMemo(() => {
+        const temDias = d => d && Object.keys(d).length ? d : null;
+        const letras = letrasPorData76([{ ano: ant[0], mes: ant[1], dias: temDias(docAnt.data.dias) }, { ano, mes, dias: diasAtual }, { ano: prox[0], mes: prox[1], dias: temDias(docProx.data.dias) }], nomes, especialFn);
+        return conferirEscala76(letras, nomes, isoDia(ano, mes, 1), isoDia(ano, mes, diMes(ano, mes)));
+    }, [ano, mes, JSON.stringify(diasAtual), JSON.stringify(docAnt.data.dias || {}), JSON.stringify(docProx.data.dias || {}), nomes.join("|")]);
+    const total = semanas.reduce((t, x) => t + x.avisos.length, 0), comAviso = semanas.filter(x => x.avisos.length).length;
     const ddmm = iso => `${iso.slice(8)}/${iso.slice(5, 7)}`;
-    return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onFechar(); } }, h25("div", { className: "mbox modal62 esc74", role: "dialog", "aria-label": "Conferir a escala" },
-        h25("div", { className: "detalhe62-topo" }, h25("div", null, h25("h2", null, `🔎 Conferir a escala · ${MESES[mes]} ${ano}`), h25("div", { className: "pmini" }, "Cada semana (seg–dom) segue a regra da segunda-feira: até 12/12 é 6x1 (1 folga; folga de feriado não conta), a partir de 13/12 é 5x2 (2 folgas). Também confere 7 dias seguidos, 3º domingo seguido e quem fecha e abre no dia seguinte.")), h25("button", { className: "btn ghost sm", onClick: onFechar }, "Fechar")),
-        !liberado ? h25("div", { className: "esc76-senha" }, h25("label", null, "Senha administrativa"), h25("input", { className: "inp", type: "password", inputMode: "numeric", autoFocus: true, value: senha, autoComplete: "off", placeholder: "••••", onChange: e => { setSenha(e.target.value.replace(/\D/g, "")); setErro(""); }, onKeyDown: e => e.key === "Enter" && entrar() }), h25("button", { className: "btn primary", onClick: entrar }, "Entrar"), erro && h25("div", { className: "pmini" }, erro))
-        : !semanas ? h25("div", { className: "clean-note" }, "Conferindo…")
-        : h25(React.Fragment, null,
-            h25("div", { className: "esc74-resumo" },
-                h25("div", { className: `kpi62${total ? " alerta" : ""}` }, h25("span", null, "Avisos"), h25("b", null, total), h25("small", null, total === 1 ? "na escala do mês" : "na escala do mês")),
-                h25("div", { className: "kpi62" }, h25("span", null, "Semanas"), h25("b", null, semanas.length), h25("small", null, `${comAviso} com aviso`))),
-            h25("div", { className: "mscroll table-wrap" }, h25("table", { className: "tabela62 esc74-tabela esc76-tabela" },
+    return h25("div", { className: `esc76-painel${total ? " alerta" : ""}` },
+        h25("div", { className: "esc76-barra" },
+            h25("button", { className: "esc76-resumo", onClick: () => setAberto(!aberto), "aria-expanded": aberto },
+                h25("b", null, "🔎 Conferência da escala"),
+                h25("span", null, !carregado ? "conferindo…" : total ? `${total} aviso${total > 1 ? "s" : ""} em ${comAviso} semana${comAviso > 1 ? "s" : ""}` : "tudo certo"),
+                h25("span", { className: "esc76-seta" }, aberto ? "▴" : "▾")),
+            `${keyMes(ano, mes)}-31` >= INICIO_5X2 && h25("button", { className: "btn ghost sm", onClick: onSugerir }, "✨ Ver sugestão 5x2"),
+            h25("button", { className: "btn ghost sm", onClick: onSair, title: "Esconder a conferência neste aparelho (para usar na loja)" }, "Sair do admin")),
+        aberto && h25(React.Fragment, null,
+            h25("div", { className: "pmini" }, "Atualiza sozinha a cada mudança. Cada semana (seg–dom) segue a regra da segunda-feira: até 12/12 é 6x1 (1 folga; +F = folga de feriado, conta à parte), a partir de 13/12 é 5x2 (2 folgas). Também confere 7 dias seguidos, 3º domingo seguido e quem fecha e abre no dia seguinte."),
+            h25("div", { className: "table-wrap" }, h25("table", { className: "tabela62 esc74-tabela esc76-tabela" },
                 h25("thead", null, h25("tr", null, h25("th", null, "Semana"), nomes.map(n => h25("th", { key: n }, n)))),
                 h25("tbody", null, semanas.map(sem => h25(React.Fragment, { key: sem.seg }, h25("tr", { className: sem.avisos.length ? "dif" : "" },
                     h25("td", null, h25("b", null, `${ddmm(sem.seg)}–${ddmm(sem.fim)}`), h25("div", { className: "pmini" }, `${sem.regra} · ${sem.alvo} folga${sem.alvo > 1 ? "s" : ""}`)),
-                    sem.pessoas.map(p => h25("td", { key: p.nome, className: p.ok ? "esc76-ok" : "esc76-ruim", title: p.comp ? `${p.comp} folga(s) de feriado à parte` : undefined }, `${p.ok ? "✓" : "⚠"} ${p.folgas}${p.comp ? ` +${p.comp}F` : ""}`)),
-), h25("tr", { className: `esc76-av${sem.avisos.length ? " dif" : ""}` }, h25("td", { colSpan: nomes.length + 1 }, sem.avisos.length ? h25("ul", { className: "esc76-lista" }, sem.avisos.map((a, k) => h25("li", { key: k }, a))) : h25("span", { className: "pmini" }, "Tudo certo")))))))),
-            h25("div", { className: "pmini" }, "+F = folga de compensação de feriado (fica à parte da folga semanal)."),
-            h25("div", { className: "ma" }, h25("button", { className: "btn ghost", onClick: onFechar }, "Fechar"), `${keyMes(ano, mes)}-31` >= INICIO_5X2 && h25("button", { className: "btn primary", onClick: onSugerir }, "✨ Ver sugestão 5x2")))));
+                    sem.pessoas.map(p => h25("td", { key: p.nome, className: p.ok ? "esc76-ok" : "esc76-ruim" }, `${p.ok ? "✓" : "⚠"} ${p.folgas}${p.comp ? ` +${p.comp}F` : ""}`))),
+                    h25("tr", { className: `esc76-av${sem.avisos.length ? " dif" : ""}` }, h25("td", { colSpan: nomes.length + 1 }, sem.avisos.length ? h25("ul", { className: "esc76-lista" }, sem.avisos.map((a, k) => h25("li", { key: k }, a))) : h25("span", { className: "pmini" }, "Tudo certo"))))))))));
+}
+function EntrarAdmin78({ onEntrar, onFechar }) {
+    const [senha, setSenha] = useState(""), [erro, setErro] = useState("");
+    const entrar = () => { if (String(senha).trim() === SENHA_ADMIN_PONTO) { marcarAdminAparelho78(true); onEntrar(); } else setErro("Senha inválida."); };
+    return h25("div", { className: "esc76-senha" }, h25("label", null, "Senha administrativa (só uma vez neste aparelho)"), h25("input", { className: "inp", type: "password", inputMode: "numeric", autoFocus: true, value: senha, autoComplete: "off", placeholder: "••••", onChange: e => { setSenha(e.target.value.replace(/\D/g, "")); setErro(""); }, onKeyDown: e => e.key === "Enter" && entrar() }), h25("button", { className: "btn primary sm", onClick: entrar }, "Entrar"), h25("button", { className: "btn ghost sm", onClick: onFechar }, "Cancelar"), erro && h25("span", { className: "pmini" }, erro));
 }
 // Almoço sugerido (Contas a Pagar › Movimento por hora): abertura 13–14, intermediário 14–15, fechamento 15–16; domingo/feriado 14–15 e a 2ª pessoa 15–16.
 function almocoSugerido74(escDia, nome, iso) {
@@ -1934,8 +1959,8 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
     const [ano, setAno] = useState(hjD.getFullYear());
     const [mes, setMes] = useState(hjD.getMonth());
     const [showM, setShowM] = useState(false);
-    const doc = useFireDoc("fini_escala", keyMes(ano, mes), { dias: {}, anotacoes: "", feriados: {} });
-    const pontoHistorico = useFireDoc("fini_folha_ponto", keyMes(ano, mes), { funcionarias: {} });
+    const doc = useFireDoc("fini_escala", keyMes(ano, mes), { dias: {}, anotacoes: "", feriados: {} }, { vivo: true });
+    const pontoHistorico = useFireDoc("fini_folha_ponto", keyMes(ano, mes), { funcionarias: {} }, { vivo: true });
     const mesChave = keyMes(ano, mes);
     const compensacao = useCompensacoesFeriado(mesChave, doc, pontoHistorico);
     const cells = useMemo(() => gerarCels(ano, mes), [ano, mes]);
@@ -2025,14 +2050,14 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
             alert("Não foi possível limpar todos os meses. Verifique a conexão e as permissões do Firebase.");
         }
     };
-    const [previa74, setPrevia74] = useState(null), [verificar76, setVerificar76] = useState(false);
+    const [previa74, setPrevia74] = useState(null), [admin78, setAdmin78] = useState(adminAparelho78), [pedirSenha78, setPedirSenha78] = useState(() => !adminAparelho78() && /[?&]admin=1/.test(location.search));
     const sugerirEscalaMes = async () => {
         const funcsAtivas = funcs.filter(f => f && f.nome);
         if (!funcsAtivas.length) {
             alert("Cadastre funcionárias antes de sugerir escala.");
             return;
         }
-        if (!adminEscala76) { setVerificar76(true); return; }
+        if (!admin78) return;
         if (`${keyMes(ano, mes)}-31` >= INICIO_5X2) {
             // V74: 5x2 — abre a prévia; nada muda na escala até tocar em "Usar a sugestão"
             try {
@@ -2113,7 +2138,6 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
         return t;
     }, [ano, mes, dias, fer, funcs, JSON.stringify(pontoHistorico.data.funcionarias || {})]);
     return React.createElement(React.Fragment, null,
-        verificar76 && React.createElement(VerificarEscala76, { ano, mes, nomes: funcs.filter(f => f && f.nome).map(f => f.nome), especialFn: (date, iso) => especial(date, iso), diasAtual: dias, onSugerir: () => { setVerificar76(false); sugerirEscalaMes(); }, onFechar: () => setVerificar76(false) }),
         previa74 && React.createElement(PreviaEscala74, { ano, mes, ...previa74, onUsar: usarSugestao74, onFechar: () => setPrevia74(null) }),
         React.createElement("div", { className: "htop" },
             React.createElement("div", null,
@@ -2126,7 +2150,7 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
             React.createElement("div", { className: "tl" },
                 React.createElement("button", { className: "btn ghost sm", onClick: () => setShowM(true) }, "\u2699\uFE0F Funcion\u00E1rias"),
                 React.createElement("button", { className: "btn ghost sm", onClick: limparNomesTodosMeses }, "\uD83E\uDDF9 Limpar nomes salvos"),
-                React.createElement("button", { className: "btn ghost sm", onClick: () => setVerificar76(true), title: "Só com a senha administrativa" }, "\uD83D\uDD0E Conferir e sugerir"),
+                
                 React.createElement("button", { className: "btn ghost sm", onClick: () => imprimir25("escala") }, "\uD83D\uDDA8 Imprimir escala"),
                 React.createElement("button", { className: "btn primary", onClick: () => doc.save(), disabled: !doc.dirty || doc.status === "load" }, "\uD83D\uDCBE Salvar m\u00EAs"))),
         React.createElement("div", { className: "totbar" },
@@ -2142,6 +2166,8 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
             React.createElement("div", { className: "tt" },
                 React.createElement("span", null, "Alertas no m\u00EAs"),
                 React.createElement("b", { className: totalAlertas ? "hl" : "" }, totalAlertas))),
+        pedirSenha78 && !admin78 && React.createElement(EntrarAdmin78, { onEntrar: () => { setAdmin78(true); setPedirSenha78(false); }, onFechar: () => setPedirSenha78(false) }),
+        admin78 && React.createElement(PainelConferencia76, { ano, mes, nomes: funcs.filter(f => f && f.nome).map(f => f.nome), especialFn: (date, iso) => especial(date, iso), diasAtual: dias, onSugerir: sugerirEscalaMes, onSair: () => { marcarAdminAparelho78(false); setAdmin78(false); } }),
         React.createElement("div", { className: "egrid" },
             WD.map((w, i) => React.createElement("div", { className: "ewd" + (i === 0 ? " dom" : i === 6 ? " sab" : ""), key: w }, w)),
             cells.map((c, idx) => {
@@ -2280,7 +2306,8 @@ function temBatidaPonto(row) {
 }
 function tipoDiaComEscala(raw, esc, nome, feriado) {
     const tipo = normalizeTipoPonto(raw.tipo);
-    if (tipo && tipo !== "Feriado") return tipo;
+    const segueEscala = !raw.tipoManual && !temBatidaPonto(raw); // V78: "Folga" gravada sozinha segue a escala atual
+    if (tipo && tipo !== "Feriado" && !(segueEscala && tipo === "Folga")) return tipo;
     if (nome && esc?.folga === nome && !temBatidaPonto(raw) && (!raw.tipoManual || feriado)) return "Folga";
     return feriado || tipo === "Feriado" ? "Feriado" : "";
 }
@@ -2488,8 +2515,8 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
     const [confirmacao, setConfirmacao] = useState(null);
     const [dataAtestado, setDataAtestado] = useState(HOJE);
     const [dataFalta, setDataFalta] = useState(HOJE);
-    const doc = useFireDoc("fini_folha_ponto", keyMes(ano, mes), { funcionarias: {}, anotacoes: "", status: "Aberto" });
-    const escalaDoc = useFireDoc("fini_escala", keyMes(ano, mes), { dias: {}, anotacoes: "", feriados: {} });
+    const doc = useFireDoc("fini_folha_ponto", keyMes(ano, mes), { funcionarias: {}, anotacoes: "", status: "Aberto" }, { vivo: true });
+    const escalaDoc = useFireDoc("fini_escala", keyMes(ano, mes), { dias: {}, anotacoes: "", feriados: {} }, { vivo: true });
     const mesChave = keyMes(ano, mes);
     const compensacao = useCompensacoesFeriado(mesChave, escalaDoc, doc);
     const funcs = useMemo(() => listaFuncionarias(funcEsc), [funcEsc]);
@@ -2514,7 +2541,9 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
         const data = `${mesChave}-${dd}`;
         const origem = compensacao.pronto && compensacao.compensadas.get(compensacao.chave(func.nome, data));
         const tipo = origem ? "Folga feriado" : tipoDiaComEscala(raw, diasEscala[dd], func.nome, ferEscala[data] || feriadosAno[data]);
-        return { ...defaultPontoRow(ano, mes, dd, func, diasEscala[dd]), ...raw, tipo, origemCompensacao: origem || "", tipoAutoEscala: Boolean(tipo && tipo !== normalizeTipoPonto(raw.tipo)) };
+        const segue = !raw.tipoManual && !raw.alteradoManualEm && !temBatidaPonto(raw); // V78: dia sem batida nem ajuste segue a escala
+        const rawUsado = segue ? (({ jornada, intervalo, ...resto }) => resto)(raw) : raw;
+        return { ...defaultPontoRow(ano, mes, dd, func, diasEscala[dd]), ...rawUsado, tipo, origemCompensacao: origem || "", tipoAutoEscala: Boolean(tipo && tipo !== normalizeTipoPonto(raw.tipo)) };
     };
     const getRow = dd => montarLinha(dd, funcAtual, dias[dd] || {});
     const liberarAdmin = () => {
@@ -2527,6 +2556,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
         if (String(adminPin || "").trim() === SENHA_ADMIN_PONTO) {
             setAdminOn(true);
             setAdminPin("");
+            marcarAdminAparelho78(true);
             setPontoMsg("✅ Edição administrativa liberada.");
         }
         else {
