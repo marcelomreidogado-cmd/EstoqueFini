@@ -2,6 +2,7 @@
 (() => {
   const seed = window.__SEED__ || {};
   const store = JSON.parse(JSON.stringify(seed));
+  const FV_DELETE = { __apagar__: true };
   window.__STORE__ = store;
   const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
   const merge = (a, b) => {
@@ -16,7 +17,9 @@
     id,
     get: async () => snap(id, (store[col] || {})[id]),
     set: async (d, opt) => { store[col] = store[col] || {}; store[col][id] = opt && opt.merge ? merge(store[col][id], d) : clone(d); },
-    update: async d => { store[col] = store[col] || {}; store[col][id] = merge(store[col][id], d); },
+    update: async d => { store[col] = store[col] || {}; const atual = clone(store[col][id]) || {}; const simples = {};
+      for (const [k, v] of Object.entries(d || {})) { if (!k.includes(".")) { simples[k] = v; continue; } const partes = k.split("."); let o = atual; partes.slice(0, -1).forEach(pp => { o[pp] = o[pp] && typeof o[pp] === "object" ? o[pp] : {}; o = o[pp]; }); if (v === FV_DELETE) delete o[partes[partes.length - 1]]; else o[partes[partes.length - 1]] = clone(v); }
+      store[col][id] = merge(atual, simples); },
     delete: async () => { if (store[col]) delete store[col][id]; },
     onSnapshot: (cb) => { cb(snap(id, (store[col] || {})[id])); return () => {}; },
   });
@@ -29,6 +32,6 @@
     onSnapshot: cb => { colRef(col).get().then(cb); return () => {}; },
   });
   const fs = () => ({ collection: colRef, enablePersistence: async () => {}, settings() {} });
-  fs.FieldValue = { serverTimestamp: () => new Date().toISOString(), delete: () => null };
+  fs.FieldValue = { serverTimestamp: () => new Date().toISOString(), delete: () => FV_DELETE };
   window.firebase = { apps: [], initializeApp() { this.apps.push({}); return {}; }, firestore: fs, app() { return {}; } };
 })();

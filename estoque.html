@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V81</title>
+<title>FINI Petrópolis · Gestão V82</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -350,6 +350,18 @@ body{font-variant-numeric:tabular-nums}
 .esc74-folga{color:var(--ink-soft);font-size:11.5px;margin-top:2px}
 tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pfalta79-tag{font-size:9.5px;font-weight:700;color:#b4281f;white-space:nowrap}
 .palmoco79{font-size:10px;color:var(--ink-soft);white-space:nowrap;margin-top:2px;font-variant-numeric:tabular-nums}
+.ecell.esc82-alterado{border-color:#e05a4a;box-shadow:0 0 0 1.5px #e05a4a inset}.esc82-num{color:#c62f22;font-weight:800}
+.esc82-quem-tag{font-size:9.5px;font-weight:700;color:#c62f22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.esc82-visto{font-size:10px;border:1px solid #e05a4a;background:#fff;color:#c62f22;border-radius:999px;padding:1px 7px;cursor:pointer;white-space:nowrap}
+.esc82-aviso{font-size:12.5px;font-weight:700;color:#c62f22}
+.esc82-quem{max-width:420px}.esc82-nomes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}.esc82-outro{display:flex;gap:8px;align-items:center}.esc82-outro .inp{flex:1;min-width:0}
+.desp82-tabela{min-width:720px}.desp82-tabela td{vertical-align:top}.desp82-dia,.desp82-hora{white-space:nowrap;font-variant-numeric:tabular-nums}.desp82-hora{color:var(--ink-soft);font-size:12.5px}.desp82-vazio{text-align:center;padding:22px}
+.desp82-form{max-width:560px}.desp82-periodo{margin:12px 0}.desp82-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.desp82-grade label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-soft);min-width:0}
+.desp82-grade .desp82-larga{grid-column:1/-1}.desp82-falta{margin-top:10px;font-size:12.5px;font-weight:600;color:#c62f22}
+.cx82-acoes{margin-left:auto;display:inline-flex;gap:6px}.cx82-excluir{color:#c62f22;border-color:#e7b8a6}
+.cx82-semdata .inp{border-color:#e05a4a;box-shadow:0 0 0 2px #fde4df}.cx82-aviso{color:#c62f22;font-weight:600;font-size:12px}
+.cx82-incerto{background:#fff6dc;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#7a5a00}.inp.cx82-conferir{background:#fff6dc;border-color:#e8c15a}
+.cx82-ver{max-width:480px}.cx82-dados{display:grid;grid-template-columns:1fr;gap:2px;margin:12px 0}.cx82-linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:14px}.cx82-linha b{white-space:nowrap}
 .esc76-senha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
 .esc76-painel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 12px;box-shadow:var(--shadow)}.esc76-painel.alerta{border-color:#e7b8a6}
 .esc76-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.esc76-resumo{flex:1 1 220px;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:left;min-width:0}
@@ -384,7 +396,7 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .inp.erro{border-color:#d33;background:#fff2f2}
 .neg62{color:#b42318}.pos62{color:#a35c00}
 .cx69-recentes{padding:14px}.cx69-recentes ul{list-style:none;margin:0;padding:0}
-.cx69-recentes li{display:grid;grid-template-columns:90px 1fr 1fr 22px 22px;gap:8px;padding:6px 0;border-top:1px solid var(--line-soft);font-size:12.5px;align-items:center}
+.cx69-recentes li{display:flex;flex-wrap:wrap;gap:6px 12px;padding:7px 0;border-top:1px solid var(--line-soft);font-size:12.5px;align-items:center}
 .cx69-recentes li:first-child{border-top:0}
 @media (max-width:820px){.cx69-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.cx69-recentes li{grid-template-columns:78px 1fr 1fr 18px 18px}}
 
@@ -545,9 +557,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "30/11/2026 - V81_SEMANA_DOM_SAB";
+const FINI_BUILD = "01/12/2026 - V82_LOJA_DESPERDICIO_CAIXA";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "30/11/2026 · V81_SEMANA_DOM_SAB";
+const APP_VERSION = "01/12/2026 · V82_LOJA_DESPERDICIO_CAIXA";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -864,6 +876,14 @@ function useFireDoc(col, id, init, opcoes) {
         const timer = setTimeout(() => { save(data); }, 900);
         return () => clearTimeout(timer);
     }, [dirty, JSON.stringify(data), col, id]);
+    // V82: ao sair da tela (trocar de aba) ou fechar a página antes dos 0,9 s, grava na hora — antes a última mudança se perdia.
+    const pendenteRef = useRef(null);
+    useEffect(() => { pendenteRef.current = dirty ? { data, save } : null; });
+    useEffect(() => {
+        const gravarJa = () => { const p = pendenteRef.current; if (p) { pendenteRef.current = null; p.save(p.data); } };
+        window.addEventListener("pagehide", gravarJa);
+        return () => { window.removeEventListener("pagehide", gravarJa); gravarJa(); };
+    }, [col, id]);
     useEffect(() => {
         const aoOnline = () => { if (status === "offline") setStatus("load"); processarFilaOffline().then(() => reload()); };
         window.addEventListener("online", aoOnline);
@@ -1163,7 +1183,23 @@ function normalizarEscalaDia(raw, especial, funcs) {
         const def = base.slots[i] || base.slots[base.slots.length - 1] || { hora: "", nome: "" };
         return { hora: anterior.hora || def.hora, nome: anterior.nome !== undefined ? anterior.nome : def.nome, ...(anterior.fim ? { fim: anterior.fim } : {}) };
     });
-    return { folga, slots, tipoFolga: raw && raw.tipoFolga || "", feriadoOrigem: raw && raw.feriadoOrigem || "" };
+    return { folga, slots, tipoFolga: raw && raw.tipoFolga || "", feriadoOrigem: raw && raw.feriadoOrigem || "", ...(raw && Array.isArray(raw.alteracoes) && raw.alteracoes.length ? { alteracoes: raw.alteracoes } : {}) };
+}
+// V82: mudança feita na escala pelo aparelho da loja (sem modo admin) pede o nome de quem alterou e deixa o dia em vermelho até o admin dar "visto".
+function resumoDiaEscala82(d) {
+    if (!d) return "vazio";
+    const sl = (d.slots || []).filter(x => x && x.nome).map(x => `${x.hora}${x.fim ? "–" + x.fim : ""} ${x.nome}`).join(", ");
+    return `Folga: ${d.folga || "ninguém"}${sl ? " · " + sl : ""}`;
+}
+function alteracoesPendentes82(esc) { return (esc && esc.alteracoes || []).filter(a => a && !a.visto); }
+function QuemAlterou82({ nomes, onEscolher, onCancelar }) {
+    const [outro, setOutro] = useState("");
+    return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onCancelar(); } }, h25("div", { className: "mbox esc82-quem", role: "dialog", "aria-label": "Quem está alterando a escala" },
+        h25("h2", null, "Quem está alterando a escala?"),
+        h25("div", { className: "pmini" }, "Toda mudança feita pela loja fica registrada com o seu nome e o dia fica em vermelho até o Marcelo conferir."),
+        h25("div", { className: "esc82-nomes" }, nomes.map(n => h25("button", { key: n, className: "btn ghost", onClick: () => onEscolher(n) }, n))),
+        h25("div", { className: "esc82-outro" }, h25("input", { className: "inp", placeholder: "Outro nome", value: outro, onChange: e => setOutro(e.target.value) }), h25("button", { className: "btn primary sm", disabled: !outro.trim(), onClick: () => onEscolher(outro.trim()) }, "Usar")),
+        h25("div", { className: "ma" }, h25("button", { className: "btn ghost", onClick: onCancelar }, "Cancelar a mudança"))));
 }
 function conflitosEscalaDia(esc) {
     const nomes = esc.slots.map(s => s.nome).filter(Boolean);
@@ -1922,6 +1958,7 @@ function PainelConferencia76({ ano, mes, nomes, especialFn, diasAtual, onSugerir
         return conferirEscala76(letras, nomes, isoDia(ano, mes, 1), isoDia(ano, mes, diMes(ano, mes)));
     }, [ano, mes, JSON.stringify(diasAtual), JSON.stringify(docAnt.data.dias || {}), JSON.stringify(docProx.data.dias || {}), nomes.join("|")]);
     const total = semanas.reduce((t, x) => t + x.avisos.length, 0), comAviso = semanas.filter(x => x.avisos.length).length;
+    const alterados82 = Object.keys(diasAtual || {}).filter(dd => alteracoesPendentes82(diasAtual[dd]).length).sort();
     const ddmm = iso => `${iso.slice(8)}/${iso.slice(5, 7)}`;
     return h25("div", { className: `esc76-painel${total ? " alerta" : ""}` },
         h25("div", { className: "esc76-barra" },
@@ -1929,6 +1966,7 @@ function PainelConferencia76({ ano, mes, nomes, especialFn, diasAtual, onSugerir
                 h25("b", null, "🔎 Conferência da escala"),
                 h25("span", null, !carregado ? "conferindo…" : total ? `${total} aviso${total > 1 ? "s" : ""} em ${comAviso} semana${comAviso > 1 ? "s" : ""}` : "tudo certo"),
                 h25("span", { className: "esc76-seta" }, aberto ? "▴" : "▾")),
+            alterados82.length > 0 && h25("span", { className: "esc82-aviso", title: "Dias em vermelho no calendário: passe o mouse para ver quem mudou e o quê" }, `✎ ${alterados82.length} dia${alterados82.length > 1 ? "s" : ""} alterado${alterados82.length > 1 ? "s" : ""} pela loja (${alterados82.map(Number).join(", ")})`),
             `${keyMes(ano, mes)}-31` >= INICIO_5X2 && h25("button", { className: "btn ghost sm", onClick: onSugerir }, "✨ Ver sugestão 5x2"),
             h25("button", { className: "btn ghost sm", onClick: onSair, title: "Esconder a conferência neste aparelho (para usar na loja)" }, "Sair do admin")),
         aberto && h25(React.Fragment, null,
@@ -2001,7 +2039,20 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
         const temNomes = salvo.folga || salvo.slots.some(s => s.nome);
         return temNomes ? salvo : recuperarDoPonto(dd, date, iso);
     };
-    const setDia = (dd, next) => doc.updateAndSave(d => ({ dias: aplicarCompensacao75({ ...d.dias, [dd]: next }, ano, mes) }));
+    const gravarDia82 = (dd, next, por) => doc.updateAndSave(d => {
+        let novo = next;
+        if (por) {
+            const ant = d.dias && d.dias[dd], antes = resumoDiaEscala82(ant), depois = resumoDiaEscala82(next);
+            if (antes !== depois) novo = { ...next, alteracoes: [...((ant && ant.alteracoes) || next.alteracoes || []), { por, em: new Date().toISOString(), antes, depois }].slice(-10) };
+        }
+        return { dias: aplicarCompensacao75({ ...d.dias, [dd]: novo }, ano, mes) };
+    });
+    const setDia = (dd, next) => {
+        if (admin78) return gravarDia82(dd, next, "");
+        if (!quem82) { setPendente82({ dd, next }); return; }
+        gravarDia82(dd, next, quem82);
+    };
+    const vistoDia82 = dd => doc.updateAndSave(d => { const dia = d.dias && d.dias[dd]; if (!dia || !Array.isArray(dia.alteracoes)) return {}; return { dias: { ...d.dias, [dd]: { ...dia, alteracoes: dia.alteracoes.map(a => ({ ...a, visto: true })) } } }; });
     const updateFolga = (dd, date, iso, nome) => setDia(dd, { ...getEscala(dd, date, iso), folga: nome, tipoFolga: nome ? "manual" : "", feriadoOrigem: "" });
     const updateSlot = (dd, date, iso, idx, slot) => {
         const base = getEscala(dd, date, iso), anterior = base.slots[idx] || {}, slots = [...base.slots];
@@ -2054,6 +2105,7 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
             alert("Não foi possível limpar todos os meses. Verifique a conexão e as permissões do Firebase.");
         }
     };
+    const [quem82, setQuem82] = useState(""), [pendente82, setPendente82] = useState(null);
     const [previa74, setPrevia74] = useState(null), [admin78, setAdmin78] = useState(adminAparelho78), [pedirSenha78, setPedirSenha78] = useState(() => !adminAparelho78() && /[?&]admin=1/.test(location.search));
     const toquesAdmin78 = useRef([]); // V80: 3 toques no título "Escala de Trabalho" pedem a senha administrativa (a loja não vê botão)
     const sugerirEscalaMes = async () => {
@@ -2171,6 +2223,7 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
             React.createElement("div", { className: "tt" },
                 React.createElement("span", null, "Alertas no m\u00EAs"),
                 React.createElement("b", { className: totalAlertas ? "hl" : "" }, totalAlertas))),
+        pendente82 && React.createElement(QuemAlterou82, { nomes: funcs.filter(f => f && f.nome).map(f => f.nome), onEscolher: nome => { setQuem82(nome); const p = pendente82; setPendente82(null); gravarDia82(p.dd, p.next, nome); }, onCancelar: () => setPendente82(null) }),
         pedirSenha78 && !admin78 && React.createElement(EntrarAdmin78, { onEntrar: () => { setAdmin78(true); setPedirSenha78(false); }, onFechar: () => setPedirSenha78(false) }),
         admin78 && React.createElement(PainelConferencia76, { ano, mes, nomes: funcs.filter(f => f && f.nome).map(f => f.nome), especialFn: (date, iso) => especial(date, iso), diasAtual: dias, onSugerir: sugerirEscalaMes, onSair: () => { marcarAdminAparelho78(false); setAdmin78(false); } }),
         React.createElement("div", { className: "egrid" },
@@ -2191,9 +2244,12 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
                     const repetida = esc.slots.filter(x => x.nome && x.nome === s.nome).length > 1;
                     return repetida ? `${s.nome} aparece mais de uma vez no dia` : null;
                 };
-                return (React.createElement("div", { className: "ecell" + (c.iso === HOJE ? " today" : "") + (avisos.length ? " warn" : ""), key: idx, title: avisos.join(" · ") },
+                const alt82 = alteracoesPendentes82(esc), dicaAlt82 = alt82.map(a => `Alterado por ${a.por} em ${new Date(a.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}\nAntes: ${a.antes}\nDepois: ${a.depois}`).join("\n\n");
+                return (React.createElement("div", { className: "ecell" + (c.iso === HOJE ? " today" : "") + (avisos.length ? " warn" : "") + (alt82.length ? " esc82-alterado" : ""), key: idx, title: [avisos.join(" · "), dicaAlt82].filter(Boolean).join("\n\n") },
                     React.createElement("div", { className: "dnum" },
-                        React.createElement("span", null, c.date.getDate()),
+                        React.createElement("span", { className: alt82.length ? "esc82-num" : "" }, c.date.getDate()),
+                        alt82.length > 0 && React.createElement("span", { className: "esc82-quem-tag", title: dicaAlt82 }, `✎ ${[...new Set(alt82.map(a => a.por))].join(", ")}`),
+                        alt82.length > 0 && admin78 && React.createElement("button", { className: "esc82-visto", onClick: () => vistoDia82(dd), title: "Já conferi esta mudança" }, "✓ visto"),
                         React.createElement("span", { className: "ebadges" },
                             avisos.length > 0 && React.createElement("span", { className: "badge warn" }, "ajustar"),
                             React.createElement("span", { className: "badge" + (isFer ? "" : " off"), onClick: () => toggleFer(c.iso), title: isFer ? nomeFeriado(c.iso) : "Marcar feriado local" }, isFer ? "feriado" : "?"))),
@@ -3406,36 +3462,80 @@ function ConsultarV26({ itens, balas, onCorrigir }) {
         modo === "uma" ? h25(ComparativoV25, { itens, balas, onCorrigir }) : h25(AnaliseSemanalV62, { itens, balas, onCorrigir }));
 }
 
-function DesperdicioV25() {
-    const [ano, setAno] = useState(hjD.getFullYear()), [mes, setMes] = useState(hjD.getMonth());
-    const doc = useFireDoc("fini_desperdicio", keyMes(ano, mes), { entradas: [] });
+// V82: registro de perda num formulário — hora automática (registradoEm), produto, quantidade, motivo e responsável obrigatórios,
+// um dia ou vários dias (data → dataFim, dentro do mês). Depois de registrada a linha não é editada pela loja; só o aparelho do admin exclui.
+function faltasDesperdicio82(e) {
+    const f = [];
+    if (!String(e.produto || "").trim()) f.push("produto");
+    if (!(num(e.quantidade) > 0)) f.push("quantidade");
+    if (!String(e.motivo || "").trim()) f.push("motivo");
+    if (!String(e.responsavel || "").trim()) f.push("responsável");
+    return f;
+}
+function diasPeriodo82(e) { if (!e.dataFim || e.dataFim <= e.data) return 1; return Math.round((new Date(e.dataFim + "T12:00") - new Date(e.data + "T12:00")) / 864e5) + 1; }
+function RegistrarPerda82({ ano, mes, produtos, nomes, onRegistrar, onFechar }) {
+    const ini = isoDia(ano, mes, 1), fim = isoDia(ano, mes, diMes(ano, mes)), hojeNoMes = HOJE >= ini && HOJE <= fim ? HOJE : fim;
+    const [f, setF] = useState({ periodo: "dia", data: hojeNoMes, dataFim: hojeNoMes, produto: "", quantidade: "", unidade: "KG", motivo: "", responsavel: "", obs: "" });
+    const set = (k, v) => setF(x => ({ ...x, [k]: v }));
+    useEffect(() => { const t = e => { if (e.key === "Escape") onFechar(); }; window.addEventListener("keydown", t); return () => window.removeEventListener("keydown", t); }, []);
+    const varios = f.periodo === "varios", faltas = faltasDesperdicio82(f);
+    if (varios && !(f.dataFim > f.data)) faltas.push("até que dia (depois do primeiro)");
+    const registrar = () => { if (faltas.length) return; onRegistrar({ data: f.data, ...(varios ? { dataFim: f.dataFim } : {}), produto: f.produto.trim(), quantidade: f.quantidade, unidade: f.unidade, motivo: f.motivo, responsavel: f.responsavel, ...(f.obs.trim() ? { obs: f.obs.trim() } : {}), registradoEm: new Date().toISOString(), aparelho: adminAparelho78() ? "admin" : "loja" }); };
+    return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onFechar(); } }, h25("div", { className: "mbox desp82-form", role: "dialog", "aria-label": "Registrar perda" },
+        h25("h2", null, "Registrar perda"),
+        h25("div", { className: "pmini" }, `A hora do registro entra sozinha (${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}). Depois de registrada, só o Marcelo pode excluir.`),
+        h25("div", { className: "view-switch desp82-periodo", role: "group", "aria-label": "Período da perda" },
+            h25("button", { className: !varios ? "on" : "", onClick: () => set("periodo", "dia") }, "Um dia"),
+            h25("button", { className: varios ? "on" : "", onClick: () => set("periodo", "varios") }, "Vários dias")),
+        h25("div", { className: "desp82-grade" },
+            h25("label", null, varios ? "De" : "Dia", h25("input", { className: "inp", type: "date", min: ini, max: fim, value: f.data, onChange: e => set("data", e.target.value) })),
+            varios && h25("label", null, "Até", h25("input", { className: "inp", type: "date", min: ini, max: fim, value: f.dataFim, onChange: e => set("dataFim", e.target.value) })),
+            h25("label", { className: "desp82-larga" }, "Produto *", h25("input", { className: "inp", list: "desp82-produtos", placeholder: "Escolha ou digite o produto", value: f.produto, onChange: e => set("produto", e.target.value) }),
+                h25("datalist", { id: "desp82-produtos" }, produtos.map(n => h25("option", { key: n, value: n })))),
+            h25("label", null, "Quantidade *", h25("input", { className: "inp num", inputMode: "decimal", placeholder: "0", value: f.quantidade, onChange: e => set("quantidade", e.target.value) })),
+            h25("label", null, "Unidade", h25("select", { className: "inp", value: f.unidade, onChange: e => set("unidade", e.target.value) }, ["KG", "UN", "PCT"].map(x => h25("option", { key: x }, x)))),
+            h25("label", null, "Motivo *", h25("select", { className: "inp", value: f.motivo, onChange: e => set("motivo", e.target.value) }, h25("option", { value: "" }, "Escolha…"), MOTIVOS.map(x => h25("option", { key: x }, x)))),
+            h25("label", null, "Responsável *", h25("select", { className: "inp", value: f.responsavel, onChange: e => set("responsavel", e.target.value) }, h25("option", { value: "" }, "Escolha…"), nomes.map(x => h25("option", { key: x }, x)))),
+            h25("label", { className: "desp82-larga" }, "Observação", h25("input", { className: "inp", placeholder: "Opcional", value: f.obs, onChange: e => set("obs", e.target.value) }))),
+        faltas.length > 0 && h25("div", { className: "desp82-falta" }, `Falta preencher: ${faltas.join(", ")}`),
+        h25("div", { className: "ma" }, h25("button", { className: "btn ghost", onClick: onFechar }, "Cancelar"), h25("button", { className: "btn primary", disabled: faltas.length > 0, onClick: registrar }, "Registrar perda"))));
+}
+function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
+    const [ano, setAno] = useState(hjD.getFullYear()), [mes, setMes] = useState(hjD.getMonth()), [form, setForm] = useState(false);
+    const doc = useFireDoc("fini_desperdicio", keyMes(ano, mes), { entradas: [] }, { vivo: true });
+    const admin = adminAparelho78();
     const ents = doc.data.entradas || [];
-    const add = () => doc.update(d => ({ entradas: [...(d.entradas || []), { data: HOJE, produto: "", quantidade: "", unidade: "KG", motivo: MOTIVOS[0], responsavel: "" }] }));
-    const upd = (i, k, v) => doc.update(d => { const rows = [...(d.entradas || [])]; rows[i] = { ...rows[i], [k]: v }; return { entradas: rows }; });
-    const del = i => doc.update(d => ({ entradas: (d.entradas || []).filter((_, j) => i !== j) }));
+    const produtos = useMemo(() => ["Bala a granel (vários sabores)", ...[].concat(...(balas || []).map(c => c.itens || [])), ...(itens || [])], [itens, balas]);
+    const nomes = useMemo(() => listaFuncionarias(funcEsc).filter(f => f && f.nome).map(f => f.nome), [funcEsc]);
+    const registrar = e => { doc.updateAndSave(d => ({ entradas: [...(d.entradas || []), e] })); setForm(false); };
+    const del = i => { if (!admin) return; if (!confirm("Excluir este registro de perda?")) return; doc.updateAndSave(d => ({ entradas: (d.entradas || []).filter((_, j) => i !== j) })); };
     const totalKg = ents.filter(e => e.unidade === "KG").reduce((s, e) => s + num(e.quantidade), 0);
     const totalUn = ents.filter(e => e.unidade === "UN").reduce((s, e) => s + num(e.quantidade), 0);
     const totalValor = totalKg * PRECO_DESPERDICIO_KG;
+    const ordem = ents.map((e, i) => ({ e, i })).sort((a, b) => String(a.e.data || "").localeCompare(String(b.e.data || "")) || String(a.e.registradoEm || "").localeCompare(String(b.e.registradoEm || "")));
+    const ddmm = iso => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : "—";
     return h25(React.Fragment, null,
         h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Desperdício"), h25("div", { className: "hsub" }, "Somente perdas em kg geram valor; itens unitários ficam apenas em quantidade.")), h25(Status, { ...doc })),
         h25(ErrBox, { ...doc }),
-        h25("div", { className: "toolbar" }, h25(MonthNav, { ano, mes, setAno, setMes, dirty: doc.dirty }), h25("div", { className: "tl" }, h25("button", { className: "btn ghost", onClick: add }, "+ Registrar perda"), h25("button", { className: "btn primary", onClick: () => doc.save(), disabled: !doc.dirty || doc.status === "load" }, "Salvar mês"))),
+        h25("div", { className: "toolbar" }, h25(MonthNav, { ano, mes, setAno, setMes, dirty: doc.dirty }), h25("div", { className: "tl" }, h25("button", { className: "btn primary", onClick: () => setForm(true), disabled: doc.status === "load" }, "+ Registrar perda"))),
         h25("div", { className: "totbar" },
             h25("div", { className: "tt" }, h25("span", null, "Valor por kg"), h25("b", null, brl(PRECO_DESPERDICIO_KG))),
             h25("div", { className: "tt" }, h25("span", null, "Bala desperdiçada"), h25("div", { className: "waste-kpi" }, h25("b", { className: "hl" }, kgF(totalKg)), h25("small", null, `${totalUn.toLocaleString("pt-BR")} un`))),
             h25("div", { className: "tt" }, h25("span", null, "Custo do desperdício em kg"), h25("b", { className: "hl" }, brl(totalValor)))),
-        h25("div", { className: "panel table-wrap" }, h25("table", { style: { minWidth: 760 } },
-            h25("thead", null, h25("tr", null, h25("th", null, "Data"), h25("th", null, "Produto"), h25("th", null, "Quantidade"), h25("th", null, "Unidade"), h25("th", null, "Valor"), h25("th", null, "Motivo"), h25("th", null, "Responsável"), h25("th", null))),
-            h25("tbody", null, ents.map((e, i) => h25("tr", { key: i },
-                h25("td", null, h25("input", { type: "date", value: e.data || HOJE, onChange: ev => upd(i, "data", ev.target.value) })),
-                h25("td", null, h25("input", { value: e.produto || "", placeholder: "Produto", onChange: ev => upd(i, "produto", ev.target.value) })),
-                h25("td", null, h25("input", { className: "num", inputMode: "decimal", value: e.quantidade || "", placeholder: "0", onChange: ev => upd(i, "quantidade", ev.target.value) })),
-                h25("td", null, h25("select", { value: e.unidade || "KG", onChange: ev => upd(i, "unidade", ev.target.value) }, ["KG", "UN", "PCT"].map(x => h25("option", { key: x }, x)))),
-                h25("td", { className: "num" }, e.unidade === "KG" ? brl(num(e.quantidade) * PRECO_DESPERDICIO_KG) : "—"),
-                h25("td", null, h25("select", { value: e.motivo || MOTIVOS[0], onChange: ev => upd(i, "motivo", ev.target.value) }, MOTIVOS.map(x => h25("option", { key: x }, x)))),
-                h25("td", null, h25("input", { value: e.responsavel || "", onChange: ev => upd(i, "responsavel", ev.target.value) })),
-                h25("td", null, h25("button", { className: "rm", onClick: () => del(i), title: "Excluir linha" }, "×")))),
-                !ents.length && h25("tr", null, h25("td", { colSpan: 8, style: { textAlign: "center", padding: 22 } }, "Nenhuma perda registrada."))))));
+        h25("div", { className: "panel table-wrap" }, h25("table", { className: "desp82-tabela" },
+            h25("thead", null, h25("tr", null, h25("th", null, "Dia"), h25("th", null, "Registrado"), h25("th", null, "Produto"), h25("th", { className: "num" }, "Qtd."), h25("th", { className: "num" }, "Valor"), h25("th", null, "Motivo"), h25("th", null, "Responsável"), admin && h25("th", null))),
+            h25("tbody", null, ordem.map(({ e, i }) => { const falta = faltasDesperdicio82(e), nd = diasPeriodo82(e);
+                return h25("tr", { key: i, className: falta.length ? "pfalta79" : "", title: falta.length ? `Faltou: ${falta.join(", ")}` : e.obs || undefined },
+                    h25("td", { className: "desp82-dia" }, nd > 1 ? h25(React.Fragment, null, h25("b", null, `${ddmm(e.data)}–${ddmm(e.dataFim)}`), h25("div", { className: "pmini" }, `${nd} dias`)) : ddmm(e.data)),
+                    h25("td", { className: "desp82-hora" }, e.registradoEm ? new Date(e.registradoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"),
+                    h25("td", null, e.produto || h25("span", { className: "pfalta79-tag" }, "sem produto"), e.obs && h25("div", { className: "pmini" }, e.obs)),
+                    h25("td", { className: "num" }, `${e.quantidade || "—"} ${e.unidade || ""}`),
+                    h25("td", { className: "num" }, e.unidade === "KG" ? brl(num(e.quantidade) * PRECO_DESPERDICIO_KG) : "—"),
+                    h25("td", null, e.motivo || "—"),
+                    h25("td", null, e.responsavel || h25("span", { className: "pfalta79-tag" }, "sem responsável")),
+                    admin && h25("td", null, h25("button", { className: "rm", onClick: () => del(i), title: "Excluir registro (só admin)" }, "×"))); }),
+                !ents.length && h25("tr", null, h25("td", { colSpan: admin ? 8 : 7, className: "desp82-vazio" }, "Nenhuma perda registrada."))))),
+        form && h25(RegistrarPerda82, { ano, mes, produtos, nomes, onRegistrar: registrar, onFechar: () => setForm(false) }));
 }
 
 function normalizaCabecalhoVendas(v) {
@@ -4213,13 +4313,31 @@ async function prepararFotoNF62(arquivo, corte = 0) {
     for (let i = 0; i < d.length; i += 4) { const v = Math.max(0, Math.min(255, ((d[i] - min) * 255 / faixa) * 1.4 - 40)); d[i] = d[i + 1] = d[i + 2] = v; }
     ctx.putImageData(px, 0, 0); return c;
 }
+// V82: foto com sombra (cupom de caixa): divide cada ponto pelo fundo local (papel) e estica o contraste — a sombra da mão some.
+async function prepararFotoSombra82(arquivo, largura = 2000) {
+    const img = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
+    const W = largura, H = Math.round(img.height * W / img.width);
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, W, H);
+    const fundoC = document.createElement("canvas"); fundoC.width = W; fundoC.height = H; const fc = fundoC.getContext("2d");
+    if ("filter" in fc) { fc.filter = `blur(${Math.round(W / 60)}px)`; fc.drawImage(c, 0, 0); fc.filter = "none"; }
+    if (!("filter" in fc) || fc.getImageData(W >> 1, H >> 1, 1, 1).data[3] === 0) { // sem filtro de desfoque (iPhone antigo): reduz e amplia
+        const p = Math.max(8, Math.round(W / 48)), peq = document.createElement("canvas"); peq.width = Math.max(1, Math.round(W / p)); peq.height = Math.max(1, Math.round(H / p));
+        const pc = peq.getContext("2d"); pc.imageSmoothingEnabled = true; pc.drawImage(c, 0, 0, peq.width, peq.height); fc.imageSmoothingEnabled = true; fc.imageSmoothingQuality = "high"; fc.drawImage(peq, 0, 0, W, H);
+    }
+    const px = ctx.getImageData(0, 0, W, H), d = px.data, f = fc.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < d.length; i += 4) {
+        const g = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114, b = Math.max(1, f[i] * 0.299 + f[i + 1] * 0.587 + f[i + 2] * 0.114);
+        const v = Math.max(0, Math.min(255, (g / b - 0.55) / 0.4 * 255)); d[i] = d[i + 1] = d[i + 2] = v;
+    }
+    ctx.putImageData(px, 0, 0); return c;
+}
 async function lerFotosNF62(arquivos, aoProgredir, corte = 0) {
     const T = await carregarTesseract62();
     const w = await T.createWorker("eng", 1, { logger: m => { if (m.status === "recognizing text" && aoProgredir) aoProgredir(m.progress); } });
     try {
         await w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
         let texto = "";
-        for (const a of arquivos) { const c = await prepararFotoNF62(a, corte); const { data } = await w.recognize(c); texto += "\n" + data.text; }
+        for (const a of arquivos) { const c = corte && typeof corte === "object" ? await prepararFotoSombra82(a, corte.largura) : await prepararFotoNF62(a, corte); const { data } = await w.recognize(c); texto += "\n" + data.text; }
         return texto;
     } finally { await w.terminate(); }
 }
@@ -4238,14 +4356,16 @@ function lerFechamentoCaixa69(texto) {
     for (const l of linhas) {
         const semEsp = l.replace(/\s/g, "");
         const d = l.match(/(\d{2})\/(\d{2})\/(20\d{2})/);
-        if (d && /REDU|FECHA/.test(l)) r.data = `${d[3]}-${d[2]}-${d[1]}`;
-        else if (d && !r.data && /ABERT/.test(l)) r.data = `${d[3]}-${d[2]}-${d[1]}`;
+        // V82: o leitor às vezes erra o ano (ex.: 2006): fica o ano de hoje, ou o anterior se o mês ainda não chegou
+        const dataCupom = d && Number(d[2]) >= 1 && Number(d[2]) <= 12 && Number(d[1]) >= 1 && Number(d[1]) <= 31 ? (() => { const y = hjD.getFullYear(), m = Number(d[2]); const ano = m > hjD.getMonth() + 1 ? y - 1 : y; return `${ano}-${d[2]}-${d[1]}`; })() : "";
+        if (dataCupom && /REDU|FECHA|PEDU|EDUC/.test(l)) { r.data = dataCupom; r.dataReducao = dataCupom; }
+        else if (dataCupom && /ABERT|BERTU|ABER|BECTU|BERT/.test(l)) { r.dataAbertura = r.dataAbertura || dataCupom; if (!r.data) r.data = dataCupom; }
         if (/CONTAGEM|NUMERAR/.test(l)) naContagem = true;
-        if (/FUNDO/.test(l) && r.fundoInicial === null) r.fundoInicial = ultimo(l);
-        else if (/FATURAMENTO|BRUTO/.test(l) && !/TOTAL\s*BRUTO/.test(l)) r.vendaBruta = ultimo(l) ?? r.vendaBruta;
-        else if (/BALCAO/.test(l) && r.vendaBruta === null) r.vendaBruta = ultimo(l);
-        else if (/SUPR|SUBR|PRIMENT/.test(l) && /\(\+\)|\+/.test(l) && r.suprimento === null) r.suprimento = ultimo(l);
-        else if (/SANG|SAN6/.test(l) && /\(-\)|^\W*-/.test(l) && r.sangria === null) r.sangria = ultimo(l);
+        if (/FUNDO|UNDO\s*IN/.test(l) && r.fundoInicial === null) r.fundoInicial = ultimo(l);
+        else if (/FATURAM|ATURAM|BRUTO|\bBURE/.test(l) && !/TOTAL\s*BRUTO/.test(l)) r.vendaBruta = ultimo(l) ?? r.vendaBruta;
+        else if (/BALCAO|VENDA\s*B[AE]L/.test(l) && r.vendaBruta === null) r.vendaBruta = ultimo(l);
+        else if (/SUPR|SUBR|PRIMENT|UPRIM/.test(l) && /\(\+\)|\+|\(T\)|CT\)/.test(l) && r.suprimento === null) r.suprimento = ultimo(l) ?? (/U[NM]O|0,?0|00/.test(l.split(/[:.]{2,}|:/).pop() || "") ? 0 : null);
+        else if (/\(-\)|^\W*[-~]\W/.test(l) && !/CLIEN|DESC|DIFER|BESCON|VEND/.test(l) && /SANG|SAN6|ANGR|NGRI|ARIA|ANAR/.test(l) && r.sangria === null) r.sangria = ultimo(l);
         else if (/OPERAC|PERACI/.test(l) && /RES/.test(l)) r.resultado = ultimo(l);
         else if (/TROCO/.test(l)) r.troco = ultimo(l);
         else if (/TC.{0,3}TOTAL|TOTAL\s*CUPOM/.test(l) && !/TICKET|MEDIO/.test(l)) { const m = l.match(/(\d{1,4})\s*$/); if (m) r.tc = Number(m[1]); }
@@ -4279,7 +4399,7 @@ async function fotoCompacta69(arquivo) {
     return c.toDataURL("image/jpeg", 0.62);
 }
 const CAMPOS_CAIXA69 = [["vendaBruta", "Venda bruta"], ["suprimento", "(+) Suprimento"], ["sangria", "(−) Sangria"], ["fundoInicial", "Fundo inicial"]];
-function formVazioCaixa69(data) { return { data: data || HOJE, vendaBruta: "", suprimento: "", sangria: "", fundoInicial: "", tc: "", manual: Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, ""])), lidoSistema: null, lidoResultado: null, fotos: [], lido: false }; }
+function formVazioCaixa69(data) { return { data: data || "", vendaBruta: "", suprimento: "", sangria: "", fundoInicial: "", tc: "", manual: Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, ""])), lidoSistema: null, lidoResultado: null, fotos: [], lido: false }; }
 // O "Sistema" de cada forma (e o resultado operacional) só vem da foto e fica escondido: elas digitam só o que contaram (Manual).
 // O sistema só é guardado quando as contas do cupom fecham (soma das formas = venda + suprimento − sangria), para não acusar diferença por erro de leitura.
 function sistemaConfiavel69(lidoSistema, venda, supr, sang) {
@@ -4288,6 +4408,22 @@ function sistemaConfiavel69(lidoSistema, venda, supr, sang) {
     if (vals.some(v => v === null || v === undefined || Number.isNaN(v))) return null;
     const soma = vals.reduce((s, v) => s + v, 0);
     return Math.abs(soma - ((venda || 0) + (supr || 0) - (sang || 0))) <= 0.02 ? lidoSistema : null;
+}
+function VerFechamento82({ r, admin, onFechar, onCorrigir, onExcluir }) {
+    const [fotos, setFotos] = useState([]);
+    useEffect(() => { (async () => { const out = []; for (const id of r.fotos || []) { try { const f = await db.collection("fini_fechamentos_caixa_fotos").doc(id).get(); if (f.exists && f.data().imagem) out.push(f.data().imagem); } catch (e) { } } setFotos(out); })(); }, [r.id]);
+    useEffect(() => { const t = e => { if (e.key === "Escape") onFechar(); }; window.addEventListener("keydown", t); return () => window.removeEventListener("keydown", t); }, []);
+    const linha = (rot, v) => h25("div", { className: "cx82-linha" }, h25("span", null, rot), h25("b", { className: "num" }, v));
+    return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onFechar(); } }, h25("div", { className: "mbox cx82-ver", role: "dialog", "aria-label": "Fechamento enviado" },
+        h25("h2", null, `Fechamento de ${fmtD(r.id)}`),
+        r.atualizadoEm && h25("div", { className: "pmini" }, `Enviado em ${new Date(r.atualizadoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`),
+        h25("div", { className: "cx82-dados" },
+            linha("Venda bruta", brl(r.vendaBruta)), linha("Suprimento", brl(r.suprimento || 0)), linha("Sangria", brl(r.sangria || 0)), linha("Fundo inicial", r.fundoInicial === null || r.fundoInicial === undefined ? "—" : brl(r.fundoInicial)), linha("TC", `${r.tc || 0} cupons`),
+            FORMAS_CAIXA69.map(([k, rot]) => h25(React.Fragment, { key: k }, linha(`${rot} contado`, brl(((r.formas || {})[k] || {}).manual || 0)))),
+            linha("Total contado", brl(r.totalContado ?? FORMAS_CAIXA69.reduce((t, [k]) => t + (Number(((r.formas || {})[k] || {}).manual) || 0), 0))),
+            admin && linha("Diferença (contado − sistema)", brl(r.diferenca || 0))),
+        fotos.length > 0 && h25("div", { className: "cx69-fotos" }, fotos.map((f, i) => h25("a", { key: i, href: f, target: "_blank", rel: "noopener" }, h25("img", { src: f, alt: `Foto ${i + 1} do cupom` })))),
+        h25("div", { className: "ma" }, admin && h25("button", { className: "btn ghost cx82-excluir", onClick: onExcluir }, "Excluir"), h25("button", { className: "btn ghost", onClick: onCorrigir }, "Corrigir"), h25("button", { className: "btn primary", onClick: onFechar }, "Fechar"))));
 }
 function FechamentoCaixaV69({ simples }) {
     const [form, setForm] = useState(null), [lendo, setLendo] = useState(""), [salvando, setSalvando] = useState(false), [recentes, setRecentes] = useState([]);
@@ -4302,14 +4438,26 @@ function FechamentoCaixaV69({ simples }) {
             let lido = null;
             try {
                 // 1ª leitura só no meio da foto (onde costuma estar o cupom), 2ª na foto inteira; vale o que a 1ª achou.
-                const a = lerFechamentoCaixa69(await lerFotosNF62(arquivos, p => setLendo(`Lendo o cupom… ${Math.round(p * 50)}%`), 0.2));
-                const b = lerFechamentoCaixa69(await lerFotosNF62(arquivos, p => setLendo(`Lendo o cupom… ${50 + Math.round(p * 50)}%`), 0));
-                lido = { ...b, ...Object.fromEntries(Object.entries(a).filter(([k, v]) => k !== "formas" && v !== null && v !== "")), formas: { ...b.formas, ...a.formas } };
-                // Entre as duas leituras, escolhe a combinação em que venda + suprimento − sangria = resultado.
-                const opc = k => [...new Set([a[k], b[k]].filter(v => v !== null && v !== undefined))], vs = opc("vendaBruta"), su = opc("suprimento").concat(opc("suprimento").length ? [] : [0]), sa = opc("sangria").concat(opc("sangria").length ? [] : [0]), re = opc("resultado");
-                for (const v of vs) for (const s1 of su) for (const s2 of sa) for (const r of re) if (Math.abs(v + s1 - s2 - r) < 0.02) Object.assign(lido, { vendaBruta: v, suprimento: s1, sangria: s2, resultado: r });
+                // V82: 3 leituras — 2 com a sombra tirada (larguras diferentes) e 1 no meio da foto; a 1ª que achou cada campo vale,
+                // e entre todas escolhe a combinação em que venda + suprimento − sangria = resultado.
+                const passes = [{ sombra: true, largura: 2000 }, { sombra: true, largura: 2600 }, 0.2], leituras = [];
+                for (let i = 0; i < passes.length; i++) leituras.push(lerFechamentoCaixa69(await lerFotosNF62(arquivos, p => setLendo(`Lendo o cupom… ${Math.round((i + p) * 100 / passes.length)}%`), passes[i])));
+                lido = { formas: {} };
+                // data: só vale sozinha quando abertura e redução (de qualquer leitura) dão o mesmo dia; senão vira só uma dica
+                const datasLidas = leituras.flatMap(r => [r.dataAbertura, r.dataReducao]).filter(Boolean), contagemDatas = {};
+                datasLidas.forEach(d => { contagemDatas[d] = (contagemDatas[d] || 0) + 1; });
+                const maisVista = Object.entries(contagemDatas).sort((x, y) => y[1] - x[1])[0];
+                lido.dataProvavel = maisVista ? maisVista[0] : "";
+                lido.dataSegura = !!(maisVista && maisVista[1] >= 2 && leituras.some(r => r.dataAbertura === maisVista[0]) && leituras.some(r => r.dataReducao === maisVista[0]));
+                ["vendaBruta", "suprimento", "sangria", "resultado", "fundoInicial", "troco", "tc"].forEach(k => { const x = leituras.find(r => r[k] !== null && r[k] !== undefined && r[k] !== ""); lido[k] = x ? x[k] : (k === "data" ? "" : null); });
+                FORMAS_CAIXA69.forEach(([k]) => { const x = leituras.find(r => r.formas[k] && r.formas[k].manual !== null) || leituras.find(r => r.formas[k]); if (x) lido.formas[k] = x.formas[k]; });
+                const opc = k => [...new Set(leituras.map(r => r[k]).filter(v => v !== null && v !== undefined))], vs = opc("vendaBruta"), su = opc("suprimento").concat([0]), sa = opc("sangria").concat(opc("sangria").length ? [] : [0]), re = opc("resultado");
+                let achou = false;
+                for (const v of vs) for (const s1 of su) for (const s2 of sa) for (const r of re) if (!achou && Math.abs(v + s1 - s2 - r) < 0.02) { Object.assign(lido, { vendaBruta: v, suprimento: s1, sangria: s2, resultado: r }); achou = true; }
+                lido.contasFecharam = achou;
             } catch (e) { console.warn("Leitura do cupom falhou", e); }
-            const dataLida = lido && lido.data && lido.data <= HOJE && diasEntre62(lido.data, HOJE) <= 7 ? lido.data : HOJE;
+            const valida = d => d && d <= HOJE && diasEntre62(d, HOJE) <= 31;
+            const dataLida = lido && lido.dataSegura && valida(lido.dataProvavel) ? lido.dataProvavel : ""; // V82: sem certeza, a funcionária escolhe (nunca cai em "hoje" sozinho)
             const base = formVazioCaixa69(dataLida);
             if (lido) {
                 ["vendaBruta", "suprimento", "sangria", "fundoInicial"].forEach(k => { if (lido[k] !== null) base[k] = fmtCaixa69(lido[k]); });
@@ -4317,11 +4465,37 @@ function FechamentoCaixaV69({ simples }) {
                 // Manual vem preenchido da foto; o sistema fica guardado à parte, sem aparecer.
                 FORMAS_CAIXA69.forEach(([k]) => { const f = lido.formas[k]; if (f && f.manual !== null && f.manual !== undefined) base.manual[k] = fmtCaixa69(f.manual); });
                 base.lidoSistema = Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, lido.formas[k] ? lido.formas[k].sistema : null]));
-                base.lidoResultado = lido.resultado; base.lido = true;
+                base.lidoResultado = lido.resultado; base.lido = true; base.lidoIncerto = !lido.contasFecharam;
             }
+            if (!dataLida && lido && valida(lido.dataProvavel)) base.dataDica = lido.dataProvavel;
             setForm({ ...base, fotos });
         } catch (e) { alert(`Não foi possível abrir a foto. ${e.message || ""}`); }
         finally { setLendo(""); if (fotoRef.current) fotoRef.current.value = ""; }
+    };
+    // V82: ver, corrigir (abre de novo no formulário) e excluir (só no aparelho do admin) os fechamentos enviados
+    const admin = adminAparelho78(), [verRec, setVerRec] = useState(null);
+    const abrirParaCorrigir = async r => {
+        const fotos = [];
+        for (const id of r.fotos || []) { try { const f = await db.collection("fini_fechamentos_caixa_fotos").doc(id).get(); if (f.exists && f.data().imagem) fotos.push(f.data().imagem); } catch (e) { console.warn(e); } }
+        const base = formVazioCaixa69(r.id);
+        ["vendaBruta", "suprimento", "sangria", "fundoInicial"].forEach(k => { if (r[k] !== null && r[k] !== undefined) base[k] = fmtCaixa69(r[k]); });
+        base.tc = r.tc ? String(r.tc) : "";
+        FORMAS_CAIXA69.forEach(([k]) => { const f = (r.formas || {})[k]; if (f && f.manual !== null && f.manual !== undefined) base.manual[k] = fmtCaixa69(f.manual); });
+        base.lidoSistema = Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, (r.formas || {})[k] ? r.formas[k].sistema : null]));
+        base.lidoResultado = r.resultadoLido ?? null; base.origemId = r.id; base.fotoIds = r.fotos || [];
+        setVerRec(null); setForm({ ...base, fotos });
+    };
+    const excluirFechamento82 = async (r, silencioso) => {
+        if (!silencioso && !confirm(`Excluir o fechamento de ${fmtD(r.id)}? A venda desse dia em Vendas Diárias também sai (se veio do fechamento).`)) return false;
+        const [ano, mes, dia] = r.id.split("-"), periodo = `${ano}-${mes}`;
+        try {
+            await db.collection("fini_auditoria").add({ acao: "EXCLUIR_FECHAMENTO_CAIXA", colecao: "fini_fechamentos_caixa", documento: r.id, dados: JSON.stringify(r), criadoEm: new Date().toISOString(), usuario: admin ? "ADMIN" : "LOJA" });
+            await db.collection("fini_fechamentos_caixa").doc(r.id).delete();
+            const vd = await db.collection("fini_vendas_diarias").doc(periodo).get(), dv = ((vd.exists && vd.data().dias) || {})[dia];
+            if (dv && dv.origem === "fechamento") await db.collection("fini_vendas_diarias").doc(periodo).update({ [`dias.${dia}`]: firebase.firestore.FieldValue.delete() });
+            if (!silencioso) { setVerRec(null); await carregar(); }
+            return true;
+        } catch (e) { alert(`Não foi possível excluir. ${e.message || ""}`); return false; }
     };
     const v = form ? { ...Object.fromEntries(["vendaBruta", "suprimento", "sangria", "fundoInicial"].map(k => [k, numCaixa69(form[k])])), tc: numCaixa69(form.tc), manual: Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, numCaixa69(form.manual[k])])) } : null;
     const invalidos = v ? [...Object.entries(v).filter(([k, x]) => k !== "manual" && Number.isNaN(x)), ...Object.entries(v.manual).filter(([, x]) => Number.isNaN(x))] : [];
@@ -4329,7 +4503,7 @@ function FechamentoCaixaV69({ simples }) {
     const mudar = (k, x) => setForm(f => ({ ...f, [k]: x }));
     const mudarManual = (k, x) => setForm(f => ({ ...f, manual: { ...f.manual, [k]: x } }));
     const enviar = async () => {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(form.data) || form.data > HOJE) { alert("Confira a data do fechamento."); return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(form.data) || form.data > HOJE) { alert("Escolha a data do fechamento (o dia que está no cupom, em \"Data Abertura\")."); return; }
         if (invalidos.length) { alert("Tem número escrito errado. Use só números e vírgula, ex.: 1.087,10"); return; }
         if (v.vendaBruta === null || v.tc === null) { alert("Preencha a venda bruta e o TC (total de cupons)."); return; }
         if (Object.values(v.manual).every(x => x === null)) { alert("Preencha o que você contou em cada forma de pagamento (deixe 0 onde não teve)."); return; }
@@ -4347,14 +4521,15 @@ function FechamentoCaixaV69({ simples }) {
             const sistema = sistemaConfiavel69(form.lidoSistema, v.vendaBruta, supr, sang);
             const formas = Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, { manual: v.manual[k] === null ? 0 : v.manual[k], sistema: sistema ? sistema[k] : null }]));
             const fotosIds = [];
-            for (let i = 0; i < form.fotos.length; i++) { const id = `${form.data}_${i + 1}`; await salvarDocumentoSeguro("fini_fechamentos_caixa_fotos", id, { data: form.data, ordem: i + 1, imagem: form.fotos[i], criadoEm: new Date().toISOString() }, "FECHAMENTO_CAIXA_FOTO"); fotosIds.push(id); }
+            if (form.origemId && form.fotoIds && form.fotoIds.length && form.origemId === form.data) fotosIds.push(...form.fotoIds); else for (let i = 0; i < form.fotos.length; i++) { const id = `${form.data}_${i + 1}`; await salvarDocumentoSeguro("fini_fechamentos_caixa_fotos", id, { data: form.data, ordem: i + 1, imagem: form.fotos[i], criadoEm: new Date().toISOString() }, "FECHAMENTO_CAIXA_FOTO"); fotosIds.push(id); }
             await salvarDocumentoSeguro("fini_fechamentos_caixa", form.data, { data: form.data, vendaBruta: v.vendaBruta, suprimento: supr, sangria: sang, resultado, fundoInicial: v.fundoInicial, tc: v.tc, formas, sistemaDaFoto: !!sistema, resultadoLido: form.lidoResultado ?? null, totalContado: Math.round(totalContado * 100) / 100, diferenca: Math.round((totalContado - resultado) * 100) / 100, contasOk: !!sistema, fotos: fotosIds, lidoDaFoto: !!form.lido, enviadoEm: new Date().toISOString(), origem: simples ? "link" : "sistema" }, "FECHAMENTO_CAIXA");
             await salvarDocumentoSeguro("fini_vendas_diarias", periodo, { dias: { [dia]: { vendas: v.vendaBruta.toFixed(2), tc: String(Math.round(v.tc)), origem: "fechamento" } } }, "VENDA_DO_FECHAMENTO");
+            if (form.origemId && form.origemId !== form.data) await excluirFechamento82({ ...(recentes.find(x => x.id === form.origemId) || { id: form.origemId }) }, true); // data corrigida: o antigo sai
             setForm(null); await carregar(); alert("Fechamento enviado. Obrigado!");
         } catch (e) { alert(`Não foi possível enviar. ${e.message || ""}`); }
         setSalvando(false);
     };
-    const campo = (k, rot, extra = {}) => h25("label", { key: k, className: "cx69-campo" }, h25("span", null, rot), h25("input", { className: `inp num${v && Number.isNaN(v[k]) ? " erro" : ""}`, inputMode: "decimal", value: form[k], placeholder: "0,00", onChange: e => mudar(k, e.target.value), ...extra }));
+    const campo = (k, rot, extra = {}) => h25("label", { key: k, className: "cx69-campo" }, h25("span", null, rot), h25("input", { className: `inp num${v && Number.isNaN(v[k]) ? " erro" : ""}${form.lidoIncerto && form[k] ? " cx82-conferir" : ""}`, inputMode: "decimal", value: form[k], placeholder: "0,00", onChange: e => mudar(k, e.target.value), ...extra }));
     return h25(React.Fragment, null,
         h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Fechamento de caixa"), h25("div", { className: "hsub" }, "No fim do dia, fotografe o cupom FECHAMENTO DE CAIXA inteiro (pode ser em 2 fotos). Confira com o papel e toque em Enviar."))),
         !form && h25("section", { className: "panel cx69-inicio" },
@@ -4364,17 +4539,21 @@ function FechamentoCaixaV69({ simples }) {
             h25("p", { className: "clean-note" }, lendo ? "Leva de 20 a 60 segundos. Não feche a tela." : "Dica: cupom esticado, reto, com luz de cima e sem sombra da mão. Foto tirada aqui sai melhor que a do WhatsApp.")),
         form && h25("section", { className: "panel cx69-form" },
             h25("div", { className: "cx69-topo" },
-                h25("label", { className: "cx69-campo" }, h25("span", null, "Data do fechamento"), h25("input", { className: "inp", type: "date", value: form.data, max: HOJE, onChange: e => mudar("data", e.target.value) })),
+                h25("label", { className: `cx69-campo${form.data ? "" : " cx82-semdata"}` }, h25("span", null, "Dia do fechamento * (Data Abertura do cupom)"), h25("input", { className: "inp", type: "date", value: form.data, max: HOJE, onChange: e => mudar("data", e.target.value) }),
+                    !form.data ? h25(React.Fragment, null, h25("small", { className: "cx82-aviso" }, form.dataDica ? `No cupom parece ${fmtD(form.dataDica)} — confira no papel.` : "Escolha o dia que está no cupom."), form.dataDica && h25("button", { className: "btn ghost sm", onClick: () => mudar("data", form.dataDica) }, `Usar ${fmtD(form.dataDica)}`)) : form.data === HOJE ? h25("small", { className: "cx82-aviso" }, "É de hoje mesmo? Confira no cupom.") : h25("small", { className: "clean-note" }, new Date(form.data + "T12:00").toLocaleDateString("pt-BR", { weekday: "long" }))),
                 form.fotos.length > 0 && h25("div", { className: "cx69-fotos" }, form.fotos.map((f, i) => h25("a", { key: i, href: f, target: "_blank", rel: "noopener", title: "Abrir a foto" }, h25("img", { src: f, alt: `Foto ${i + 1} do cupom` }))))),
-            form.lido && h25("p", { className: "clean-note" }, "Já preenchemos o que deu para ler da foto. Confira cada número com o cupom; os campos vazios você digita."),
+            form.lido && (form.lidoIncerto ? h25("p", { className: "cx82-incerto" }, "⚠ A foto não ficou boa: os números em amarelo podem estar errados. Confira TODOS com o cupom de papel; os vazios você digita.")
+                : h25("p", { className: "clean-note" }, "Já preenchemos o que deu para ler da foto. Confira cada número com o cupom; os campos vazios você digita.")),
             h25("h3", { className: "cx69-sec" }, "Do cupom"),
             h25("div", { className: "cx69-grade" }, CAMPOS_CAIXA69.map(([k, r]) => campo(k, r)), campo("tc", "TC (total de cupons)", { inputMode: "numeric", placeholder: "0" })),
             h25("h3", { className: "cx69-sec" }, "O que você contou (Manual)"),
-            h25("div", { className: "cx69-grade cx69-manual" }, FORMAS_CAIXA69.map(([k, rot]) => h25("label", { key: k, className: "cx69-campo" }, h25("span", null, rot), h25("input", { className: `inp num${Number.isNaN(v.manual[k]) ? " erro" : ""}`, inputMode: "decimal", value: form.manual[k], placeholder: "0,00", "aria-label": `${rot} contado`, onChange: e => mudarManual(k, e.target.value) }))),
+            h25("div", { className: "cx69-grade cx69-manual" }, FORMAS_CAIXA69.map(([k, rot]) => h25("label", { key: k, className: "cx69-campo" }, h25("span", null, rot), h25("input", { className: `inp num${Number.isNaN(v.manual[k]) ? " erro" : ""}${form.lidoIncerto && form.manual[k] ? " cx82-conferir" : ""}`, inputMode: "decimal", value: form.manual[k], placeholder: "0,00", "aria-label": `${rot} contado`, onChange: e => mudarManual(k, e.target.value) }))),
                 h25("div", { className: "cx69-campo" }, h25("span", null, "Total contado"), h25("b", { className: "num" }, brl(totalContado)))),
             h25("div", { className: "ma" }, h25("button", { className: "btn ghost", disabled: salvando, onClick: () => setForm(null) }, "Cancelar"), h25("button", { className: "btn primary", disabled: salvando, onClick: enviar }, salvando ? "Enviando…" : "Enviar fechamento"))),
         h25("section", { className: "panel cx69-recentes" }, h25("h2", { className: "box62-titulo" }, "Últimos fechamentos enviados"),
-            recentes.length ? h25("ul", null, recentes.map(r => h25("li", { key: r.id }, h25("b", null, fmtD(r.id)), h25("span", { className: "num" }, brl(r.vendaBruta)), h25("span", { className: "num" }, `${r.tc || 0} cupons`), h25("span", { title: "Enviado" }, "✓"), (r.fotos || []).length > 0 && h25("span", { title: "Com foto" }, "📷")))) : h25("p", { className: "clean-note" }, "Nenhum fechamento enviado ainda.")));
+            recentes.length ? h25("ul", null, recentes.map(r => h25("li", { key: r.id }, h25("b", null, fmtD(r.id)), h25("span", { className: "num" }, brl(r.vendaBruta)), h25("span", { className: "num" }, `${r.tc || 0} cupons`), (r.fotos || []).length > 0 && h25("span", { title: "Com foto" }, "📷"),
+                h25("span", { className: "cx82-acoes" }, h25("button", { className: "btn ghost sm", onClick: () => setVerRec(r) }, "Ver"), h25("button", { className: "btn ghost sm", disabled: !!form, onClick: () => abrirParaCorrigir(r) }, "Corrigir"), admin && h25("button", { className: "btn ghost sm cx82-excluir", onClick: () => excluirFechamento82(r) }, "Excluir"))))) : h25("p", { className: "clean-note" }, "Nenhum fechamento enviado ainda.")),
+        verRec && h25(VerFechamento82, { r: verRec, admin, onFechar: () => setVerRec(null), onCorrigir: () => abrirParaCorrigir(verRec), onExcluir: () => excluirFechamento82(verRec) }));
 }
 function EntradasV62({ itens, balas, simples }) {
     const { hist, vinculosDoc } = useAnaliseEstoque62(itens, balas);
@@ -5038,7 +5217,7 @@ function App() {
             aba === "entradas" && React.createElement(EntradasV62, { itens: itens, balas: balas }),
             aba === "painelbalas" && React.createElement(PainelBalasV62, { itens: itens, balas: balas }),
             aba === "catalogo" && React.createElement(CatalogoComprasV51, { itens: itens, balas: balas }),
-            aba === "desp" && React.createElement(DesperdicioV25, null),
+            aba === "desp" && React.createElement(DesperdicioV25, { itens, balas, funcEsc }),
             aba === "vendas" && React.createElement(VendasV25, null),
             aba === "metaitens" && React.createElement(MetaItensV32, { funcEsc: funcEsc, itens: itens, balas: balas }),
             aba === "caixa" && React.createElement(Caixa, null),
