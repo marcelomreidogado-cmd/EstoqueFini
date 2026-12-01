@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V78</title>
+<title>FINI Petrópolis · Gestão V79</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -348,6 +348,8 @@ body{font-variant-numeric:tabular-nums}
 .esc74-tabela td{vertical-align:top;font-size:12.5px;font-variant-numeric:tabular-nums}
 .esc74-tabela tr.dif td{background:#fff8ec}
 .esc74-folga{color:var(--ink-soft);font-size:11.5px;margin-top:2px}
+tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pfalta79-tag{font-size:9.5px;font-weight:700;color:#b4281f;white-space:nowrap}
+.palmoco79{font-size:10px;color:var(--ink-soft);white-space:nowrap;margin-top:2px;font-variant-numeric:tabular-nums}
 .esc76-senha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
 .esc76-painel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 12px;box-shadow:var(--shadow)}.esc76-painel.alerta{border-color:#e7b8a6}
 .esc76-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.esc76-resumo{flex:1 1 220px;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:left;min-width:0}
@@ -543,9 +545,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "30/11/2026 - V78_CONFERENCIA_AO_VIVO";
+const FINI_BUILD = "30/11/2026 - V79_ALMOCO_DIVIDIDO_BATIDA_FALTANDO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "30/11/2026 · V78_CONFERENCIA_AO_VIVO";
+const APP_VERSION = "30/11/2026 · V79_ALMOCO_DIVIDIDO_BATIDA_FALTANDO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2445,7 +2447,32 @@ function rowAtivaPonto(row, ano, mes, dd) {
         return true;
     return Boolean(row.entrada || row.saidaAlmoco || row.retornoAlmoco || row.saida || row.ajuste || row.obs);
 }
-function minutosTrabalhadosPonto(row, intervalo = (row.saidaAlmoco && row.retornoAlmoco) ? diffHora(row.saidaAlmoco, row.retornoAlmoco) : durToMin(row.intervalo ?? "01:00")) {
+// V79: almoço dividido — a 5ª e a 6ª batida viram a 2ª pausa (saidaAlmoco2/retornoAlmoco2); as duas pausas somam.
+function intervaloBatido79(row) {
+    if (!(row.saidaAlmoco && row.retornoAlmoco)) return null;
+    return diffHora(row.saidaAlmoco, row.retornoAlmoco) + (row.saidaAlmoco2 && row.retornoAlmoco2 ? diffHora(row.saidaAlmoco2, row.retornoAlmoco2) : 0);
+}
+function proximoCampoPonto79(row) {
+    const c = CAMPOS_PONTO.find(x => !row[x]);
+    if (c) return c;
+    return row.retornoAlmoco2 ? null : "retornoAlmoco2";
+}
+// Batida que faltou num dia de trabalho que já passou (a observação não resolve; só a batida ou o ajuste do admin).
+function faltasBatida79(row, sug, iso, escalada) {
+    const tp = normalizeTipoPonto(row.tipo);
+    if (!iso || iso >= HOJE || (tp && tp !== "Feriado")) return [];
+    const bateu = CAMPOS_PONTO.some(c => row[c]);
+    if (!bateu) return iso >= "2026-12-01" && tp !== "Feriado" && escalada ? ["nenhuma batida no dia"] : [];
+    const f = [];
+    if (!row.entrada) f.push("entrada");
+    if (row.saidaAlmoco && !row.retornoAlmoco) f.push("volta do almoço");
+    if (!row.saidaAlmoco && row.retornoAlmoco) f.push("saída do almoço");
+    if (!row.saidaAlmoco && !row.retornoAlmoco && sug && sug.saidaAlmoco) f.push("almoço");
+    if (row.saidaAlmoco2 && !row.retornoAlmoco2) f.push("volta do 2º almoço");
+    if (!row.saida) f.push("saída");
+    return f;
+}
+function minutosTrabalhadosPonto(row, intervalo = intervaloBatido79(row) ?? durToMin(row.intervalo ?? "01:00")) {
     return row.entrada && row.saida ? Math.max(0, diffHora(row.entrada, row.saida) - intervalo) : 0;
 }
 function calcPonto(row, ano, mes, dd, func) {
@@ -2470,7 +2497,7 @@ function calcPonto(row, ano, mes, dd, func) {
     // A jornada prevista vem sempre do cadastro atual da funcionária.
     // Assim, se mudar de 7h para 7:20h, a folha recalcula automaticamente, inclusive dias já lançados.
     const prevista = jornadaMinFunc(func, dataPonto73(ano, mes, dd));
-    const intervalo = (row.saidaAlmoco && row.retornoAlmoco) ? diffHora(row.saidaAlmoco, row.retornoAlmoco) : durToMin(row.intervalo);
+    const intervalo = intervaloBatido79(row) ?? durToMin(row.intervalo);
     const trabalhada = minutosTrabalhadosPonto(row, intervalo);
     let banco = 0, extra = 0, devida = 0;
     if (tp === "Feriado") {
@@ -2489,7 +2516,7 @@ function calcPonto(row, ano, mes, dd, func) {
 function corSaldo(m) { return m > 0 ? "psaldo-pos" : m < 0 ? "psaldo-neg" : "psaldo-zero"; }
 function agoraHHMM() { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
 const CAMPOS_PONTO = ["entrada", "saidaAlmoco", "retornoAlmoco", "saida"];
-const ROTULOS_PONTO = { entrada: "Entrada", saidaAlmoco: "Saída almoço", retornoAlmoco: "Volta almoço", saida: "Saída" };
+const ROTULOS_PONTO = { entrada: "Entrada", saidaAlmoco: "Saída almoço", retornoAlmoco: "Volta almoço", saida: "Saída", retornoAlmoco2: "Volta do 2º almoço" };
 const SENHA_ADMIN_PONTO = "2231";
 const INTERVALO_MINIMO_PONTO_MS = 2 * 60 * 1000;
 function bloqueioPontoRestante(row, id) {
@@ -2699,9 +2726,9 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
             setPontoMsg(`Aguarde ${Math.ceil(bloqueio / 1000)} segundos para registrar outro ponto de ${f.nome}. Proteção contra duplicidade ativada.`);
             return;
         }
-        const campo = CAMPOS_PONTO.find(c => !row[c]);
+        const campo = proximoCampoPonto79(row);
         if (!campo) {
-            setPontoMsg(`${f.nome} já tem os 4 registros do dia. Use o botão limpar dia se precisar refazer.`);
+            setPontoMsg(`${f.nome} já tem os 6 registros do dia (almoço dividido). Use o botão limpar dia se precisar refazer.`);
             return;
         }
         const hora = agoraHHMM();
@@ -2739,15 +2766,18 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                 setPontoMsg(`Registro cancelado para evitar duplicidade. Aguarde ${Math.ceil(bloqueio / 1000)} segundos.`);
                 return;
             }
-            const proximoCampo = CAMPOS_PONTO.find(c => !row[c]);
+            const proximoCampo = proximoCampoPonto79(row);
             if (proximoCampo !== campo) {
                 setConfirmacao(null);
-                setPontoMsg(proximoCampo ? `O ponto mudou enquanto a confirmação estava aberta. O próximo registro agora é ${ROTULOS_PONTO[proximoCampo]}. Confira novamente.` : `${f.nome} já tem os 4 registros do dia.`);
+                setPontoMsg(proximoCampo ? `O ponto mudou enquanto a confirmação estava aberta. O próximo registro agora é ${ROTULOS_PONTO[proximoCampo]}. Confira novamente.` : `${f.nome} já tem todos os registros do dia.`);
                 await doc.reload();
                 return;
             }
             const novoRegistro = { campo, hora, registradoEm: new Date().toISOString(), id: f.id, nome: f.nome, origem: "ID_FUNCIONARIA_CONFIRMADO" };
-            row = { ...row, [campo]: hora, registrosPonto: [...(row.registrosPonto || []), novoRegistro] };
+            // 5ª batida: a "saída" anterior era a saída para o 2º almoço; esta é a volta. A 6ª vira a saída de verdade.
+            row = campo === "retornoAlmoco2"
+                ? { ...row, saidaAlmoco2: row.saida, saida: "", retornoAlmoco2: hora, registrosPonto: [...(row.registrosPonto || []), novoRegistro] }
+                : { ...row, [campo]: hora, registrosPonto: [...(row.registrosPonto || []), novoRegistro] };
             const novoDoc = { funcionarias: { [f.nome]: { ...fd, dias: { ...(fd.dias || {}), [dd]: row } } }, atualizadoEm: new Date().toISOString() };
             const resultado = await salvarDocumentoSeguro("fini_folha_ponto", keyMes(ano, mes), novoDoc, `PONTO_ID_${f.id}_${f.nome}`);
             try { localStorage.setItem(`fini_ultimo_ponto:${f.id}`, String(Date.now())); }
@@ -2861,13 +2891,14 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                         React.createElement("th", null, "Obs"),
                         React.createElement("th", null))),
                 React.createElement("tbody", null, Array.from({ length: nd }, (_, i) => i + 1).map(i => {
-                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual), sug = escalaSugeridaPonto(ano, mes, dd, funcAtual, row.tipo, diasEscala[dd]), isDom = dt.getDay() === 0, isFer = isFeriadoTipo(row.tipo), isFolga = isFolgaTipo(row.tipo), cls = (isFer ? " pfer" : "") + (isFolga ? " pfolga" : "") + (calc.banco < 0 ? " palert" : "");
-                    return React.createElement("tr", { key: dd, className: cls },
+                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual), sug = escalaSugeridaPonto(ano, mes, dd, funcAtual, row.tipo, diasEscala[dd]), isDom = dt.getDay() === 0, isFer = isFeriadoTipo(row.tipo), isFolga = isFolgaTipo(row.tipo), faltou = faltasBatida79(row, sug, dataPonto73(ano, mes, dd), Boolean(turnoEscala73(diasEscala[dd], funcAtual.nome))), cls = (isFer ? " pfer" : "") + (isFolga ? " pfolga" : "") + (calc.banco < 0 ? " palert" : "") + (faltou.length ? " pfalta79" : "");
+                    return React.createElement("tr", { key: dd, className: cls, title: faltou.length ? `Faltou bater: ${faltou.join(", ")}` : undefined },
                         React.createElement("td", { className: (isDom ? "pdate pdom" : "pdate") },
                             dd,
                             "/",
                             pad(mes + 1),
-                            React.createElement("div", { className: "pmini" }, WD[dt.getDay()])),
+                            React.createElement("div", { className: "pmini" }, WD[dt.getDay()]),
+                            faltou.length > 0 && React.createElement("div", { className: "pfalta79-tag" }, "faltou batida")),
                         React.createElement("td", { className: "ptype" },
                             React.createElement("select", { value: row.tipo || "", disabled: Boolean(row.origemCompensacao), title: row.origemCompensacao ? "Altere o vínculo da compensação na Escala" : undefined, onChange: e => setDia(dd, "tipo", e.target.value) },
                                 React.createElement("option", { value: "" }, "Trabalho"),
@@ -2879,7 +2910,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                         React.createElement("td", null,
                             React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.saidaAlmoco || "", placeholder: sug.saidaAlmoco || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "saidaAlmoco", e.target.value), onBlur: e => adminOn && setDia(dd, "saidaAlmoco", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 1300" : "Registro autom\u00E1tico por ID" })),
                         React.createElement("td", null,
-                            React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.retornoAlmoco || "", placeholder: sug.retornoAlmoco || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "retornoAlmoco", e.target.value), onBlur: e => adminOn && setDia(dd, "retornoAlmoco", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 1400" : "Registro autom\u00E1tico por ID" })),
+                            React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.retornoAlmoco || "", placeholder: sug.retornoAlmoco || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "retornoAlmoco", e.target.value), onBlur: e => adminOn && setDia(dd, "retornoAlmoco", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 1400" : "Registro autom\u00E1tico por ID" }), row.saidaAlmoco2 && React.createElement("div", { className: "palmoco79", title: "Almoço dividido: 2ª pausa" }, `2ª ${row.saidaAlmoco2}–${row.retornoAlmoco2 || "?"}`)),
                         React.createElement("td", null,
                             React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.saida || "", placeholder: sug.saida || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "saida", e.target.value), onBlur: e => adminOn && setDia(dd, "saida", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 1800" : "Registro autom\u00E1tico por ID" })),
                         React.createElement("td", null,
@@ -2920,8 +2951,8 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                         React.createElement("td", null, `${dd}/${pad(mes + 1)} ${WD[dt.getDay()]}`),
                         React.createElement("td", null, normalizeTipoPonto(row.tipo) || "Trabalho"),
                         React.createElement("td", null, row.entrada || ""),
-                        React.createElement("td", null, row.saidaAlmoco || ""),
-                        React.createElement("td", null, row.retornoAlmoco || ""),
+                        React.createElement("td", null, [row.saidaAlmoco, row.saidaAlmoco2].filter(Boolean).join(" / ")),
+                        React.createElement("td", null, [row.retornoAlmoco, row.retornoAlmoco2].filter(Boolean).join(" / ")),
                         React.createElement("td", null, row.saida || ""),
                         React.createElement("td", null, calc.ativa ? minToDur(calc.trabalhada) : ""),
                         React.createElement("td", null, calc.ativa ? minToDur(calc.banco) : ""),
