@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V80</title>
+<title>FINI Petrópolis · Gestão V81</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -545,9 +545,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "30/11/2026 - V80_ADMIN_TOQUE_TITULO";
+const FINI_BUILD = "30/11/2026 - V81_SEMANA_DOM_SAB";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "30/11/2026 · V80_ADMIN_TOQUE_TITULO";
+const APP_VERSION = "30/11/2026 · V81_SEMANA_DOM_SAB";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -1570,7 +1570,9 @@ function escfDiaInfo(c, y, m, d) { const dt = new Date(y, m - 1, d), iso = `${dt
 function escfDiasFechados(c){ const out=new Set(); String(c.fechados||'').split(/[,;\s]+/).forEach(x=>{ const m=x.match(/^(\d{1,2})\/(\d{1,2})$/); if(m) out.add(`${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`); }); return out; }
 function escfMinimo(c,info){ if(info.fechado) return 0; return Number(info.especial?c.minDomingo:info.dow===6?c.minSabado:c.minSemana)||0; }
 function escfFolgasSemana(c){ return c.regras.regime==='6x1'?1:2; }
-function escfSegundaDe(y,m,d){ return d-((new Date(y,m-1,d).getDay()+6)%7); }
+// V81: a semana da escala FINI vai de DOMINGO a SÁBADO (decisão do Marcelo, 30/11/2026). Para voltar a segunda–domingo, trocar para 1.
+const ESCF_INICIO_SEMANA = 0, NOME_SEMANA81 = ESCF_INICIO_SEMANA === 0 ? "dom–sáb" : "seg–dom";
+function escfSegundaDe(y,m,d){ return d-((new Date(y,m-1,d).getDay()-ESCF_INICIO_SEMANA+7)%7); }
 function escfAlvoSemana(c,diasAtiva){ const b=escfFolgasSemana(c); return diasAtiva>=7?b:Math.round(b*diasAtiva/7); }
 function escfMesAnterior(periodo){ const [y,m]=periodo.split('-').map(Number), p=new Date(y,m-2,1); return {pp:`${p.getFullYear()}-${String(p.getMonth()+1).padStart(2,'0')}`,y:p.getFullYear(),m:p.getMonth()+1,nd:new Date(p.getFullYear(),p.getMonth()+1,0).getDate()}; }
 function escfDomingosSeguidos(periodo,nome){
@@ -1587,14 +1589,14 @@ function gerarEscalaFiniCompleta(periodo,opts={}){
         evitando folga colada (regra "separadas") e repetindo o mesmo dia da semana anterior (intercalar). Sábado não folga. */
   const c=escfCfg(), R=c.regras, funcs=escfAtivas(c,periodo), n=funcs.length, [y,m]=periodo.split('-').map(Number), nd=new Date(y,m,0).getDate();
   const info=d=>escfDiaInfo(c,y,m,d), dow=d=>new Date(y,m-1,d).getDay(), folgasSem=R.regime==='6x1'?1:2;
-  const NE=nd+(7-new Date(y,m-1,nd).getDay())%7; // v79: até o domingo da última semana seg–dom (pode entrar no mês seguinte)
+  const NE=nd+6-((new Date(y,m-1,nd).getDay()-ESCF_INICIO_SEMANA+7)%7); // até o último dia da última semana (pode entrar no mês seguinte)
   const ult={}; funcs.forEach(f=>{ const u=escfUltimoDia(periodo,f.nome); ult[f.nome]=u<nd?u:NE; }); const fora=(f,d)=>d>ult[f.nome]; // depois do desligamento
   const fechado=d=>escfDiaInfo(c,y,m,d).fechado, trav=escfDoc(periodo)?.travados||{}, travado=(f,d)=>d<=nd&&!!trav[f.nome]?.[String(d).padStart(2,'0')];
   const ultimoDiaFolga={'seg-qui':4,'seg-sex':5,'seg-sab':6}[R.diasFolga]||5;
   const folga={}; funcs.forEach(f=>folga[f.nome]=new Set());
   const nOff=d=>funcs.filter(f=>folga[f.nome].has(d)||fora(f,d)).length, cap=d=>Math.max(0,n-escfMinimo(c,info(d)));
   const diaUtilFolga=d=>d>=1&&d<=NE&&dow(d)>=1&&dow(d)<=ultimoDiaFolga&&!fechado(d);
-  const seg0=escfSegundaDe(y,m,1), semanas=[]; for(let ini=seg0; ini<=nd; ini+=7) semanas.push(ini); // v79: semanas de segunda a domingo
+  const seg0=escfSegundaDe(y,m,1), semanas=[]; for(let ini=seg0; ini<=nd; ini+=7) semanas.push(ini); // semanas que começam em ESCF_INICIO_SEMANA (V81: domingo)
   const ant=escfMesAnterior(periodo), docAnt=escfDoc(ant.pp);
   funcs.forEach(f=>Object.entries(trav[f.nome]||{}).forEach(([dd,v])=>{ if(v==='F') folga[f.nome].add(Number(dd)); }));
   const soTurnos=!!opts.folgasFixas; // v77: "Refazer só os turnos" mantém as folgas já escolhidas
@@ -1657,7 +1659,7 @@ function gerarEscalaFiniCompleta(periodo,opts={}){
   const maxSeguidos=f=>{ let k=caudaAnt(f), mx=k; for(let d=1; d<=Math.min(NE,ult[f.nome]); d++){ if(folga[f.nome].has(d)||fechado(d)) k=0; else { k++; mx=Math.max(mx,k); } } return mx; };
   // busca local: move/troca/acrescenta/tira folgas de seg–sex enquanto o conjunto melhora
   // custo = gente abaixo do mínimo (pesa mais) > 7+ dias seguidos > folgas do mês fora da regra > folga colada (se "separadas")
-  // v79: alvo por semana seg–dom (dias do mês anterior entram com o que já está na escala dele; feriado fechado não é folga)
+  // v79: alvo por semana (V81: dom–sáb) (dias do mês anterior entram com o que já está na escala dele; feriado fechado não é folga)
   const vAntD=(f,d)=>docAnt?.dias?.[f.nome]?.[String(ant.nd+d).padStart(2,'0')]||'';
   const semAlvo={}; funcs.forEach(f=>{ semAlvo[f.nome]=semanas.map(ini=>{ const ds=Array.from({length:7},(_,k)=>ini+k), antes=ds.filter(d=>d<1), conhecidoAnt=antes.length&&antes.every(d=>vAntD(f,d));
     const fAnt=antes.filter(d=>vAntD(f,d)==='F').length, ativa=ds.filter(d=>d>=1&&!fora(f,d)).length+(conhecidoAnt?antes.length:0);
@@ -1809,12 +1811,12 @@ function diasDeLetras74(letras, nomes, ano, mes, diasAtuais, especialFn, aPartir
     }
     return out;
 }
-// Avisos da regra 5x2 numa escala (sua ou sugerida): 2 folgas por semana seg–dom, domingo 2x1, até 6 dias seguidos, fecha → abre.
+// Avisos da regra 5x2 numa escala (sua ou sugerida): 2 folgas por semana (V81: dom–sáb), domingo 2x1, até 6 dias seguidos, fecha → abre.
 function avisosEscala74(letras, nomes, ano, mes, aPartirDe) {
     const nd = diMes(ano, mes), out = [], v = (n, d) => (letras[n] || {})[pad(d)] || "", iso = d => isoDia(ano, mes, d);
     nomes.forEach(n => {
         for (let ini = 1; ini <= nd; ini++) {
-            const dt = new Date(ano, mes, ini); if (dt.getDay() !== 1 || ini + 6 > nd || iso(ini) < aPartirDe) continue;
+            const dt = new Date(ano, mes, ini); if (dt.getDay() !== ESCF_INICIO_SEMANA || ini + 6 > nd || iso(ini) < aPartirDe) continue;
             const semana = Array.from({ length: 7 }, (_, k) => ini + k), f = semana.filter(d => v(n, d) === "F").length;
             if (f !== 2) out.push({ nome: n, dia: ini, txt: `${n}: ${f} folga(s) na semana de ${pad(ini)}/${pad(mes + 1)} (o certo são 2)` });
         }
@@ -1843,7 +1845,7 @@ function PreviaEscala74({ ano, mes, atual, sugerida, avisosAtual, avisosSugerida
     const diaSem = i => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(ano, mes, i).getDay()];
     const lista = (t, folga) => h25("div", { className: "esc74-cel" }, t.trab.length ? t.trab.map((x, k) => h25("div", { key: k }, x)) : h25("div", { className: "pmini" }, "—"), folga && h25("div", { className: "esc74-folga" }, `Folga: ${folga}`));
     return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onFechar(); } }, h25("div", { className: "mbox modal62 esc74", role: "dialog", "aria-label": "Prévia da sugestão de escala" },
-        h25("div", { className: "detalhe62-topo" }, h25("div", null, h25("h2", null, `✨ Sugestão 5x2 · ${MESES[mes]} ${ano}`), h25("div", { className: "pmini" }, `Regra: 2 folgas por semana (seg–dom), domingo 2 trabalhados e 1 de folga, até 6 dias seguidos, quem fecha não abre no dia seguinte. A partir de ${fmtD(aPartirDe)}.`)), h25("button", { className: "btn ghost sm", onClick: onFechar }, "Fechar")),
+        h25("div", { className: "detalhe62-topo" }, h25("div", null, h25("h2", null, `✨ Sugestão 5x2 · ${MESES[mes]} ${ano}`), h25("div", { className: "pmini" }, `Regra: 2 folgas por semana (${NOME_SEMANA81}), domingo 2 trabalhados e 1 de folga, até 6 dias seguidos, quem fecha não abre no dia seguinte. A partir de ${fmtD(aPartirDe)}.`)), h25("button", { className: "btn ghost sm", onClick: onFechar }, "Fechar")),
         h25("div", { className: "esc74-resumo" },
             h25("div", { className: `kpi62${avisosAtual.length ? " alerta" : ""}` }, h25("span", null, "Sua escala"), h25("b", null, avisosAtual.length), h25("small", null, avisosAtual.length === 1 ? "aviso da regra" : "avisos da regra")),
             h25("div", { className: `kpi62${avisosSugerida.length ? " alerta" : ""}` }, h25("span", null, "Sugestão"), h25("b", null, avisosSugerida.length), h25("small", null, avisosSugerida.length === 1 ? "aviso da regra" : "avisos da regra")),
@@ -1857,7 +1859,7 @@ function PreviaEscala74({ ano, mes, atual, sugerida, avisosAtual, avisosSugerida
             h25("tbody", null, linhas.length ? linhas.map(l => h25("tr", { key: l.dd, className: l.igual ? "" : "dif" }, h25("td", null, h25("b", null, l.dd), h25("div", { className: "pmini" }, diaSem(l.i))), h25("td", null, lista(l.a, l.folgaA)), h25("td", null, lista(l.s, l.folgaS)))) : h25("tr", null, h25("td", { colSpan: 3, className: "clean-note" }, "A sua escala já é igual à sugestão."))))),
         h25("div", { className: "ma" }, h25("button", { className: "btn ghost", onClick: onFechar }, "Manter a minha"), h25("button", { className: "btn primary", onClick: onUsar, disabled: !diferentes }, "Usar a sugestão"))));
 }
-// V76: conferência da escala manual (só o administrador). Cada semana seg–dom segue a regra da segunda-feira:
+// V76: conferência da escala manual (só o administrador). Cada semana (V81: dom–sáb) segue a regra do 1º dia:
 // antes de 13/12 = 6x1 (1 folga semanal; folga de compensação de feriado não conta), depois = 5x2 (2 folgas).
 function letrasPorData76(meses, nomes, especialFn) {
     const out = {};
@@ -1878,7 +1880,7 @@ function letrasPorData76(meses, nomes, especialFn) {
 function somarDias76(iso, n) { const [a, m, d] = iso.split("-").map(Number), dt = new Date(a, m - 1, d + n); return isoDia(dt.getFullYear(), dt.getMonth(), dt.getDate()); }
 function conferirEscala76(letras, nomes, isoIni, isoFim) {
     const semanas = [], avisos = [], ddmm = iso => `${iso.slice(8)}/${iso.slice(5, 7)}`, trab = x => x === "A" || x === "B" || x === "D";
-    let seg = isoIni; while (new Date(seg + "T12:00").getDay() !== 1) seg = somarDias76(seg, -1);
+    let seg = isoIni; while (new Date(seg + "T12:00").getDay() !== ESCF_INICIO_SEMANA) seg = somarDias76(seg, -1);
     for (; seg <= isoFim; seg = somarDias76(seg, 7)) {
         const dias7 = Array.from({ length: 7 }, (_, k) => somarDias76(seg, k));
         if (dias7.some(d => !letras[d])) continue;
@@ -1930,7 +1932,7 @@ function PainelConferencia76({ ano, mes, nomes, especialFn, diasAtual, onSugerir
             `${keyMes(ano, mes)}-31` >= INICIO_5X2 && h25("button", { className: "btn ghost sm", onClick: onSugerir }, "✨ Ver sugestão 5x2"),
             h25("button", { className: "btn ghost sm", onClick: onSair, title: "Esconder a conferência neste aparelho (para usar na loja)" }, "Sair do admin")),
         aberto && h25(React.Fragment, null,
-            h25("div", { className: "pmini" }, "Atualiza sozinha a cada mudança. Cada semana (seg–dom) segue a regra da segunda-feira: até 12/12 é 6x1 (1 folga; +F = folga de feriado, conta à parte), a partir de 13/12 é 5x2 (2 folgas). Também confere 7 dias seguidos, 3º domingo seguido e quem fecha e abre no dia seguinte."),
+            h25("div", { className: "pmini" }, `Atualiza sozinha a cada mudança. Cada semana (${NOME_SEMANA81}) segue a regra do 1º dia da semana: até 12/12 é 6x1 (1 folga; +F = folga de feriado, conta à parte), a partir de 13/12 é 5x2 (2 folgas). Também confere 7 dias seguidos, 3º domingo seguido e quem fecha e abre no dia seguinte.`),
             h25("div", { className: "table-wrap" }, h25("table", { className: "tabela62 esc74-tabela esc76-tabela" },
                 h25("thead", null, h25("tr", null, h25("th", null, "Semana"), nomes.map(n => h25("th", { key: n }, n)))),
                 h25("tbody", null, semanas.map(sem => h25(React.Fragment, { key: sem.seg }, h25("tr", { className: sem.avisos.length ? "dif" : "" },
