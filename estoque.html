@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V82</title>
+<title>FINI Petrópolis · Gestão V83</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -205,6 +205,10 @@ table{font-size:12.5px}th{padding:8px 10px}td{padding:5px 10px}
 .cash-table{width:100%;min-width:820px;table-layout:fixed}.cash-table th{text-align:center;font-size:12px}.cash-table td{padding:4px 6px}.cash-table .money-input{width:100%;min-width:0}.cash-summary{justify-content:center}.cash-summary .tt{text-align:center}
 .consumo-table{width:100%;min-width:900px;table-layout:fixed}.consumo-table th{white-space:nowrap}.consumo-table th:nth-child(1){width:140px}.consumo-table th:nth-child(2){width:125px}.consumo-table th:nth-child(3){width:280px}.consumo-table th:nth-child(4){width:120px}.consumo-table th:nth-child(5){width:135px}.consumo-table th:nth-child(6){width:120px}.consumo-table th:nth-child(7){width:42px}.consumo-table td{vertical-align:middle}.consumo-table input,.consumo-table select{width:100%;min-width:0}.consumo-product-type{display:flex;align-items:center;gap:6px;margin-top:4px}.consumo-product-type select{width:auto;max-width:126px;padding:4px 7px!important;font-size:10.5px!important;background:#fff!important}.consumo-product-note{min-width:0;color:var(--ink-faint);font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.consumo-amount{font-family:'DM Sans'!important;text-align:right!important}.consumo-price .money-input{width:100%}.consumo-fixed-price,.consumo-line-total{display:block;text-align:right;font-family:'DM Sans';font-weight:700;white-space:nowrap}.consumo-fixed-price small{display:block;color:var(--ink-faint);font:500 9px 'DM Sans';margin-top:2px}
 .goal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px}.goal-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}.goal-card label{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);font-weight:700;margin-bottom:5px}.goal-card input,.goal-card select{width:100%}.progress{height:7px;background:var(--line-soft);border-radius:999px;overflow:hidden;margin-top:7px}.progress>span{display:block;height:100%;background:var(--fini);border-radius:inherit;max-width:100%}
+.goal-grid{grid-template-columns:minmax(170px,.8fr) repeat(3,minmax(200px,1fr))}.goal83-atual{display:flex;flex-direction:column;gap:12px;justify-content:center}.goal83-hoje b{display:block;font:700 22px 'DM Sans';font-variant-numeric:tabular-nums;color:var(--fini-deep)}.goal83-hoje small{font-size:11px;color:var(--ink-faint)}
+.goal83-titulo{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}.goal-mensal .goal83-titulo{color:var(--blue)}.goal-intermediaria .goal83-titulo{color:#a46d08}.goal-super .goal83-titulo{color:var(--green)}.goal83-ok{font-size:10px;color:var(--green);text-transform:none;letter-spacing:0}
+.goal83-linha{margin-bottom:9px}
+@media(max-width:820px){.goal83-atual{flex-direction:row}.goal83-atual>div{flex:1;min-width:0}.goal-grid>.goal-mensal,.goal-grid>.goal-intermediaria,.goal-grid>.goal-super{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}.goal83-titulo,.goal-grid .goal-reward{grid-column:1/-1}.goal83-linha .inp{font-size:16px}}.goal83-linha .progress{margin-top:5px}.goal83-linha small{display:block;margin-top:3px;font-size:10.5px}
 .goal-reward{margin-top:9px;padding-top:8px;border-top:1px solid var(--line-soft)}.goal-reward label{margin-bottom:4px!important}.goal-reward-status{display:block;margin-top:4px;font-size:10px;font-weight:800;color:var(--ink-soft)}.goal-card.reached .goal-reward-status{color:var(--green)}
 .draft-pill{display:inline-flex;align-items:center;gap:5px;background:#fff7db;color:#795500;border:1px solid #f0d98b;border-radius:999px;padding:5px 9px;font-size:10.5px;font-weight:700}
 .confirm-modal .mbox{max-width:420px}.confirm-time{font-family:'DM Sans';font-size:30px;color:var(--fini);text-align:center;padding:10px 0}.confirm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}.confirm-grid div{background:#fff;border:1px solid var(--line-soft);border-radius:9px;padding:8px}.confirm-grid span{display:block;color:var(--ink-faint);font-size:9px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
@@ -557,9 +561,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "01/12/2026 - V82_LOJA_DESPERDICIO_CAIXA";
+const FINI_BUILD = "01/12/2026 - V83_METAS_FAT_TM";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "01/12/2026 · V82_LOJA_DESPERDICIO_CAIXA";
+const APP_VERSION = "01/12/2026 · V83_METAS_FAT_TM";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3610,21 +3614,29 @@ async function lerArquivoVendas(file) {
     return Object.values(porData).sort((a, b) => a.data.localeCompare(b.data));
 }
 
+// V83: metas das Vendas Diárias — 3 níveis (mensal, intermediária, super) com faturamento, TM e recompensa.
+// Formato antigo (tipo + mensal/intermediaria/super) vira o novo sozinho: os valores vão para o grupo do "tipo".
+function metasVendas83(m) {
+    const vazio = () => ({ mensal: "", intermediaria: "", super: "" }), x = m || {};
+    const out = { faturamento: { ...vazio(), ...(x.faturamento || {}) }, tm: { ...vazio(), ...(x.tm || {}) }, premios: { ...vazio(), ...(x.premios || {}) } };
+    if (!x.faturamento && !x.tm && ["mensal", "intermediaria", "super"].some(k => x[k])) { const g = x.tipo === "tm" ? "tm" : "faturamento"; ["mensal", "intermediaria", "super"].forEach(k => { out[g][k] = x[k] || ""; }); }
+    if (x.atualizadoEm) out.atualizadoEm = x.atualizadoEm;
+    return out;
+}
 function VendasV25() {
     const [ano, setAno] = useState(Math.max(2026, hjD.getFullYear())), [mes, setMes] = useState(hjD.getFullYear() === 2026 ? Math.max(7, hjD.getMonth()) : hjD.getMonth());
     const [importMsg, setImportMsg] = useState(""), [importando, setImportando] = useState(false), arquivoRef = useRef(null);
     useEffect(() => { if (ano < 2026 || (ano === 2026 && mes < 7)) { setAno(2026); setMes(7); } }, [ano, mes]);
     const doc = useFireDoc("fini_vendas_diarias", keyMes(ano, mes), { dias: {}, metas: { tipo: "faturamento", mensal: "", intermediaria: "", super: "", premios: { mensal: "", intermediaria: "", super: "" } } });
-    const dias = doc.data.dias || {}, metas = { tipo: "faturamento", mensal: "", intermediaria: "", super: "", ...(doc.data.metas || {}) }, premios = { mensal: "", intermediaria: "", super: "", ...((doc.data.metas || {}).premios || {}) };
+    const dias = doc.data.dias || {}, metas = metasVendas83(doc.data.metas), premios = metas.premios;
     const setDia = (dd, k, v) => doc.update(d => ({ dias: { ...(d.dias || {}), [dd]: { ...((d.dias || {})[dd] || {}), [k]: v } } }));
-    const setMeta = (k, v) => doc.update(d => ({ metas: { tipo: "faturamento", mensal: "", intermediaria: "", super: "", premios: { mensal: "", intermediaria: "", super: "" }, ...(d.metas || {}), [k]: v } }));
-    const setPremio = (k, v) => doc.update(d => ({ metas: { tipo: "faturamento", mensal: "", intermediaria: "", super: "", ...(d.metas || {}), premios: { mensal: "", intermediaria: "", super: "", ...(((d.metas || {}).premios) || {}), [k]: v } } }));
+    // V83: metas em 3 níveis, cada um com faturamento, TM e recompensa (o Contas a Pagar lê daqui)
+    const setMeta83 = (grupo, k, v) => doc.update(d => { const m = metasVendas83(d.metas); return { metas: { ...m, [grupo]: { ...m[grupo], [k]: v }, atualizadoEm: new Date().toISOString() } }; });
     const rows = Array.from({ length: diMes(ano, mes) }, (_, i) => { const dd = pad(i + 1), d = dias[dd] || {}, vendas = num(d.vendas), tc = num(d.tc); return { dd, vendas: d.vendas ?? "", tc: d.tc ?? "", tm: tc ? vendas / tc : 0, obs: d.obs || "" }; });
     const totalVendas = rows.reduce((s, r) => s + num(r.vendas), 0), totalTC = rows.reduce((s, r) => s + num(r.tc), 0), tm = totalTC ? totalVendas / totalTC : 0;
-    const atual = metas.tipo === "tm" ? tm : totalVendas;
-    const fmt = v => metas.tipo === "tm" || metas.tipo === "faturamento" ? brl(v) : String(v);
     const labels = { mensal: "Meta mensal", intermediaria: "Meta intermediária", super: "Super meta" };
-    const premioAlcancado = ["mensal", "intermediaria", "super"].map(k => ({ k, alvo: num(metas[k]), premio: numeroMoeda25(premios[k]) })).filter(x => x.alvo > 0 && atual >= x.alvo && x.premio > 0).sort((a, b) => b.alvo - a.alvo)[0] || null;
+    const nivel = k => { const f = numeroMoeda25(metas.faturamento[k]), t = numeroMoeda25(metas.tm[k]); return { f, t, okF: !f || totalVendas >= f, okT: !t || tm >= t, definido: f > 0 || t > 0 }; };
+    const premioAlcancado = ["super", "intermediaria", "mensal"].map(k => ({ k, ...nivel(k), premio: numeroMoeda25(premios[k]) })).find(x => x.definido && x.okF && x.okT && x.premio > 0) || null;
     const importarArquivo = async (e) => {
         const file = e.target.files && e.target.files[0];
         e.target.value = "";
@@ -3658,8 +3670,18 @@ function VendasV25() {
         h25("div", { className: "toolbar" }, h25(MonthNav, { ano, mes, setAno, setMes, dirty: doc.dirty }), h25("div", { className: "tl" }, h25("input", { ref: arquivoRef, type: "file", accept: ".xls,.xlsx,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", style: { display: "none" }, onChange: importarArquivo }), h25("button", { className: "btn ghost", onClick: () => arquivoRef.current && arquivoRef.current.click(), disabled: importando }, importando ? "Importando…" : "Importar arquivo"), h25("button", { className: "btn primary", onClick: () => doc.save(), disabled: !doc.dirty || doc.status === "load" }, "Salvar mês"))),
         importMsg && h25("div", { className: "clean-note", style: { marginBottom: 12 } }, importMsg),
         h25("div", { className: "goal-grid" },
-            h25("div", { className: "goal-card" }, h25("label", null, "Acompanhar metas por"), h25("select", { className: "inp", value: metas.tipo, onChange: e => setMeta("tipo", e.target.value) }, h25("option", { value: "faturamento" }, "Faturamento total"), h25("option", { value: "tm" }, "Ticket médio (TM)"))),
-            ["mensal", "intermediaria", "super"].map(k => { const alvo = num(metas[k]), premio = numeroMoeda25(premios[k]), atingiu = alvo > 0 && atual >= alvo, pct = alvo ? Math.min(100, atual / alvo * 100) : 0; return h25("div", { className: `goal-card goal-${k}${atingiu ? " reached" : ""}`, key: k }, h25("label", null, labels[k]), h25(CampoMoeda25, { className: "inp", value: metas[k], ariaLabel: labels[k], onChange: v => setMeta(k, v) }), h25("div", { className: "clean-note" }, alvo ? `${fmt(atual)} de ${fmt(alvo)} · ${pct.toFixed(0)}%` : "Defina a meta"), h25("div", { className: "progress" }, h25("span", { style: { width: `${pct}%` } })), h25("div", { className: "goal-reward" }, h25("label", null, "Valor da recompensa"), h25(CampoMoeda25, { className: "inp", value: premios[k], ariaLabel: `Recompensa da ${labels[k]}`, onChange: v => setPremio(k, v) }), h25("span", { className: "goal-reward-status" }, atingiu ? (premio ? `Atingida · recompensa ${brl(premio)}` : "Atingida · informe a recompensa") : (premio ? `${brl(premio)} ao atingir` : "Informe o valor")))); })),
+            h25("div", { className: "goal-card goal83-atual" },
+                h25("div", { className: "goal83-hoje" }, h25("label", null, "Faturamento do mês"), h25("b", null, brl(totalVendas))),
+                h25("div", { className: "goal83-hoje" }, h25("label", null, "TM do mês"), h25("b", null, brl(tm)), h25("small", null, `${totalTC.toLocaleString("pt-BR")} cupons`))),
+            ["mensal", "intermediaria", "super"].map(k => { const n = nivel(k), premio = numeroMoeda25(premios[k]), atingiu = n.definido && n.okF && n.okT, pF = n.f ? Math.min(100, totalVendas / n.f * 100) : 0, pT = n.t ? Math.min(100, tm / n.t * 100) : 0;
+                return h25("div", { className: `goal-card goal-${k}${atingiu ? " reached" : ""}`, key: k },
+                    h25("div", { className: "goal83-titulo" }, labels[k], atingiu && h25("span", { className: "goal83-ok" }, "✓ atingida")),
+                    h25("div", { className: "goal83-linha" }, h25("label", null, "Faturamento"), h25(CampoMoeda25, { className: "inp", value: metas.faturamento[k], ariaLabel: `${labels[k]} · faturamento`, onChange: v => setMeta83("faturamento", k, v) }),
+                        h25("div", { className: "progress" }, h25("span", { style: { width: `${pF}%` } })), h25("small", { className: "clean-note" }, n.f ? `${pF.toFixed(0)}% · faltam ${brl(Math.max(0, n.f - totalVendas))}` : "Sem meta de faturamento")),
+                    h25("div", { className: "goal83-linha" }, h25("label", null, "Ticket médio (TM)"), h25(CampoMoeda25, { className: "inp", value: metas.tm[k], ariaLabel: `${labels[k]} · TM`, onChange: v => setMeta83("tm", k, v) }),
+                        h25("div", { className: "progress" }, h25("span", { style: { width: `${pT}%` } })), h25("small", { className: "clean-note" }, n.t ? `${brl(tm)} de ${brl(n.t)}` : "Sem meta de TM")),
+                    h25("div", { className: "goal-reward" }, h25("label", null, "Recompensa"), h25(CampoMoeda25, { className: "inp", value: premios[k], ariaLabel: `Recompensa da ${labels[k]}`, onChange: v => setMeta83("premios", k, v) }),
+                        h25("span", { className: "goal-reward-status" }, atingiu ? (premio ? `Atingida · ${brl(premio)}` : "Atingida · informe a recompensa") : (premio ? `${brl(premio)} ao atingir${n.f && n.t ? " (faturamento e TM)" : ""}` : "Informe o valor")))); })),
         h25("div", { className: "totbar sales-width sales-summary" }, h25("div", { className: "tt" }, h25("span", null, "Vendas"), h25("b", { className: "hl" }, brl(totalVendas))), h25("div", { className: "tt" }, h25("span", null, "TC · quantidade"), h25("b", null, totalTC.toLocaleString("pt-BR"))), h25("div", { className: "tt" }, h25("span", null, "TM · automático"), h25("b", null, brl(tm))), h25("div", { className: "tt" }, h25("span", null, "Recompensa alcançada"), h25("b", { className: premioAlcancado ? "psaldo-pos" : "" }, premioAlcancado ? brl(premioAlcancado.premio) : "—"))),
         h25("div", { className: "panel table-wrap sales-width" }, h25("table", { className: "sales-table" }, h25("thead", null, h25("tr", null, h25("th", null, "Data"), h25("th", null, "Vendas (R$)"), h25("th", { title: "TC (quantidade de transações)" }, "TC (qtd.)"), h25("th", null, "TM automático"), h25("th", null, "Observação"))), h25("tbody", null, rows.map(r => { const dt = new Date(ano, mes, Number(r.dd)); return h25("tr", { key: r.dd, className: dt.getDay() === 0 ? "wd-dom" : "" }, h25("td", null, `${r.dd}/${pad(mes + 1)} · ${WD[dt.getDay()]}`), h25("td", null, h25(CampoMoeda25, { value: r.vendas, ariaLabel: `Vendas de ${r.dd}/${pad(mes + 1)}`, onChange: v => setDia(r.dd, "vendas", v) })), h25("td", null, h25("input", { className: "tc-input", type: "text", inputMode: "numeric", pattern: "[0-9]*", value: r.tc, placeholder: "0", "aria-label": `TC de ${r.dd}/${pad(mes + 1)}`, onChange: e => setDia(r.dd, "tc", e.target.value.replace(/\D/g, "")) })), h25("td", null, h25("span", { className: "tm-auto", title: "Calculado automaticamente: Vendas ÷ TC" }, r.tm ? brl(r.tm) : "—")), h25("td", null, h25("input", { className: "obs-input", value: r.obs, placeholder: "Opcional", onChange: e => setDia(r.dd, "obs", e.target.value) }))); })))));
 }
