@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V83</title>
+<title>FINI Petrópolis · Gestão V84</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -360,7 +360,9 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .esc82-aviso{font-size:12.5px;font-weight:700;color:#c62f22}
 .esc82-quem{max-width:420px}.esc82-nomes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}.esc82-outro{display:flex;gap:8px;align-items:center}.esc82-outro .inp{flex:1;min-width:0}
 .desp82-tabela{min-width:720px}.desp82-tabela td{vertical-align:top}.desp82-dia,.desp82-hora{white-space:nowrap;font-variant-numeric:tabular-nums}.desp82-hora{color:var(--ink-soft);font-size:12.5px}.desp82-vazio{text-align:center;padding:22px}
-.desp82-form{max-width:560px}.desp82-periodo{margin:12px 0}.desp82-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.desp82-grade label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-soft);min-width:0}
+.desp82-form{max-width:560px}.ret84{margin-top:14px}.ret84-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:8px}.ret84-cab h3{margin:0}
+.ret84-ok{color:var(--green);font-weight:700;white-space:nowrap}.ret84-dif{color:#c62f22;font-weight:800;white-space:nowrap}tr.ret84-nao>td{background:#fff3f0}.ret84-lanc{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.ret84-pendente{margin:10px 0;padding:8px 10px;border-radius:10px;background:#f6f0f3;font-size:12.5px;font-weight:600}.desp82-periodo{margin:12px 0}.desp82-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.desp82-grade label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-soft);min-width:0}
 .desp82-grade .desp82-larga{grid-column:1/-1}.desp82-falta{margin-top:10px;font-size:12.5px;font-weight:600;color:#c62f22}
 .cx82-acoes{margin-left:auto;display:inline-flex;gap:6px}.cx82-excluir{color:#c62f22;border-color:#e7b8a6}
 .cx82-semdata .inp{border-color:#e05a4a;box-shadow:0 0 0 2px #fde4df}.cx82-aviso{color:#c62f22;font-weight:600;font-size:12px}
@@ -561,9 +563,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "01/12/2026 - V83_METAS_FAT_TM";
+const FINI_BUILD = "02/12/2026 - V84_RETIRADA_DESPERDICIO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "01/12/2026 · V83_METAS_FAT_TM";
+const APP_VERSION = "02/12/2026 · V84_RETIRADA_DESPERDICIO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3504,14 +3506,62 @@ function RegistrarPerda82({ ano, mes, produtos, nomes, onRegistrar, onFechar }) 
         faltas.length > 0 && h25("div", { className: "desp82-falta" }, `Falta preencher: ${faltas.join(", ")}`),
         h25("div", { className: "ma" }, h25("button", { className: "btn ghost", onClick: onFechar }, "Cancelar"), h25("button", { className: "btn primary", disabled: faltas.length > 0, onClick: registrar }, "Registrar perda"))));
 }
+// V84: retirada do desperdício — quando o que se acumulou é jogado fora (ninguém leva nada para casa), pesa e registra.
+// Compara o peso pesado com as perdas lançadas desde a retirada anterior (do dia seguinte a ela até o dia desta).
+const TOLERANCIA_RETIRADA84 = { kg: 0.05, pct: 0.1 };
+function RegistrarRetirada84({ ano, mes, nomes, pendente, onRegistrar, onFechar }) {
+    const ini = isoDia(ano, mes, 1), fim = isoDia(ano, mes, diMes(ano, mes)), hojeNoMes = HOJE >= ini && HOJE <= fim ? HOJE : fim;
+    const [f, setF] = useState({ data: hojeNoMes, pesoKg: "", unidades: "", responsavel: "", obs: "" });
+    const set = (k, v) => setF(x => ({ ...x, [k]: v }));
+    useEffect(() => { const t = e => { if (e.key === "Escape") onFechar(); }; window.addEventListener("keydown", t); return () => window.removeEventListener("keydown", t); }, []);
+    const faltas = [];
+    if (!(num(f.pesoKg) > 0) && !(num(f.unidades) > 0)) faltas.push("peso retirado (kg) ou unidades");
+    if (!f.responsavel) faltas.push("responsável");
+    if (!f.data) faltas.push("dia");
+    const registrar = () => { if (faltas.length) return; onRegistrar({ data: f.data, pesoKg: f.pesoKg, unidades: f.unidades, responsavel: f.responsavel, ...(f.obs.trim() ? { obs: f.obs.trim() } : {}), registradoEm: new Date().toISOString(), aparelho: adminAparelho78() ? "admin" : "loja" }); };
+    return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onFechar(); } }, h25("div", { className: "mbox desp82-form", role: "dialog", "aria-label": "Registrar retirada do desperdício" },
+        h25("h2", null, "Registrar retirada (descarte)"),
+        h25("div", { className: "pmini" }, `Pese tudo o que vai ser jogado fora. A hora entra sozinha (${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}).`),
+        pendente && h25("div", { className: "ret84-pendente" }, `Perdas lançadas desde a última retirada: ${kgF(pendente.kg)}${pendente.un ? ` e ${pendente.un.toLocaleString("pt-BR")} un` : ""}.`),
+        h25("div", { className: "desp82-grade" },
+            h25("label", null, "Dia da retirada *", h25("input", { className: "inp", type: "date", min: ini, max: fim, value: f.data, onChange: e => set("data", e.target.value) })),
+            h25("label", null, "Responsável *", h25("select", { className: "inp", value: f.responsavel, onChange: e => set("responsavel", e.target.value) }, h25("option", { value: "" }, "Escolha…"), nomes.map(x => h25("option", { key: x }, x)))),
+            h25("label", null, "Peso retirado (kg) *", h25("input", { className: "inp num", inputMode: "decimal", placeholder: "0,000", value: f.pesoKg, onChange: e => set("pesoKg", e.target.value) })),
+            h25("label", null, "Unidades (itens inteiros)", h25("input", { className: "inp num", inputMode: "numeric", placeholder: "0", value: f.unidades, onChange: e => set("unidades", e.target.value) })),
+            h25("label", { className: "desp82-larga" }, "Observação", h25("input", { className: "inp", placeholder: "Opcional", value: f.obs, onChange: e => set("obs", e.target.value) }))),
+        faltas.length > 0 && h25("div", { className: "desp82-falta" }, `Falta preencher: ${faltas.join(", ")}`),
+        h25("div", { className: "ma" }, h25("button", { className: "btn ghost", onClick: onFechar }, "Cancelar"), h25("button", { className: "btn primary", disabled: faltas.length > 0, onClick: registrar }, "Registrar retirada"))));
+}
+function conferirRetiradas84(ents, retiradas, ultimaAnterior) {
+    // perdas: data efetiva = último dia do período; retirada cobre (retirada anterior, esta]
+    const perdas = ents.map(e => ({ d: e.dataFim || e.data, kg: e.unidade === "KG" ? num(e.quantidade) : 0, un: e.unidade === "UN" ? num(e.quantidade) : 0 })).filter(p => p.d);
+    const ord = retiradas.map((r, i) => ({ r, i })).sort((a, b) => String(a.r.data).localeCompare(String(b.r.data)) || String(a.r.registradoEm || "").localeCompare(String(b.r.registradoEm || "")));
+    let antes = ultimaAnterior || "";
+    const linhas = ord.map(({ r, i }) => {
+        const doPeriodo = perdas.filter(p => p.d > antes && p.d <= r.data), kg = doPeriodo.reduce((s, p) => s + p.kg, 0), un = doPeriodo.reduce((s, p) => s + p.un, 0);
+        const pesado = num(r.pesoKg), dif = pesado - kg, ok = Math.abs(dif) <= Math.max(TOLERANCIA_RETIRADA84.kg, kg * TOLERANCIA_RETIRADA84.pct);
+        const linha = { r, i, desde: antes, kg, un, pesado, dif, ok }; antes = r.data; return linha;
+    });
+    const pend = perdas.filter(p => p.d > antes);
+    return { linhas, pendente: { kg: pend.reduce((s, p) => s + p.kg, 0), un: pend.reduce((s, p) => s + p.un, 0), desde: antes } };
+}
 function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
-    const [ano, setAno] = useState(hjD.getFullYear()), [mes, setMes] = useState(hjD.getMonth()), [form, setForm] = useState(false);
-    const doc = useFireDoc("fini_desperdicio", keyMes(ano, mes), { entradas: [] }, { vivo: true });
+    const [ano, setAno] = useState(hjD.getFullYear()), [mes, setMes] = useState(hjD.getMonth()), [form, setForm] = useState(false), [formRet, setFormRet] = useState(false);
+    const doc = useFireDoc("fini_desperdicio", keyMes(ano, mes), { entradas: [], retiradas: [] }, { vivo: true });
+    const ant84 = mes === 0 ? [ano - 1, 11] : [ano, mes - 1], docAnt = useFireDoc("fini_desperdicio", keyMes(ant84[0], ant84[1]), { entradas: [], retiradas: [] });
     const admin = adminAparelho78();
     const ents = doc.data.entradas || [];
     const produtos = useMemo(() => ["Bala a granel (vários sabores)", ...[].concat(...(balas || []).map(c => c.itens || [])), ...(itens || [])], [itens, balas]);
     const nomes = useMemo(() => listaFuncionarias(funcEsc).filter(f => f && f.nome).map(f => f.nome), [funcEsc]);
     const registrar = e => { doc.updateAndSave(d => ({ entradas: [...(d.entradas || []), e] })); setForm(false); };
+    const retiradas = doc.data.retiradas || [];
+    const ultimaAnt = (docAnt.data.retiradas || []).map(r => r.data).filter(Boolean).sort().pop() || ""; // sem retirada no mês anterior: começa a contar neste mês
+    // perdas do mês anterior que ficaram depois da última retirada de lá também entram na 1ª retirada deste mês
+    const entsComAnt = [...(docAnt.data.entradas || []).filter(e => (e.dataFim || e.data) > ultimaAnt && ultimaAnt), ...ents];
+    const conf84 = conferirRetiradas84(entsComAnt, retiradas, ultimaAnt);
+    const registrarRetirada = r => { doc.updateAndSave(d => ({ retiradas: [...(d.retiradas || []), r] })); setFormRet(false); };
+    const marcarLancado = (i, v) => { if (!admin) return; doc.updateAndSave(d => ({ retiradas: (d.retiradas || []).map((r, j) => j === i ? { ...r, lancadoSaidas: v ? new Date().toISOString() : "" } : r) })); };
+    const delRet = i => { if (!admin) return; if (!confirm("Excluir esta retirada?")) return; doc.updateAndSave(d => ({ retiradas: (d.retiradas || []).filter((_, j) => j !== i) })); };
     const del = i => { if (!admin) return; if (!confirm("Excluir este registro de perda?")) return; doc.updateAndSave(d => ({ entradas: (d.entradas || []).filter((_, j) => i !== j) })); };
     const totalKg = ents.filter(e => e.unidade === "KG").reduce((s, e) => s + num(e.quantidade), 0);
     const totalUn = ents.filter(e => e.unidade === "UN").reduce((s, e) => s + num(e.quantidade), 0);
@@ -3521,11 +3571,13 @@ function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
     return h25(React.Fragment, null,
         h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Desperdício"), h25("div", { className: "hsub" }, "Somente perdas em kg geram valor; itens unitários ficam apenas em quantidade.")), h25(Status, { ...doc })),
         h25(ErrBox, { ...doc }),
-        h25("div", { className: "toolbar" }, h25(MonthNav, { ano, mes, setAno, setMes, dirty: doc.dirty }), h25("div", { className: "tl" }, h25("button", { className: "btn primary", onClick: () => setForm(true), disabled: doc.status === "load" }, "+ Registrar perda"))),
+        h25("div", { className: "toolbar" }, h25(MonthNav, { ano, mes, setAno, setMes, dirty: doc.dirty }), h25("div", { className: "tl" }, h25("button", { className: "btn ghost", onClick: () => setFormRet(true), disabled: doc.status === "load" }, "🗑 Registrar retirada"), h25("button", { className: "btn primary", onClick: () => setForm(true), disabled: doc.status === "load" }, "+ Registrar perda"))),
         h25("div", { className: "totbar" },
             h25("div", { className: "tt" }, h25("span", null, "Valor por kg"), h25("b", null, brl(PRECO_DESPERDICIO_KG))),
             h25("div", { className: "tt" }, h25("span", null, "Bala desperdiçada"), h25("div", { className: "waste-kpi" }, h25("b", { className: "hl" }, kgF(totalKg)), h25("small", null, `${totalUn.toLocaleString("pt-BR")} un`))),
-            h25("div", { className: "tt" }, h25("span", null, "Custo do desperdício em kg"), h25("b", { className: "hl" }, brl(totalValor)))),
+            h25("div", { className: "tt" }, h25("span", null, "Custo do desperdício em kg"), h25("b", { className: "hl" }, brl(totalValor))),
+            h25("div", { className: "tt" }, h25("span", null, "Retirado (pesado)"), h25("b", null, kgF(conf84.linhas.reduce((t, l) => t + l.pesado, 0)))),
+            h25("div", { className: "tt" }, h25("span", null, "Aguardando retirada"), h25("div", { className: "waste-kpi" }, h25("b", null, kgF(conf84.pendente.kg)), h25("small", null, conf84.pendente.un ? `${conf84.pendente.un.toLocaleString("pt-BR")} un` : "")))),
         h25("div", { className: "panel table-wrap" }, h25("table", { className: "desp82-tabela" },
             h25("thead", null, h25("tr", null, h25("th", null, "Dia"), h25("th", null, "Registrado"), h25("th", null, "Produto"), h25("th", { className: "num" }, "Qtd."), h25("th", { className: "num" }, "Valor"), h25("th", null, "Motivo"), h25("th", null, "Responsável"), admin && h25("th", null))),
             h25("tbody", null, ordem.map(({ e, i }) => { const falta = faltasDesperdicio82(e), nd = diasPeriodo82(e);
@@ -3539,7 +3591,22 @@ function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
                     h25("td", null, e.responsavel || h25("span", { className: "pfalta79-tag" }, "sem responsável")),
                     admin && h25("td", null, h25("button", { className: "rm", onClick: () => del(i), title: "Excluir registro (só admin)" }, "×"))); }),
                 !ents.length && h25("tr", null, h25("td", { colSpan: admin ? 8 : 7, className: "desp82-vazio" }, "Nenhuma perda registrada."))))),
-        form && h25(RegistrarPerda82, { ano, mes, produtos, nomes, onRegistrar: registrar, onFechar: () => setForm(false) }));
+        h25("div", { className: "panel ret84" },
+            h25("div", { className: "ret84-cab" }, h25("h3", null, "Retiradas (descarte)"), h25("span", { className: "pmini" }, "O peso retirado é comparado com as perdas lançadas desde a retirada anterior. Tolerância: 50 g ou 10%.")),
+            h25("div", { className: "table-wrap" }, h25("table", { className: "desp82-tabela ret84-tabela" },
+                h25("thead", null, h25("tr", null, h25("th", null, "Dia"), h25("th", null, "Registrado"), h25("th", { className: "num" }, "Pesado"), h25("th", { className: "num" }, "Perdas lançadas"), h25("th", { className: "num" }, "Diferença"), h25("th", null, "Responsável"), h25("th", null, "Saídas"), admin && h25("th", null))),
+                h25("tbody", null, conf84.linhas.map(l => h25("tr", { key: l.i, className: l.ok ? "" : "ret84-nao", title: l.r.obs || undefined },
+                    h25("td", { className: "desp82-dia" }, ddmm(l.r.data), h25("div", { className: "pmini" }, l.desde ? `perdas depois de ${ddmm(l.desde)}` : "perdas até aqui")),
+                    h25("td", { className: "desp82-hora" }, l.r.registradoEm ? new Date(l.r.registradoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"),
+                    h25("td", { className: "num" }, kgF(l.pesado), num(l.r.unidades) > 0 && h25("div", { className: "pmini" }, `${l.r.unidades} un`)),
+                    h25("td", { className: "num" }, kgF(l.kg), l.un > 0 && h25("div", { className: "pmini" }, `${l.un.toLocaleString("pt-BR")} un`)),
+                    h25("td", { className: `num ${l.ok ? "ret84-ok" : "ret84-dif"}` }, l.ok ? "✓ bate" : `${l.dif > 0 ? "+" : "−"}${kgF(Math.abs(l.dif))}`),
+                    h25("td", null, l.r.responsavel || "—"),
+                    h25("td", null, admin ? h25("label", { className: "ret84-lanc" }, h25("input", { type: "checkbox", checked: !!l.r.lancadoSaidas, onChange: e => marcarLancado(l.i, e.target.checked) }), l.r.lancadoSaidas ? "lançado" : "lançar") : (l.r.lancadoSaidas ? "✓ lançado" : "pendente")),
+                    admin && h25("td", null, h25("button", { className: "rm", onClick: () => delRet(l.i), title: "Excluir retirada (só admin)" }, "×")))),
+                    !retiradas.length && h25("tr", null, h25("td", { colSpan: admin ? 8 : 7, className: "desp82-vazio" }, "Nenhuma retirada registrada neste mês.")))))),
+        form && h25(RegistrarPerda82, { ano, mes, produtos, nomes, onRegistrar: registrar, onFechar: () => setForm(false) }),
+        formRet && h25(RegistrarRetirada84, { ano, mes, nomes, pendente: conf84.pendente, onRegistrar: registrarRetirada, onFechar: () => setFormRet(false) }));
 }
 
 function normalizaCabecalhoVendas(v) {
