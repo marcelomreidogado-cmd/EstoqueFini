@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V86</title>
+<title>FINI Petrópolis · Gestão V87</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -565,9 +565,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "04/12/2026 - V86_REVISAO_FOLHA_PONTO";
+const FINI_BUILD = "04/12/2026 - V87_BATIDA_PROTEGIDA";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "04/12/2026 · V86_REVISAO_FOLHA_PONTO";
+const APP_VERSION = "04/12/2026 · V87_BATIDA_PROTEGIDA";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2690,6 +2690,17 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
         const isLivreSemSenha = (k === "tipo" && !TIPOS_QUE_DESCONTAM85.includes(normalizeTipoPonto(v))) || k === "obs";
         if (!isLivreSemSenha && !exigirAdmin())
             return;
+        // V87: marcar ausência num dia que já tem batida apagava as batidas (Jeanny 29/10, Leidiane 24/11).
+        // Agora: a loja não troca; o admin confirma. Voltar para "Trabalho" devolve as batidas registradas pelo ID.
+        if (isTipoLivre) {
+            const atualRaw = (((doc.data.funcionarias || {})[funcNome] || {}).dias || {})[dd] || {};
+            const tpNovo = normalizeTipoPonto(v);
+            const horas = CAMPOS_PONTO.filter(c => atualRaw[c]).map(c => atualRaw[c]);
+            if (tpNovo && tpNovo !== "Feriado" && horas.length) {
+                if (!adminOn) { setPontoMsg(`O dia ${dd}/${pad(mes + 1)} tem batida (${horas.join(", ")}). Para marcar como ${tpNovo}, peça ao administrador.`); return; }
+                if (!confirm(`O dia ${dd}/${pad(mes + 1)} tem batida (${horas.join(", ")}). Marcar como ${tpNovo} tira essas batidas da conta (ficam guardadas e voltam se o dia voltar para Trabalho). Continuar?`)) return;
+            }
+        }
         doc.updateAndSave(d => {
             var _a;
             const all = d.funcionarias || {};
@@ -2698,6 +2709,8 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
             let row = { ...base, [k]: v };
             if (isTipoLivre)
                 row = { ...aplicarTipoPonto(base, v, ano, mes, dd, funcAtual, diasEscala[dd]), tipoManual: true, tipoAutoEscala: false };
+            if (isTipoLivre && !normalizeTipoPonto(v)) // V87: voltou para Trabalho → devolve as batidas registradas pelo ID
+                (base.registrosPonto || []).forEach(g => { if (g && g.campo && g.hora && CAMPOS_PONTO.includes(g.campo) && !row[g.campo]) row[g.campo] = g.hora; });
             row = {
                 ...row,
                 alteradoManualEm: new Date().toISOString(),
