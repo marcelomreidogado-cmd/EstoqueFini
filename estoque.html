@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V87</title>
+<title>FINI Petrópolis · Gestão V88</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -368,6 +368,7 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .cx82-semdata .inp{border-color:#e05a4a;box-shadow:0 0 0 2px #fde4df}.cx82-aviso{color:#c62f22;font-weight:600;font-size:12px}
 .cx82-incerto{background:#fff6dc;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#7a5a00}.inp.cx82-conferir{background:#fff6dc;border-color:#e8c15a}
 .cx82-ver{max-width:480px}.cx82-dados{display:grid;grid-template-columns:1fr;gap:2px;margin:12px 0}.cx82-linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:14px}.cx82-linha b{white-space:nowrap}
+.ponto88-aviso{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#fff3dc;border:1px solid #f0c98a;color:#8a4a06;font-size:13px;line-height:1.4}
 .pconf85{display:flex;width:max-content;align-items:center;gap:5px;margin-top:3px;font-size:10px;font-weight:800;color:#a0570a;background:#fff3dc;border:1px solid #f0c98a;border-radius:999px;padding:1px 7px;white-space:nowrap;cursor:help}
 .pconf85-btn{border:0;background:none;color:#a0570a;text-decoration:underline;font-size:10px;font-weight:700;cursor:pointer;padding:0}
 .esc76-senha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
@@ -565,9 +566,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "04/12/2026 - V87_BATIDA_PROTEGIDA";
+const FINI_BUILD = "04/12/2026 - V88_PONTO_SEM_REPETICAO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "04/12/2026 · V87_BATIDA_PROTEGIDA";
+const APP_VERSION = "04/12/2026 · V88_PONTO_SEM_REPETICAO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2608,7 +2609,14 @@ function agoraHHMM() { const d = new Date(); return pad(d.getHours()) + ":" + pa
 const CAMPOS_PONTO = ["entrada", "saidaAlmoco", "retornoAlmoco", "saida"];
 const ROTULOS_PONTO = { entrada: "Entrada", saidaAlmoco: "Saída almoço", retornoAlmoco: "Volta almoço", saida: "Saída", retornoAlmoco2: "Volta do 2º almoço" };
 const SENHA_ADMIN_PONTO = "2231";
-const INTERVALO_MINIMO_PONTO_MS = 2 * 60 * 1000;
+const INTERVALO_MINIMO_PONTO_MS = 5 * 60 * 1000; // V88: 5 min sem nenhuma batida nova (antes 2 min)
+const AVISO_PONTO_SEGUIDO_MIN88 = 30; // V88: batida até 30 min depois da anterior pede confirmação reforçada
+function ultimaBatida88(row) {
+    const regs = ((row && row.registrosPonto) || []).filter(g => g && g.registradoEm).sort((a, b) => String(a.registradoEm).localeCompare(String(b.registradoEm)));
+    const g = regs[regs.length - 1];
+    if (!g) return null;
+    return { campo: g.campo, hora: g.hora, min: Math.max(0, Math.round((Date.now() - new Date(g.registradoEm).getTime()) / 60000)) };
+}
 function bloqueioPontoRestante(row, id) {
     const registros = (row && row.registrosPonto) || [];
     const tempos = registros.map(r => new Date(r.registradoEm || 0).getTime()).filter(Number.isFinite);
@@ -2630,6 +2638,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
     const [adminPin, setAdminPin] = useState("");
     const [adminOn, setAdminOn] = useState(false);
     const [confirmacao, setConfirmacao] = useState(null);
+    const [salvandoPonto88, setSalvandoPonto88] = useState(false);
     const [dataAtestado, setDataAtestado] = useState(HOJE);
     const [dataFalta, setDataFalta] = useState(HOJE);
     const doc = useFireDoc("fini_folha_ponto", keyMes(ano, mes), { funcionarias: {}, anotacoes: "", status: "Aberto" }, { vivo: true });
@@ -2845,13 +2854,15 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
             return;
         }
         const hora = agoraHHMM();
-        setConfirmacao({ f, dd, campo, hora });
+        setConfirmacao({ f, dd, campo, hora, ultimo: ultimaBatida88(row) });
         setPontoMsg("Confira o tipo de registro e o horário antes de confirmar.");
     };
     const confirmarPonto = async () => {
         if (!confirmacao)
             return;
         const { f, dd, campo, hora } = confirmacao;
+        if (salvandoPonto88) return; // V88: segundo toque no botão não grava outra batida
+        setSalvandoPonto88(true);
         setPontoMsg("Conferindo e salvando registro no Firebase...");
         try {
             let baseDoc = doc.data || { funcionarias: {} };
@@ -2906,6 +2917,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
             console.error("Erro ao registrar ponto", e);
             setPontoMsg("Não foi possível salvar o registro. Confira a conexão e tente novamente.");
         }
+        finally { setSalvandoPonto88(false); }
     };
     const salvar = async () => { const ok = await doc.save(); if (ok)
         alert("Folha de ponto salva com sucesso."); };
@@ -3090,10 +3102,12 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                     React.createElement("div", null, React.createElement("span", null, "Funcion\u00E1ria"), confirmacao.f.nome),
                     React.createElement("div", null, React.createElement("span", null, "Registro"), ROTULOS_PONTO[confirmacao.campo]),
                     React.createElement("div", null, React.createElement("span", null, "Data"), fmtD(`${keyMes(ano, mes)}-${confirmacao.dd}`)),
-                    React.createElement("div", null, React.createElement("span", null, "Aten\u00E7\u00E3o"), "Confira para evitar duplicidade")),
+                    React.createElement("div", null, React.createElement("span", null, "\u00DAltima batida"), confirmacao.ultimo ? `${ROTULOS_PONTO[confirmacao.ultimo.campo] || confirmacao.ultimo.campo} às ${confirmacao.ultimo.hora}` : "Nenhuma hoje")),
+                confirmacao.ultimo && confirmacao.ultimo.min < AVISO_PONTO_SEGUIDO_MIN88 && React.createElement("div", { className: "ponto88-aviso" },
+                    "⚠ Você já bateu ", React.createElement("b", null, ROTULOS_PONTO[confirmacao.ultimo.campo] || confirmacao.ultimo.campo), ` há ${confirmacao.ultimo.min} min. Só confirme se for mesmo a `, React.createElement("b", null, ROTULOS_PONTO[confirmacao.campo]), "."),
                 React.createElement("div", { className: "ma" },
                     React.createElement("button", { className: "btn ghost", onClick: () => { setConfirmacao(null); setPontoMsg("Registro cancelado. Nenhum hor\u00E1rio foi gravado."); } }, "Cancelar"),
-                    React.createElement("button", { className: "btn primary", onClick: confirmarPonto }, "Confirmar e gravar")))),
+                    React.createElement("button", { className: "btn primary", onClick: confirmarPonto, disabled: salvandoPonto88 }, salvandoPonto88 ? "Gravando…" : (confirmacao.ultimo && confirmacao.ultimo.min < AVISO_PONTO_SEGUIDO_MIN88 ? `Sim, é a ${ROTULOS_PONTO[confirmacao.campo]}` : "Confirmar e gravar"))))),
         showM && adminOn && React.createElement(ModalFuncEsc, { funcs: funcs, onSave: l => { onSaveFuncEsc(l); setShowM(false); }, onClose: () => setShowM(false) }));
 }
 /* ══ V25 · FLUXOS GERENCIAIS LIMPOS ══ */
