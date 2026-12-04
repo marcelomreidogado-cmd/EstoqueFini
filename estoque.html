@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V85</title>
+<title>FINI Petrópolis · Gestão V86</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -368,6 +368,8 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .cx82-semdata .inp{border-color:#e05a4a;box-shadow:0 0 0 2px #fde4df}.cx82-aviso{color:#c62f22;font-weight:600;font-size:12px}
 .cx82-incerto{background:#fff6dc;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#7a5a00}.inp.cx82-conferir{background:#fff6dc;border-color:#e8c15a}
 .cx82-ver{max-width:480px}.cx82-dados{display:grid;grid-template-columns:1fr;gap:2px;margin:12px 0}.cx82-linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:14px}.cx82-linha b{white-space:nowrap}
+.pconf85{display:flex;width:max-content;align-items:center;gap:5px;margin-top:3px;font-size:10px;font-weight:800;color:#a0570a;background:#fff3dc;border:1px solid #f0c98a;border-radius:999px;padding:1px 7px;white-space:nowrap;cursor:help}
+.pconf85-btn{border:0;background:none;color:#a0570a;text-decoration:underline;font-size:10px;font-weight:700;cursor:pointer;padding:0}
 .esc76-senha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
 .esc76-painel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 12px;box-shadow:var(--shadow)}.esc76-painel.alerta{border-color:#e7b8a6}
 .esc76-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.esc76-resumo{flex:1 1 220px;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:left;min-width:0}
@@ -563,9 +565,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "04/12/2026 - V85_FOLGA_FERIADO_SEM_DEBITO";
+const FINI_BUILD = "04/12/2026 - V86_REVISAO_FOLHA_PONTO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "04/12/2026 · V85_FOLGA_FERIADO_SEM_DEBITO";
+const APP_VERSION = "04/12/2026 · V86_REVISAO_FOLHA_PONTO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2540,6 +2542,17 @@ function faltasBatida79(row, sug, iso, escalada) {
 function minutosTrabalhadosPonto(row, intervalo = intervaloBatido79(row) ?? durToMin(row.intervalo ?? "01:00")) {
     return row.entrada && row.saida ? Math.max(0, diffHora(row.entrada, row.saida) - intervalo) : 0;
 }
+// V85: tipo marcado à mão que não bate com a escala (ex.: "Folga extra" num dia que a escala tem como folga normal)
+function conflitoEscala85(row, escDia, nome) {
+    if (!row || !row.tipoManual || !escDia || row.origemCompensacao) return "";
+    const tp = normalizeTipoPonto(row.tipo), folgas = String(escDia.folga || "").split(",").map(x => x.trim());
+    const escFolga = folgas.includes(nome), escTrab = (escDia.slots || []).some(sl => sl && sl.nome === nome);
+    if (tp === "Folga extra" && escFolga) return "Na escala este dia é folga normal da semana — como \"Folga extra\" ele tira a jornada do banco.";
+    if (["Folga", "Folga extra", "Falta"].includes(tp) && escTrab) return `Na escala ela trabalha neste dia, mas está marcado como "${tp}".`;
+    if (!tp && escFolga) return "Na escala este dia é folga, mas está marcado como trabalho.";
+    return "";
+}
+const TIPOS_QUE_DESCONTAM85 = ["Folga extra", "Falta"];
 function calcPonto(row, ano, mes, dd, func) {
     const ativa = rowAtivaPonto(row, ano, mes, dd);
     const tp = normalizeTipoPonto(row.tipo);
@@ -2563,6 +2576,10 @@ function calcPonto(row, ano, mes, dd, func) {
     if (tp === "Folga extra") {
         const banco = -jornadaMinFunc(func, dataPonto73(ano, mes, dd)) + ajuste;
         return { ativa: true, prevista: 0, trabalhada: 0, intervalo: 0, extra: 0, devida: 0, banco, credito: Math.max(0, banco), debito: Math.max(0, -banco) };
+    }
+    // V85: dia de hoje ainda aberto (bateu entrada e falta a saída) não entra no banco até fechar
+    if (dataPonto73(ano, mes, dd) === HOJE && CAMPOS_PONTO.some(c => row[c]) && !row.saida) {
+        return { ativa: true, prevista: 0, trabalhada: 0, intervalo: 0, extra: 0, devida: 0, banco: 0, credito: 0, debito: 0, emAndamento: true };
     }
     // A jornada prevista vem sempre do cadastro atual da funcionária.
     // Assim, se mudar de 7h para 7:20h, a folha recalcula automaticamente, inclusive dias já lançados.
@@ -2669,7 +2686,8 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
         return; doc.updateAndSave(d => ({ funcionarias: { ...(d.funcionarias || {}), [funcNome]: { ...((d.funcionarias || {})[funcNome] || { dias: {} }), ...patch, alteradoManualEm: new Date().toISOString(), alteradoManualPor: "ADMIN" } } })); };
     const setDia = (dd, k, v) => {
         const isTipoLivre = k === "tipo";
-        const isLivreSemSenha = k === "tipo" || k === "obs";
+        // V85: "Folga extra" e "Falta" descontam a jornada do banco — só com a senha (antes a loja marcava sozinha)
+        const isLivreSemSenha = (k === "tipo" && !TIPOS_QUE_DESCONTAM85.includes(normalizeTipoPonto(v))) || k === "obs";
         if (!isLivreSemSenha && !exigirAdmin())
             return;
         doc.updateAndSave(d => {
@@ -2707,6 +2725,15 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
         if ((atual.entrada || atual.saidaAlmoco || atual.retornoAlmoco || atual.saida) && !confirm(`O dia ${dd}/${pad(mes + 1)} já possui horário registrado. Marcar como ${tipoOcorrencia} removerá esses horários. Continuar?`)) return;
         setDia(dd, "tipo", tipoOcorrencia);
         setPontoMsg(`✅ ${tipoOcorrencia} registrado em ${dd}/${pad(mes + 1)}/${ano} para ${funcAtual.nome}.`);
+    };
+    const seguirEscala85 = dd => {
+        if (!exigirAdmin()) return;
+        doc.updateAndSave(d => {
+            const all = d.funcionarias || {}, fd = all[funcNome] || { saldoInicial: "", dias: {} }, atual = { ...((fd.dias || {})[dd] || {}) };
+            ["tipo", "tipoManual", "tipoAutoEscala", "jornada", "intervalo", "alteradoManualEm", "alteradoManualPor"].forEach(k => delete atual[k]);
+            return { funcionarias: { ...all, [funcNome]: { ...fd, dias: { ...(fd.dias || {}), [dd]: { ...atual, voltouEscalaEm: new Date().toISOString() } } } } };
+        });
+        setPontoMsg(`✅ ${dd}/${pad(mes + 1)} voltou a seguir a escala.`);
     };
     const limparDia = dd => {
         if (!exigirAdmin())
@@ -2964,7 +2991,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                         React.createElement("th", null, "Obs"),
                         React.createElement("th", null))),
                 React.createElement("tbody", null, Array.from({ length: nd }, (_, i) => i + 1).map(i => {
-                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual), sug = escalaSugeridaPonto(ano, mes, dd, funcAtual, row.tipo, diasEscala[dd]), isDom = dt.getDay() === 0, isFer = isFeriadoTipo(row.tipo), isFolga = isFolgaTipo(row.tipo), faltou = faltasBatida79(row, sug, dataPonto73(ano, mes, dd), Boolean(turnoEscala73(diasEscala[dd], funcAtual.nome))), cls = (isFer ? " pfer" : "") + (isFolga ? " pfolga" : "") + (calc.banco < 0 ? " palert" : "") + (faltou.length ? " pfalta79" : "");
+                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual), sug = escalaSugeridaPonto(ano, mes, dd, funcAtual, row.tipo, diasEscala[dd]), isDom = dt.getDay() === 0, isFer = isFeriadoTipo(row.tipo), isFolga = isFolgaTipo(row.tipo), faltou = faltasBatida79(row, sug, dataPonto73(ano, mes, dd), Boolean(turnoEscala73(diasEscala[dd], funcAtual.nome))), conflito85 = conflitoEscala85(row, diasEscala[dd], funcAtual.nome), cls = (isFer ? " pfer" : "") + (isFolga ? " pfolga" : "") + (calc.banco < 0 ? " palert" : "") + (faltou.length ? " pfalta79" : "");
                     return React.createElement("tr", { key: dd, className: cls, title: faltou.length ? `Faltou bater: ${faltou.join(", ")}` : undefined },
                         React.createElement("td", { className: (isDom ? "pdate pdom" : "pdate") },
                             dd,
@@ -2977,7 +3004,9 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                                 React.createElement("option", { value: "" }, "Trabalho"),
                                 row.origemCompensacao && React.createElement("option", { value: "Folga feriado", disabled: true }, "Folga feriado"),
                                 opcoesTipoPonto().map(t => React.createElement("option", { key: t }, t))),
-                            row.tipoAutoEscala && React.createElement("div", { className: "pmini" }, row.origemCompensacao ? `Compensa ${dataCurtaCompensacao(row.origemCompensacao)}` : "Puxado da escala")),
+                            row.tipoAutoEscala && React.createElement("div", { className: "pmini" }, row.origemCompensacao ? `Compensa ${dataCurtaCompensacao(row.origemCompensacao)}` : "Puxado da escala"),
+                            conflito85 && React.createElement("div", { className: "pconf85", title: `${conflito85}${dias[dd] && dias[dd].alteradoManualEm ? ` Marcado em ${new Date(dias[dd].alteradoManualEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${dias[dd].alteradoManualPor === "TIPO_LIVRE" ? " pela loja" : ""}.` : ""}` }, "≠ escala", adminOn && React.createElement("button", { className: "pconf85-btn", onClick: () => seguirEscala85(dd), title: "Voltar a seguir a escala neste dia" }, "seguir escala")),
+                            calc.emAndamento && React.createElement("div", { className: "pmini" }, "em andamento")),
                         React.createElement("td", null,
                             React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.entrada || "", placeholder: sug.entrada || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "entrada", e.target.value), onBlur: e => adminOn && setDia(dd, "entrada", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 0940" : "Registro autom\u00E1tico por ID" })),
                         React.createElement("td", null,
