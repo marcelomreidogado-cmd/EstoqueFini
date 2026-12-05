@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V91</title>
+<title>FINI Petrópolis · Gestão V92</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -569,9 +569,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "05/12/2026 - V91_ENTRADA_NO_HORARIO";
+const FINI_BUILD = "05/12/2026 - V92_TRAVA_ALMOCO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "05/12/2026 · V91_ENTRADA_NO_HORARIO";
+const APP_VERSION = "05/12/2026 · V92_TRAVA_ALMOCO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2641,6 +2641,25 @@ function bloqueioEntradaAntecipada91(escDia, nome, horaAgora) {
     const libera = horaToMin(t.entrada) - ANTECIPACAO_MAX_ENTRADA91;
     return horaToMin(horaAgora) < libera ? { turno: t.entrada, libera: minParaHora73(libera) } : null;
 }
+// V92: volta do almoço só depois do intervalo completo (1h). Almoço dividido: a 1ª parte pode ter 30 min ou mais,
+// e a 2ª volta só sai quando as duas pausas somam o intervalo do dia.
+const MIN_PARTE_ALMOCO92 = 30;
+function travaAlmoco92(row, campo, horaAgora, intervaloPrev) {
+    if (!intervaloPrev || intervaloPrev <= 0) return null;
+    const agora = horaToMin(horaAgora);
+    if (campo === "retornoAlmoco" && row.saidaAlmoco) {
+        const passou = agora - horaToMin(row.saidaAlmoco);
+        if (passou >= intervaloPrev) return null;
+        if (passou >= MIN_PARTE_ALMOCO92) return { aviso: `Almoço dividido: 1ª parte de ${passou} min. Na 2ª saída, a volta só libera depois de ${intervaloPrev - passou} min.` };
+        return { bloqueio: `Saída do almoço às ${row.saidaAlmoco}. A volta libera às ${minParaHora73(horaToMin(row.saidaAlmoco) + intervaloPrev)} (1h completa) ou às ${minParaHora73(horaToMin(row.saidaAlmoco) + MIN_PARTE_ALMOCO92)} se for almoço dividido (30 + 30).` };
+    }
+    if (campo === "retornoAlmoco2" && row.saida && row.saidaAlmoco && row.retornoAlmoco) {
+        const falta = intervaloPrev - diffHora(row.saidaAlmoco, row.retornoAlmoco);
+        const passou = agora - horaToMin(row.saida);
+        if (falta > 0 && passou < falta) return { bloqueio: `2ª parte do almoço: saiu às ${row.saida} e faltam ${falta} min para completar o almoço. A volta libera às ${minParaHora73(horaToMin(row.saida) + falta)}.` };
+    }
+    return null;
+}
 const AVISO_PONTO_SEGUIDO_MIN88 = 30; // V88: batida até 30 min depois da anterior pede confirmação reforçada
 function ultimaBatida88(row) {
     const regs = ((row && row.registrosPonto) || []).filter(g => g && g.registradoEm).sort((a, b) => String(a.registradoEm).localeCompare(String(b.registradoEm)));
@@ -2902,11 +2921,13 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
         }
         const hora = agoraHHMM();
         const cedo = campo === "entrada" ? bloqueioEntradaAntecipada91(diasEscala[dd], f.nome, hora) : null;
+        const almoco = travaAlmoco92(row, campo, hora, durToMin(escalaSugeridaPonto(ano, mes, dd, f, "", diasEscala[dd]).intervalo));
+        if (almoco && almoco.bloqueio) { setPontoMsg(`${f.nome}: ${almoco.bloqueio}`); return; }
         if (cedo) {
             setPontoMsg(`${f.nome}, seu turno hoje começa às ${cedo.turno}. A entrada pode ser registrada a partir das ${cedo.libera}. Se foi chamada para chegar antes, fale com o administrador.`);
             return;
         }
-        setConfirmacao({ f, dd, campo, hora, ultimo: ultimaBatida88(row) });
+        setConfirmacao({ f, dd, campo, hora, ultimo: ultimaBatida88(row), avisoAlmoco: almoco && almoco.aviso, divididoPendente: campo === "saida" && row.saidaAlmoco && row.retornoAlmoco && diffHora(row.saidaAlmoco, row.retornoAlmoco) < durToMin(escalaSugeridaPonto(ano, mes, dd, f, "", diasEscala[dd]).intervalo) });
         setPontoMsg("Confira o tipo de registro e o horário antes de confirmar.");
     };
     const confirmarPonto = async () => {
@@ -2950,6 +2971,8 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                 return;
             }
             const cedo = campo === "entrada" ? bloqueioEntradaAntecipada91(diasEscala[dd], f.nome, hora) : null;
+            const almoco2 = travaAlmoco92(row, campo, hora, durToMin(escalaSugeridaPonto(ano, mes, dd, f, "", diasEscala[dd]).intervalo));
+            if (almoco2 && almoco2.bloqueio) { setConfirmacao(null); setPontoMsg(almoco2.bloqueio); return; }
             if (cedo) { setConfirmacao(null); setPontoMsg(`Entrada só a partir das ${cedo.libera} (turno às ${cedo.turno}).`); return; }
             const novoRegistro = { campo, hora, registradoEm: new Date().toISOString(), id: f.id, nome: f.nome, origem: "ID_FUNCIONARIA_CONFIRMADO" };
             // 5ª batida: a "saída" anterior era a saída para o 2º almoço; esta é a volta. A 6ª vira a saída de verdade.
@@ -3163,7 +3186,9 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                     React.createElement("div", null, React.createElement("span", null, "Registro"), ROTULOS_PONTO[confirmacao.campo]),
                     React.createElement("div", null, React.createElement("span", null, "Data"), fmtD(`${keyMes(ano, mes)}-${confirmacao.dd}`)),
                     React.createElement("div", null, React.createElement("span", null, "\u00DAltima batida"), confirmacao.ultimo ? `${ROTULOS_PONTO[confirmacao.ultimo.campo] || confirmacao.ultimo.campo} às ${confirmacao.ultimo.hora}` : "Nenhuma hoje")),
-                confirmacao.ultimo && confirmacao.ultimo.min < AVISO_PONTO_SEGUIDO_MIN88 && React.createElement("div", { className: "ponto88-aviso" },
+                confirmacao.avisoAlmoco && React.createElement("div", { className: "ponto88-aviso" }, "🍽 ", confirmacao.avisoAlmoco),
+                confirmacao.divididoPendente && React.createElement("div", { className: "ponto88-aviso" }, "🍽 O almoço de hoje está dividido e falta a 2ª parte. Se esta for a saída para a 2ª parte do almoço, confirme: a próxima batida será a volta."),
+                confirmacao.ultimo && confirmacao.ultimo.min < AVISO_PONTO_SEGUIDO_MIN88 && !confirmacao.avisoAlmoco && React.createElement("div", { className: "ponto88-aviso" },
                     "⚠ Você já bateu ", React.createElement("b", null, ROTULOS_PONTO[confirmacao.ultimo.campo] || confirmacao.ultimo.campo), ` há ${confirmacao.ultimo.min} min. Só confirme se for mesmo a `, React.createElement("b", null, ROTULOS_PONTO[confirmacao.campo]), "."),
                 React.createElement("div", { className: "ma" },
                     React.createElement("button", { className: "btn ghost", onClick: () => { setConfirmacao(null); setPontoMsg("Registro cancelado. Nenhum hor\u00E1rio foi gravado."); } }, "Cancelar"),
