@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V88</title>
+<title>FINI Petrópolis · Gestão V89</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -368,6 +368,8 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .cx82-semdata .inp{border-color:#e05a4a;box-shadow:0 0 0 2px #fde4df}.cx82-aviso{color:#c62f22;font-weight:600;font-size:12px}
 .cx82-incerto{background:#fff6dc;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#7a5a00}.inp.cx82-conferir{background:#fff6dc;border-color:#e8c15a}
 .cx82-ver{max-width:480px}.cx82-dados{display:grid;grid-template-columns:1fr;gap:2px;margin:12px 0}.cx82-linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:14px}.cx82-linha b{white-space:nowrap}
+.anot89-antiga{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff3dc;border:1px solid #f0c98a;font-size:12px;white-space:pre-wrap;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.print-notas89{margin:10px 0 0;font-size:11px;white-space:pre-wrap}
 .ponto88-aviso{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#fff3dc;border:1px solid #f0c98a;color:#8a4a06;font-size:13px;line-height:1.4}
 .pconf85{display:flex;width:max-content;align-items:center;gap:5px;margin-top:3px;font-size:10px;font-weight:800;color:#a0570a;background:#fff3dc;border:1px solid #f0c98a;border-radius:999px;padding:1px 7px;white-space:nowrap;cursor:help}
 .pconf85-btn{border:0;background:none;color:#a0570a;text-decoration:underline;font-size:10px;font-weight:700;cursor:pointer;padding:0}
@@ -566,9 +568,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "04/12/2026 - V88_PONTO_SEM_REPETICAO";
+const FINI_BUILD = "05/12/2026 - V89_ANOTACOES_POR_FUNCIONARIA";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "04/12/2026 · V88_PONTO_SEM_REPETICAO";
+const APP_VERSION = "05/12/2026 · V89_ANOTACOES_POR_FUNCIONARIA";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2757,6 +2759,22 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
         });
         setPontoMsg(`✅ ${dd}/${pad(mes + 1)} voltou a seguir a escala.`);
     };
+    const salvarAnotacao89 = texto => {
+        if (!funcNome) return;
+        doc.updateAndSave(d => {
+            const all = d.funcionarias || {}, fd = all[funcNome] || { saldoInicial: "", dias: {} };
+            return { funcionarias: { ...all, [funcNome]: { ...fd, anotacoes: texto } } };
+        });
+    };
+    const passarAnotacao89 = () => {
+        if (!exigirAdmin() || !funcNome) return;
+        doc.updateAndSave(d => {
+            const all = d.funcionarias || {}, fd = all[funcNome] || { saldoInicial: "", dias: {} };
+            const junto = [fd.anotacoes, d.anotacoes].filter(Boolean).join("\n");
+            return { anotacoes: "", funcionarias: { ...all, [funcNome]: { ...fd, anotacoes: junto } } };
+        });
+        setPontoMsg(`✅ Anotação antiga passada para ${funcNome}.`);
+    };
     const limparDia = dd => {
         if (!exigirAdmin())
             return;
@@ -3057,8 +3075,12 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                 })))),
         React.createElement("div", { className: "totbar", style: { marginTop: 14 } },
             React.createElement("div", { className: "tt", style: { flex: 1 } },
-                React.createElement("span", null, "Anota\u00E7\u00F5es gerais da folha"),
-                React.createElement("textarea", { className: "inp", style: { width: "100%", minHeight: 52, resize: "vertical", marginTop: 4 }, value: doc.data.anotacoes || "", placeholder: "Acordos, compensações, folgas bonificadas, justificativas…", onChange: e => doc.updateAndSave({ anotacoes: e.target.value }) })),
+                // V89: anotações de cada funcionária (antes era um campo só do mês, para todas)
+                React.createElement("span", null, `Anota\u00E7\u00F5es de ${funcNome || "—"}`),
+                React.createElement("textarea", { className: "inp", style: { width: "100%", minHeight: 84, resize: "vertical", marginTop: 4 }, value: ((doc.data.funcionarias || {})[funcNome] || {}).anotacoes || "", disabled: !funcNome, placeholder: `Acordos, compensações, justificativas de ${funcNome || "funcionária"}…`, onChange: e => salvarAnotacao89(e.target.value) }),
+                adminOn && doc.data.anotacoes && React.createElement("div", { className: "anot89-antiga" },
+                    React.createElement("b", null, "Anotação antiga do mês (sem funcionária): "), doc.data.anotacoes,
+                    React.createElement("button", { className: "btn ghost sm", onClick: () => passarAnotacao89() }, `Passar para ${funcNome}`))),
             React.createElement("div", { className: "tt" },
                 React.createElement("span", null, "Status"),
                 React.createElement("select", { className: "inp", value: doc.data.status || "Aberto", disabled: !adminOn, onChange: e => adminOn && doc.updateAndSave({ status: e.target.value }) },
@@ -3085,6 +3107,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                         React.createElement("td", null, calc.ativa ? minToDur(calc.banco) : ""),
                         React.createElement("td", null, row.obs || ""));
                 }))),
+            (((doc.data.funcionarias || {})[funcAtual.nome] || {}).anotacoes) && React.createElement("div", { className: "print-notas89" }, React.createElement("b", null, "Anotações: "), doc.data.funcionarias[funcAtual.nome].anotacoes),
             React.createElement("div", { className: "signature-box" },
                 React.createElement("div", { className: "signature-line" }, `Assinatura \u00B7 ${funcAtual.nome}`),
                 React.createElement("div", { className: "signature-line" }, "Respons\u00E1vel pela confer\u00EAncia"))),
