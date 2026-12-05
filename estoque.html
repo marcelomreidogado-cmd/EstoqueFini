@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V90</title>
+<title>FINI Petrópolis · Gestão V91</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -569,9 +569,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "05/12/2026 - V90_TOLERANCIA_CLT_PONTO";
+const FINI_BUILD = "05/12/2026 - V91_ENTRADA_NO_HORARIO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "05/12/2026 · V90_TOLERANCIA_CLT_PONTO";
+const APP_VERSION = "05/12/2026 · V91_ENTRADA_NO_HORARIO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2634,6 +2634,13 @@ const CAMPOS_PONTO = ["entrada", "saidaAlmoco", "retornoAlmoco", "saida"];
 const ROTULOS_PONTO = { entrada: "Entrada", saidaAlmoco: "Saída almoço", retornoAlmoco: "Volta almoço", saida: "Saída", retornoAlmoco2: "Volta do 2º almoço" };
 const SENHA_ADMIN_PONTO = "2231";
 const INTERVALO_MINIMO_PONTO_MS = 5 * 60 * 1000; // V88: 5 min sem nenhuma batida nova (antes 2 min)
+const ANTECIPACAO_MAX_ENTRADA91 = 5; // V91: entrada só a partir de 5 min antes do turno da escala (chegar antes não vira hora sem autorização)
+function bloqueioEntradaAntecipada91(escDia, nome, horaAgora) {
+    const t = turnoEscala73(escDia, nome);
+    if (!t || !t.entrada) return null;
+    const libera = horaToMin(t.entrada) - ANTECIPACAO_MAX_ENTRADA91;
+    return horaToMin(horaAgora) < libera ? { turno: t.entrada, libera: minParaHora73(libera) } : null;
+}
 const AVISO_PONTO_SEGUIDO_MIN88 = 30; // V88: batida até 30 min depois da anterior pede confirmação reforçada
 function ultimaBatida88(row) {
     const regs = ((row && row.registrosPonto) || []).filter(g => g && g.registradoEm).sort((a, b) => String(a.registradoEm).localeCompare(String(b.registradoEm)));
@@ -2894,6 +2901,11 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
             return;
         }
         const hora = agoraHHMM();
+        const cedo = campo === "entrada" ? bloqueioEntradaAntecipada91(diasEscala[dd], f.nome, hora) : null;
+        if (cedo) {
+            setPontoMsg(`${f.nome}, seu turno hoje começa às ${cedo.turno}. A entrada pode ser registrada a partir das ${cedo.libera}. Se foi chamada para chegar antes, fale com o administrador.`);
+            return;
+        }
         setConfirmacao({ f, dd, campo, hora, ultimo: ultimaBatida88(row) });
         setPontoMsg("Confira o tipo de registro e o horário antes de confirmar.");
     };
@@ -2937,6 +2949,8 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                 await doc.reload();
                 return;
             }
+            const cedo = campo === "entrada" ? bloqueioEntradaAntecipada91(diasEscala[dd], f.nome, hora) : null;
+            if (cedo) { setConfirmacao(null); setPontoMsg(`Entrada só a partir das ${cedo.libera} (turno às ${cedo.turno}).`); return; }
             const novoRegistro = { campo, hora, registradoEm: new Date().toISOString(), id: f.id, nome: f.nome, origem: "ID_FUNCIONARIA_CONFIRMADO" };
             // 5ª batida: a "saída" anterior era a saída para o 2º almoço; esta é a volta. A 6ª vira a saída de verdade.
             row = campo === "retornoAlmoco2"
