@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V89</title>
+<title>FINI Petrópolis · Gestão V90</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -370,6 +370,7 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .cx82-ver{max-width:480px}.cx82-dados{display:grid;grid-template-columns:1fr;gap:2px;margin:12px 0}.cx82-linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:14px}.cx82-linha b{white-space:nowrap}
 .anot89-antiga{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff3dc;border:1px solid #f0c98a;font-size:12px;white-space:pre-wrap;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .print-notas89{margin:10px 0 0;font-size:11px;white-space:pre-wrap}
+.ptol90{color:#4b6a9b}
 .ponto88-aviso{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#fff3dc;border:1px solid #f0c98a;color:#8a4a06;font-size:13px;line-height:1.4}
 .pconf85{display:flex;width:max-content;align-items:center;gap:5px;margin-top:3px;font-size:10px;font-weight:800;color:#a0570a;background:#fff3dc;border:1px solid #f0c98a;border-radius:999px;padding:1px 7px;white-space:nowrap;cursor:help}
 .pconf85-btn{border:0;background:none;color:#a0570a;text-decoration:underline;font-size:10px;font-weight:700;cursor:pointer;padding:0}
@@ -568,9 +569,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "05/12/2026 - V89_ANOTACOES_POR_FUNCIONARIA";
+const FINI_BUILD = "05/12/2026 - V90_TOLERANCIA_CLT_PONTO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "05/12/2026 · V89_ANOTACOES_POR_FUNCIONARIA";
+const APP_VERSION = "05/12/2026 · V90_TOLERANCIA_CLT_PONTO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2556,7 +2557,23 @@ function conflitoEscala85(row, escDia, nome) {
     return "";
 }
 const TIPOS_QUE_DESCONTAM85 = ["Folga extra", "Falta"];
-function calcPonto(row, ano, mes, dd, func) {
+// V90: tolerância da CLT (art. 58 §1º): variação de até 5 min por marcação, no máximo 10 min no dia, não vira extra nem desconto.
+// Passou do limite, conta tudo (Súmula 366 do TST). Com turno na escala (5x2) confere cada marcação; sem turno, o total do dia.
+const TOLERANCIA_MARCACAO90 = 5, TOLERANCIA_DIA90 = 10;
+function toleranciaPonto90(row, prevista, trabalhada, intervalo, ano, mes, dd, func, escDia) {
+    const dif = trabalhada - prevista;
+    if (!row.entrada || !row.saida) return null;
+    const t = escDia && dataPonto73(ano, mes, dd) >= INICIO_5X2 ? turnoEscala73(escDia, func && func.nome) : null;
+    if (t && t.entrada && t.saida) {
+        const sug = escalaSugeridaPonto(ano, mes, dd, func, "", escDia), intPrev = durToMin(sug.intervalo);
+        const desvios = [Math.abs(horaToMin(row.entrada) - horaToMin(t.entrada)), Math.abs(horaToMin(row.saida) - horaToMin(t.saida))];
+        if (intPrev > 0 && row.saidaAlmoco && row.retornoAlmoco) desvios.push(Math.abs(intervalo - intPrev));
+        const soma = desvios.reduce((a, b) => a + b, 0);
+        return desvios.every(x => x <= TOLERANCIA_MARCACAO90) && soma <= TOLERANCIA_DIA90 ? { dif, desvios } : null;
+    }
+    return Math.abs(dif) <= TOLERANCIA_DIA90 ? { dif, desvios: null } : null;
+}
+function calcPonto(row, ano, mes, dd, func, escDia) {
     const ativa = rowAtivaPonto(row, ano, mes, dd);
     const tp = normalizeTipoPonto(row.tipo);
     const ajuste = durToMin(row.ajuste);
@@ -2600,6 +2617,11 @@ function calcPonto(row, ano, mes, dd, func) {
         return { ativa, prevista: trabalhada > 0 ? prevista : 0, trabalhada, intervalo, extra, devida, banco, credito: Math.max(0, banco), debito: Math.max(0, -banco) };
     }
     else {
+        const tol = trabalhada > 0 ? toleranciaPonto90(row, prevista, trabalhada, intervalo, ano, mes, dd, func, escDia) : null;
+        if (tol && tol.dif !== 0) {
+            banco = ajuste;
+            return { ativa, prevista, trabalhada, intervalo, extra: 0, devida: 0, banco, credito: Math.max(0, banco), debito: Math.max(0, -banco), tolerancia: tol.dif };
+        }
         banco = (trabalhada - prevista) + ajuste;
         extra = Math.max(0, trabalhada - prevista);
         devida = Math.max(0, prevista - trabalhada);
@@ -2794,7 +2816,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
             const dd = pad(i);
             const row = getRow(dd);
             const tp = normalizeTipoPonto(row.tipo);
-            const c = calcPonto(row, ano, mes, dd, funcAtual);
+            const c = calcPonto(row, ano, mes, dd, funcAtual, diasEscala[dd]);
             if (c.ativa)
                 ativos++;
             if (tp === "Feriado")
@@ -3034,7 +3056,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                         React.createElement("th", null, "Obs"),
                         React.createElement("th", null))),
                 React.createElement("tbody", null, Array.from({ length: nd }, (_, i) => i + 1).map(i => {
-                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual), sug = escalaSugeridaPonto(ano, mes, dd, funcAtual, row.tipo, diasEscala[dd]), isDom = dt.getDay() === 0, isFer = isFeriadoTipo(row.tipo), isFolga = isFolgaTipo(row.tipo), faltou = faltasBatida79(row, sug, dataPonto73(ano, mes, dd), Boolean(turnoEscala73(diasEscala[dd], funcAtual.nome))), conflito85 = conflitoEscala85(row, diasEscala[dd], funcAtual.nome), cls = (isFer ? " pfer" : "") + (isFolga ? " pfolga" : "") + (calc.banco < 0 ? " palert" : "") + (faltou.length ? " pfalta79" : "");
+                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual, diasEscala[dd]), sug = escalaSugeridaPonto(ano, mes, dd, funcAtual, row.tipo, diasEscala[dd]), isDom = dt.getDay() === 0, isFer = isFeriadoTipo(row.tipo), isFolga = isFolgaTipo(row.tipo), faltou = faltasBatida79(row, sug, dataPonto73(ano, mes, dd), Boolean(turnoEscala73(diasEscala[dd], funcAtual.nome))), conflito85 = conflitoEscala85(row, diasEscala[dd], funcAtual.nome), cls = (isFer ? " pfer" : "") + (isFolga ? " pfolga" : "") + (calc.banco < 0 ? " palert" : "") + (faltou.length ? " pfalta79" : "");
                     return React.createElement("tr", { key: dd, className: cls, title: faltou.length ? `Faltou bater: ${faltou.join(", ")}` : undefined },
                         React.createElement("td", { className: (isDom ? "pdate pdom" : "pdate") },
                             dd,
@@ -3049,7 +3071,8 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                                 opcoesTipoPonto().map(t => React.createElement("option", { key: t }, t))),
                             row.tipoAutoEscala && React.createElement("div", { className: "pmini" }, row.origemCompensacao ? `Compensa ${dataCurtaCompensacao(row.origemCompensacao)}` : "Puxado da escala"),
                             conflito85 && React.createElement("div", { className: "pconf85", title: `${conflito85}${dias[dd] && dias[dd].alteradoManualEm ? ` Marcado em ${new Date(dias[dd].alteradoManualEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${dias[dd].alteradoManualPor === "TIPO_LIVRE" ? " pela loja" : ""}.` : ""}` }, "≠ escala", adminOn && React.createElement("button", { className: "pconf85-btn", onClick: () => seguirEscala85(dd), title: "Voltar a seguir a escala neste dia" }, "seguir escala")),
-                            calc.emAndamento && React.createElement("div", { className: "pmini" }, "em andamento")),
+                            calc.emAndamento && React.createElement("div", { className: "pmini" }, "em andamento"),
+                            calc.tolerancia && React.createElement("div", { className: "pmini ptol90", title: `Variação de ${calc.tolerancia > 0 ? "+" : "−"}${Math.abs(calc.tolerancia)} min dentro da tolerância da CLT (até 5 min por marcação, 10 min no dia): não vira extra nem desconto.` }, `tolerância ${calc.tolerancia > 0 ? "+" : "−"}${Math.abs(calc.tolerancia)} min`)),
                         React.createElement("td", null,
                             React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.entrada || "", placeholder: sug.entrada || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "entrada", e.target.value), onBlur: e => adminOn && setDia(dd, "entrada", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 0940" : "Registro autom\u00E1tico por ID" })),
                         React.createElement("td", null,
@@ -3095,7 +3118,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                 React.createElement("thead", null,
                     React.createElement("tr", null, ["Data", "Situa\u00E7\u00E3o", "Entrada", "Almo\u00E7o", "Retorno", "Sa\u00EDda", "Trab.", "Banco", "Observa\u00E7\u00E3o"].map(t => React.createElement("th", { key: t }, t)))),
                 React.createElement("tbody", null, Array.from({ length: nd }, (_, i) => i + 1).map(i => {
-                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual);
+                    const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual, diasEscala[dd]);
                     return React.createElement("tr", { key: dd },
                         React.createElement("td", null, `${dd}/${pad(mes + 1)} ${WD[dt.getDay()]}`),
                         React.createElement("td", null, normalizeTipoPonto(row.tipo) || "Trabalho"),
