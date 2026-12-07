@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V92</title>
+<title>FINI Petrópolis · Gestão V93</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-:root{--paper:#fff5f9;--card:#fffafc;--ink:#2a1018;--ink-soft:#6b4d55;--ink-faint:#b08090;--line:#f0d0dc;--line-soft:#f7e5ec;--fini:#e8266e;--fini-deep:#c01858;--yellow:#f5c000;--green:#3f8f5f;--blue:#3a6ea5;--shadow:0 18px 44px -22px rgba(60,20,40,.35)}
+:root{--paper:#fff5f9;--card:#fffafc;--ink:#2a1018;--ink-soft:#6b4d55;--ink-faint:#86596a;--line:#f0d0dc;--line-soft:#f7e5ec;--fini:#e8266e;--fini-deep:#c01858;--yellow:#f5c000;--green:#3f8f5f;--blue:#3a6ea5;--shadow:0 18px 44px -22px rgba(60,20,40,.35)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(1000px 500px at 95% -5%,rgba(232,38,110,.13),transparent 60%),radial-gradient(700px 600px at -5% 110%,rgba(245,192,0,.1),transparent 55%),var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased}
 .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
@@ -159,7 +159,7 @@ tr.hojerow{background:#fff5f8}.neg{color:var(--fini)}
 .ponto-table .pfolga{background:#eef9f2}
 .ponto-table .palert{background:#fff5e7}
 .pmini{font-size:10.5px;color:var(--ink-faint);line-height:1.35;margin-top:3px}
-.psaldo-pos{color:var(--blue)!important}.psaldo-neg{color:#d72638!important}.psaldo-zero{color:var(--ink-faint)!important}
+.psaldo-pos{color:var(--blue)!important}.psaldo-neg{color:#d72638!important}.psaldo-zero{color:#8c8287!important;font-weight:500}
 .pchip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 8px;border:1px solid var(--line);background:#fff;font-size:11px;color:var(--ink-soft);font-weight:700}
 .pchip.on{background:#fff1f6;color:var(--fini);border-color:#f3b7c9}
 .func-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -370,6 +370,61 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .cx82-ver{max-width:480px}.cx82-dados{display:grid;grid-template-columns:1fr;gap:2px;margin:12px 0}.cx82-linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:14px}.cx82-linha b{white-space:nowrap}
 .anot89-antiga{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff3dc;border:1px solid #f0c98a;font-size:12px;white-space:pre-wrap;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .print-notas89{margin:10px 0 0;font-size:11px;white-space:pre-wrap}
+/* V93: Folha de Ponto */
+.ponto93-loja{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.ponto93-id{width:150px;font-size:20px!important;font-weight:700;text-align:center;min-height:46px}
+.ponto93-bater{min-height:46px;font-size:15px}
+.ponto93-admin{margin-left:auto;align-self:center}
+.ponto93-admin.on{background:#e8f6ec;border-color:#9fd3ae;color:#1d6b38}
+.ponto93-msg{width:100%;font-size:13px;font-weight:700;color:var(--fini)}
+.ponto93-msg.ok{color:var(--green)}
+.ponto93-adminbox{max-width:460px}
+.ponto93-linha{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:10px 0}
+.ponto93-resumo{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:14px;margin-bottom:14px}
+.ponto93-saldo{background:linear-gradient(135deg,#fff,#fdeef4);border:1px solid var(--line);border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
+.ponto93-saldo>span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint)}
+.ponto93-saldo>b{font-size:40px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ponto93-saldo-sub{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--ink-soft)}
+.ponto93-saldo-sub b{font-variant-numeric:tabular-nums}
+.ponto93-saldo-sub .pinput-mini{width:64px!important;padding:3px 6px}
+.ponto93-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ponto93-num{display:flex;flex-direction:column;gap:2px}
+.ponto93-num span{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint)}
+.ponto93-num b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.comp93{display:inline-flex;margin:4px 6px 0 0;padding:4px 10px;border-radius:12px;font-size:12.5px;border:1px solid var(--line)}
+.comp93.pendente{background:#fff3dc;border-color:#f0c98a;color:#8a4a06;font-weight:700}
+.comp93.marcado{background:#eef4ff;border-color:#bcd0f2;color:#2c4f8f}
+.comp93.feito{background:#f3eef0;color:var(--ink-faint)}
+.comp93-box .tt{text-align:left}
+.ponto93-tab .pinput-mini[readonly]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;cursor:default!important}
+.ponto93-tab .pinput-mini[readonly]::placeholder{color:#c9b3bb}
+@media (min-width:761px){.ponto-scroll{max-height:none!important;overflow-x:auto;overflow-y:visible}.ponto93-tab .pobs{min-width:120px!important}.ponto93-tab .ptype{width:140px;min-width:140px}}
+@media (max-width:760px){
+ .ponto93-resumo{grid-template-columns:1fr}
+ .ponto93-nums{grid-template-columns:repeat(3,1fr)}
+ .ponto93-admin{margin-left:0}
+ .ponto93-notas{flex-direction:column}
+ .ponto93-notas .tt{min-width:0!important;width:100%}
+ .ponto-scroll{max-height:none!important;overflow:visible!important}
+ .ponto93-tab,.ponto93-tab tbody{display:block;width:100%;min-width:0!important}
+ .ponto93-tab td,.ponto93-tab .ptype,.ponto93-tab td select,.ponto93-tab .pobs,.ponto93-tab .pdate{min-width:0!important;width:auto;white-space:normal}
+ .ponto93-tab thead{display:none}
+ .ponto93-tab tr{display:grid;grid-template-columns:repeat(4,1fr);grid-template-areas:"data tipo tipo banco" "h1 h2 h3 h4" "obs obs obs obs";gap:4px 6px;padding:10px 8px;border-bottom:1px solid var(--line)}
+ .ponto93-tab td{display:block;padding:0!important;border:0!important;min-width:0}
+ .ponto93-tab .pc-data{grid-area:data}
+ .ponto93-tab .pc-tipo{grid-area:tipo}
+ .ponto93-tab .pc-tipo select{width:100%}
+ .ponto93-tab .pc-banco{grid-area:banco;text-align:right;align-self:center;font-size:15px}
+ .ponto93-tab .pc-hora:nth-of-type(3){grid-area:h1}.ponto93-tab .pc-hora:nth-of-type(4){grid-area:h2}.ponto93-tab .pc-hora:nth-of-type(5){grid-area:h3}.ponto93-tab .pc-hora:nth-of-type(6){grid-area:h4}
+ .ponto93-tab .pc-hora::before{content:attr(data-r);display:block;font-size:10px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em}
+ .ponto93-tab .pc-hora .pinput-mini{width:100%!important;padding:2px 0}
+ .ponto93-tab .pc-obs{grid-area:obs}.ponto93-tab .pc-obs .pobs{width:100%}
+ .ponto93-tab .pc-obs.vazio,.ponto93-tab .pc-int,.ponto93-tab .pc-trab,.ponto93-tab .pc-extra,.ponto93-tab .pc-dev,.ponto93-tab .pc-aj,.ponto93-tab .pc-rm{display:none}
+ .ponto93-tab.admin tr{grid-template-areas:"data tipo tipo banco" "h1 h2 h3 h4" "aj aj rm rm" "obs obs obs obs"}
+ .ponto93-tab.admin .pc-aj{display:block;grid-area:aj}.ponto93-tab.admin .pc-rm{display:block;grid-area:rm;text-align:right}.ponto93-tab.admin .pc-obs.vazio{display:block}
+}
+/* V93: alvo de toque maior em tela de toque (todas as abas) */
+@media (pointer:coarse){.btn,.btn.sm,select.inp,.inp{min-height:40px}.rm{min-width:40px;min-height:40px}.pinput-mini{min-height:36px}}
 .ptol90{color:#4b6a9b}
 .ponto88-aviso{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#fff3dc;border:1px solid #f0c98a;color:#8a4a06;font-size:13px;line-height:1.4}
 .pconf85{display:flex;width:max-content;align-items:center;gap:5px;margin-top:3px;font-size:10px;font-weight:800;color:#a0570a;background:#fff3dc;border:1px solid #f0c98a;border-radius:999px;padding:1px 7px;white-space:nowrap;cursor:help}
@@ -569,9 +624,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "05/12/2026 - V92_TRAVA_ALMOCO";
+const FINI_BUILD = "07/12/2026 - V93_FOLHA_PONTO_REDESENHO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "05/12/2026 · V92_TRAVA_ALMOCO";
+const APP_VERSION = "07/12/2026 · V93_FOLHA_PONTO_REDESENHO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -2459,13 +2514,13 @@ function ResumoCompensacoes({ compensacao, mesChave, nome }) {
     const doMes = data => data?.startsWith(mesChave + "-");
     const creditos = compensacao.creditos.filter(c => (!nome || c.nome === nome) && (doMes(c.data) || doMes(c.folga)));
     const avisos = compensacao.vinculos.filter(v => v.aviso && (!nome || v.nome === nome) && (doMes(v.data) || doMes(v.origem)));
-    return React.createElement("div", { className: "totbar" },
+    return React.createElement("div", { className: "totbar comp93-box" },
         React.createElement("div", { className: "tt" },
             React.createElement("strong", null, "Compensações de feriado"),
             !compensacao.pronto ? React.createElement("div", null, compensacao.falha ? "Histórico indisponível. Reabra a aba para consultar os vínculos." : "Consultando Escala e Ponto…") :
                 React.createElement(React.Fragment, null,
                     React.createElement("div", null, creditos.length ? "Para dar baixa, escolha o feriado na folga correspondente da Escala." : "Nenhum feriado trabalhado com saída registrada no período."),
-                    creditos.map(c => React.createElement("div", { key: compensacao.chave(c.nome, c.data) },
+                    creditos.map(c => React.createElement("div", { key: compensacao.chave(c.nome, c.data), className: "comp93 " + (c.baixa || (c.folga && c.folga <= HOJE) ? "feito" : c.folga ? "marcado" : "pendente") },
                         `${c.nome} · ${dataCurtaCompensacao(c.data)} · +${minToDur(c.minutos)} · ${c.baixa ? "Já compensado (baixa em " + dataCurtaCompensacao(c.baixa) + ")" : c.folga ? (c.folga <= HOJE ? "Compensado em " : "Folga marcada para ") + dataCurtaCompensacao(c.folga) : "A vincular ou agendar"}`)),
                     avisos.map(v => React.createElement("div", { key: compensacao.chave(v.nome, v.data) },
                         `${v.nome} · ${dataCurtaCompensacao(v.data)} · ${v.aviso}`)))));
@@ -2739,8 +2794,9 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
             setPontoMsg("Senha administrativa inválida.");
         }
     };
+    const [showAdmin93, setShowAdmin93] = useState(false);
     const exigirAdmin = () => { if (adminOn)
-        return true; setPontoMsg("Digite a senha administrativa para alterar horários, limpar dia ou saldo. Tipo, observação e anotações gerais são livres."); return false; };
+        return true; setShowAdmin93(true); setPontoMsg("Para alterar horários, limpar dia ou saldo, digite a senha em 🔐 Administrador. Tipo, observação e anotações são livres."); return false; };
     const setFuncPatch = patch => { if (!exigirAdmin())
         return; doc.updateAndSave(d => ({ funcionarias: { ...(d.funcionarias || {}), [funcNome]: { ...((d.funcionarias || {})[funcNome] || { dias: {} }), ...patch, alteradoManualEm: new Date().toISOString(), alteradoManualPor: "ADMIN" } } })); };
     const setDia = (dd, k, v) => {
@@ -3011,71 +3067,58 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                 React.createElement("div", { className: "field", style: { minWidth: 260, flex: "1 1 260px" } },
                     React.createElement("label", null, "Funcion\u00E1ria"),
                     React.createElement("div", { className: "func-chips" }, nomes.map(n => React.createElement("button", { key: n, type: "button", className: "func-chip" + (funcNome === n ? " on" : ""), onClick: () => setFuncNome(n) }, n)))),
-                React.createElement("button", { className: "btn ghost sm", onClick: () => adminOn ? setShowM(true) : exigirAdmin(), title: "Precisa da senha administrativa" }, "\u2699\uFE0F Funcion\u00E1rias"),
                 React.createElement("button", { className: "btn ghost sm", onClick: () => imprimir25("ponto") }, "\uD83D\uDDA8 Imprimir folha"),
-                React.createElement("button", { className: "btn primary", onClick: salvar, disabled: !adminOn || !doc.dirty || doc.status === "load", title: !adminOn ? "Libere a edição administrativa para salvar ajustes manuais" : "Salvar mês" }, "\uD83D\uDCBE Salvar m\u00EAs"))),
-        React.createElement("div", { style: { background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 14, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", boxShadow: "var(--shadow)" } },
+                adminOn && doc.dirty && React.createElement("button", { className: "btn primary", onClick: salvar, disabled: doc.status === "load" }, "\uD83D\uDCBE Salvar m\u00EAs"))),
+        // V93: área da loja só com o ID; senha, atestado, falta e cadastro ficam na janela do Administrador
+        React.createElement("div", { className: "ponto93-loja" },
             React.createElement("div", { className: "field" },
                 React.createElement("label", null, "Registrar ponto por ID"),
-                React.createElement("input", { className: "inp", style: { width: 135, fontSize: 18, fontWeight: 700, textAlign: "center" }, value: pontoId, onChange: e => setPontoId(e.target.value.replace(/\D/g, "")), onKeyDown: e => e.key === "Enter" && registrarPonto(), placeholder: "ID", autoComplete: "off" })),
-            React.createElement("button", { className: "btn primary", onClick: registrarPonto }, "\uD83D\uDD52 Registrar pr\u00F3ximo ponto"),
-            React.createElement("div", { className: "field" },
-                React.createElement("label", null, "Senha admin"),
-                React.createElement("input", { className: "inp", style: { width: 96, textAlign: "center" }, type: "password", value: adminPin, onChange: e => setAdminPin(e.target.value.replace(/\D/g, "")), onKeyDown: e => e.key === "Enter" && liberarAdmin(), placeholder: "\u2022\u2022\u2022\u2022", autoComplete: "off" })),
-            React.createElement("button", { className: "btn sm " + (adminOn ? "primary" : "ghost"), onClick: liberarAdmin }, adminOn ? "🔓 Admin liberado" : "🔐 Liberar edição"),
-            pontoMsg && React.createElement("div", { style: { width: "100%", fontSize: 13, fontWeight: 700, color: pontoMsg.startsWith("✅") ? "var(--green)" : "var(--fini)" } }, pontoMsg)),
-        React.createElement("div", { className: "toolbar" },
-            React.createElement("div", { className: "field" },
-                React.createElement("label", null, "Data do atestado"),
-                React.createElement("input", { className: "inp", type: "date", min: `${keyMes(ano, mes)}-01`, max: `${keyMes(ano, mes)}-${pad(nd)}`, value: dataAtestado, onChange: e => setDataAtestado(e.target.value) })),
-            React.createElement("button", { className: "btn ghost", onClick: () => registrarOcorrencia("Atestado", dataAtestado) }, "Registrar atestado"),
-            React.createElement("div", { className: "field" },
-                React.createElement("label", null, "Data da falta"),
-                React.createElement("input", { className: "inp", type: "date", min: `${keyMes(ano, mes)}-01`, max: `${keyMes(ano, mes)}-${pad(nd)}`, value: dataFalta, onChange: e => setDataFalta(e.target.value) })),
-            React.createElement("button", { className: "btn ghost", onClick: () => registrarOcorrencia("Falta", dataFalta) }, "Registrar falta")),
-        React.createElement("div", { className: "totbar" },
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Saldo inicial"),
-                React.createElement("input", { className: "inp pinput-mini", value: dadosFunc.saldoInicial || "", placeholder: "00:00", disabled: !adminOn, onChange: e => setFuncPatch({ saldoInicial: e.target.value }) })),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Dias lan\u00E7ados"),
-                React.createElement("b", null, resumo.ativos)),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Feriados"),
-                React.createElement("b", null, resumo.feriados)),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Folgas extras"),
-                React.createElement("b", { className: "psaldo-neg" }, resumo.folgasExtra)),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Atestados"),
-                React.createElement("b", null, resumo.atestados)),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Faltas"),
-                React.createElement("b", { className: "psaldo-neg" }, resumo.faltas)),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Horas trabalhadas"),
-                React.createElement("b", null, minToDur(resumo.trab))),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Horas previstas"),
-                React.createElement("b", null, minToDur(resumo.prev))),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Extras"),
-                React.createElement("b", { className: "psaldo-pos" }, minToDur(resumo.extra))),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Horas devidas"),
-                React.createElement("b", { className: "psaldo-neg" }, minToDur(resumo.devida))),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Cr\u00E9dito banco"),
-                React.createElement("b", { className: "psaldo-pos" }, minToDur(resumo.cred))),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "D\u00E9bito banco"),
-                React.createElement("b", { className: "psaldo-neg" }, minToDur(resumo.deb))),
-            React.createElement("div", { className: "tt" },
-                React.createElement("span", null, "Saldo final"),
-                React.createElement("b", { className: corSaldo(resumo.saldo) }, minToDur(resumo.saldo)))),
+                React.createElement("input", { className: "inp ponto93-id", value: pontoId, onChange: e => setPontoId(e.target.value.replace(/\D/g, "")), onKeyDown: e => e.key === "Enter" && registrarPonto(), placeholder: "ID", autoComplete: "off", inputMode: "numeric" })),
+            React.createElement("button", { className: "btn primary ponto93-bater", onClick: registrarPonto }, "\uD83D\uDD52 Registrar pr\u00F3ximo ponto"),
+            React.createElement("button", { className: "btn ghost sm ponto93-admin" + (adminOn ? " on" : ""), onClick: () => setShowAdmin93(true) }, adminOn ? "🔓 Admin liberado" : "🔐 Administrador"),
+            pontoMsg && React.createElement("div", { className: "ponto93-msg" + (pontoMsg.startsWith("✅") ? " ok" : "") }, pontoMsg)),
+        showAdmin93 && React.createElement("div", { className: "ov", onClick: e => e.target === e.currentTarget && setShowAdmin93(false) },
+            React.createElement("div", { className: "mbox ponto93-adminbox" },
+                React.createElement("h2", null, adminOn ? "🔓 Administrador" : "🔐 Administrador"),
+                !adminOn && React.createElement("div", { className: "ponto93-linha" },
+                    React.createElement("div", { className: "field" },
+                        React.createElement("label", null, "Senha"),
+                        React.createElement("input", { className: "inp", type: "password", value: adminPin, autoFocus: true, onChange: e => setAdminPin(e.target.value.replace(/\D/g, "")), onKeyDown: e => e.key === "Enter" && liberarAdmin(), placeholder: "\u2022\u2022\u2022\u2022", autoComplete: "off", inputMode: "numeric" })),
+                    React.createElement("button", { className: "btn primary", onClick: liberarAdmin }, "Liberar edição")),
+                adminOn && React.createElement(React.Fragment, null,
+                    React.createElement("div", { className: "ponto93-linha" },
+                        React.createElement("div", { className: "field" },
+                            React.createElement("label", null, `Atestado de ${funcNome}`),
+                            React.createElement("input", { className: "inp", type: "date", min: `${keyMes(ano, mes)}-01`, max: `${keyMes(ano, mes)}-${pad(nd)}`, value: dataAtestado, onChange: e => setDataAtestado(e.target.value) })),
+                        React.createElement("button", { className: "btn ghost", onClick: () => registrarOcorrencia("Atestado", dataAtestado) }, "Registrar atestado")),
+                    React.createElement("div", { className: "ponto93-linha" },
+                        React.createElement("div", { className: "field" },
+                            React.createElement("label", null, `Falta de ${funcNome}`),
+                            React.createElement("input", { className: "inp", type: "date", min: `${keyMes(ano, mes)}-01`, max: `${keyMes(ano, mes)}-${pad(nd)}`, value: dataFalta, onChange: e => setDataFalta(e.target.value) })),
+                        React.createElement("button", { className: "btn ghost", onClick: () => registrarOcorrencia("Falta", dataFalta) }, "Registrar falta")),
+                    React.createElement("div", { className: "ponto93-linha" },
+                        React.createElement("button", { className: "btn ghost", onClick: () => { setShowAdmin93(false); setShowM(true); } }, "\u2699\uFE0F Cadastro de funcionárias"),
+                        React.createElement("button", { className: "btn ghost", onClick: () => { liberarAdmin(); setShowAdmin93(false); } }, "🔐 Bloquear edição"))),
+                pontoMsg && React.createElement("div", { className: "ponto93-msg" + (pontoMsg.startsWith("✅") ? " ok" : "") }, pontoMsg),
+                React.createElement("div", { className: "mfoot" }, React.createElement("button", { className: "btn ghost", onClick: () => setShowAdmin93(false) }, "Fechar")))),
+        // V93: saldo do mês em destaque; os outros números pequenos; zero sempre em cinza
+        React.createElement("div", { className: "ponto93-resumo" },
+            React.createElement("div", { className: "ponto93-saldo" },
+                React.createElement("span", null, `Saldo final de ${funcNome || "—"}`),
+                React.createElement("b", { className: corSaldo(resumo.saldo) }, minToDur(resumo.saldo)),
+                React.createElement("div", { className: "ponto93-saldo-sub" },
+                    React.createElement("span", null, "Crédito ", React.createElement("b", { className: resumo.cred ? "psaldo-pos" : "psaldo-zero" }, minToDur(resumo.cred))),
+                    React.createElement("span", null, "Débito ", React.createElement("b", { className: resumo.deb ? "psaldo-neg" : "psaldo-zero" }, minToDur(resumo.deb))),
+                    React.createElement("label", null, "Saldo inicial ", React.createElement("input", { className: "inp pinput-mini", value: dadosFunc.saldoInicial || "", placeholder: "00:00", disabled: !adminOn, onChange: e => setFuncPatch({ saldoInicial: e.target.value }) })))),
+            React.createElement("div", { className: "ponto93-nums" },
+                [["Horas trabalhadas", minToDur(resumo.trab), ""], ["Horas previstas", minToDur(resumo.prev), ""],
+                 ["Extras", minToDur(resumo.extra), resumo.extra ? "psaldo-pos" : "psaldo-zero"], ["Horas devidas", minToDur(resumo.devida), resumo.devida ? "psaldo-neg" : "psaldo-zero"],
+                 ["Dias lançados", resumo.ativos, ""], ["Feriados", resumo.feriados, resumo.feriados ? "" : "psaldo-zero"],
+                 ["Folgas extras", resumo.folgasExtra, resumo.folgasExtra ? "psaldo-neg" : "psaldo-zero"], ["Faltas", resumo.faltas, resumo.faltas ? "psaldo-neg" : "psaldo-zero"],
+                 ["Atestados", resumo.atestados, resumo.atestados ? "" : "psaldo-zero"]].map(([t, v, c]) => React.createElement("div", { key: t, className: "ponto93-num" }, React.createElement("span", null, t), React.createElement("b", { className: c }, v))))),
         React.createElement(ResumoCompensacoes, { compensacao, mesChave, nome: funcNome }),
         React.createElement("div", { className: "panel ponto-scroll" },
-            React.createElement("table", { className: "ponto-table" },
+            React.createElement("table", { className: "ponto-table ponto93-tab" + (adminOn ? " admin" : "") },
                 React.createElement("thead", null,
                     React.createElement("tr", null,
                         React.createElement("th", null, "Data"),
@@ -3095,13 +3138,13 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                 React.createElement("tbody", null, Array.from({ length: nd }, (_, i) => i + 1).map(i => {
                     const dd = pad(i), dt = new Date(ano, mes, i), row = getRow(dd), calc = calcPonto(row, ano, mes, dd, funcAtual, diasEscala[dd]), sug = escalaSugeridaPonto(ano, mes, dd, funcAtual, row.tipo, diasEscala[dd]), isDom = dt.getDay() === 0, isFer = isFeriadoTipo(row.tipo), isFolga = isFolgaTipo(row.tipo), faltou = faltasBatida79(row, sug, dataPonto73(ano, mes, dd), Boolean(turnoEscala73(diasEscala[dd], funcAtual.nome))), conflito85 = conflitoEscala85(row, diasEscala[dd], funcAtual.nome), cls = (isFer ? " pfer" : "") + (isFolga ? " pfolga" : "") + (calc.banco < 0 ? " palert" : "") + (faltou.length ? " pfalta79" : "");
                     return React.createElement("tr", { key: dd, className: cls, title: faltou.length ? `Faltou bater: ${faltou.join(", ")}` : undefined },
-                        React.createElement("td", { className: (isDom ? "pdate pdom" : "pdate") },
+                        React.createElement("td", { className: (isDom ? "pdate pdom" : "pdate") + " pc-data" },
                             dd,
                             "/",
                             pad(mes + 1),
                             React.createElement("div", { className: "pmini" }, WD[dt.getDay()]),
                             faltou.length > 0 && React.createElement("div", { className: "pfalta79-tag" }, "faltou batida")),
-                        React.createElement("td", { className: "ptype" },
+                        React.createElement("td", { className: "ptype pc-tipo" },
                             React.createElement("select", { value: row.tipo || "", disabled: Boolean(row.origemCompensacao), title: row.origemCompensacao ? "Altere o vínculo da compensação na Escala" : undefined, onChange: e => setDia(dd, "tipo", e.target.value) },
                                 React.createElement("option", { value: "" }, "Trabalho"),
                                 row.origemCompensacao && React.createElement("option", { value: "Folga feriado", disabled: true }, "Folga feriado"),
@@ -3110,30 +3153,30 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                             conflito85 && React.createElement("div", { className: "pconf85", title: `${conflito85}${dias[dd] && dias[dd].alteradoManualEm ? ` Marcado em ${new Date(dias[dd].alteradoManualEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${dias[dd].alteradoManualPor === "TIPO_LIVRE" ? " pela loja" : ""}.` : ""}` }, "≠ escala", adminOn && React.createElement("button", { className: "pconf85-btn", onClick: () => seguirEscala85(dd), title: "Voltar a seguir a escala neste dia" }, "seguir escala")),
                             calc.emAndamento && React.createElement("div", { className: "pmini" }, "em andamento"),
                             calc.tolerancia && React.createElement("div", { className: "pmini ptol90", title: `Variação de ${calc.tolerancia > 0 ? "+" : "−"}${Math.abs(calc.tolerancia)} min dentro da tolerância da CLT (até 5 min por marcação, 10 min no dia): não vira extra nem desconto.` }, `tolerância ${calc.tolerancia > 0 ? "+" : "−"}${Math.abs(calc.tolerancia)} min`)),
-                        React.createElement("td", null,
+                        React.createElement("td", { className: "pc-hora", "data-r": "Entrada" },
                             React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.entrada || "", placeholder: sug.entrada || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "entrada", e.target.value), onBlur: e => adminOn && setDia(dd, "entrada", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 0940" : "Registro autom\u00E1tico por ID" })),
-                        React.createElement("td", null,
+                        React.createElement("td", { className: "pc-hora", "data-r": "Almoço" },
                             React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.saidaAlmoco || "", placeholder: sug.saidaAlmoco || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "saidaAlmoco", e.target.value), onBlur: e => adminOn && setDia(dd, "saidaAlmoco", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 1300" : "Registro autom\u00E1tico por ID" })),
-                        React.createElement("td", null,
+                        React.createElement("td", { className: "pc-hora", "data-r": "Retorno" },
                             React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.retornoAlmoco || "", placeholder: sug.retornoAlmoco || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "retornoAlmoco", e.target.value), onBlur: e => adminOn && setDia(dd, "retornoAlmoco", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 1400" : "Registro autom\u00E1tico por ID" }), row.saidaAlmoco2 && React.createElement("div", { className: "palmoco79", title: "Almoço dividido: 2ª pausa" }, `2ª ${row.saidaAlmoco2}–${row.retornoAlmoco2 || "?"}`)),
-                        React.createElement("td", null,
+                        React.createElement("td", { className: "pc-hora", "data-r": "Saída" },
                             React.createElement("input", { className: "pinput-mini", inputMode: "numeric", value: row.saida || "", placeholder: sug.saida || "--:--", readOnly: !adminOn, onChange: e => setDia(dd, "saida", e.target.value), onBlur: e => adminOn && setDia(dd, "saida", normalizaHora25(e.target.value)), title: adminOn ? "Edi\u00E7\u00E3o manual liberada; pode digitar 1800" : "Registro autom\u00E1tico por ID" })),
-                        React.createElement("td", null,
+                        React.createElement("td", { className: "pc-int" },
                             React.createElement("input", { className: "pinput-mini", value: row.intervalo || "", placeholder: "00:00", disabled: !adminOn, onChange: e => setDia(dd, "intervalo", e.target.value) })),
-                        React.createElement("td", { className: "num" },
+                        React.createElement("td", { className: "num pc-trab", "data-r": "Trab." },
                             React.createElement("b", null, calc.ativa ? minToDur(calc.trabalhada) : "—")),
-                        React.createElement("td", { className: "num psaldo-pos" }, calc.extra ? minToDur(calc.extra) : "—"),
-                        React.createElement("td", { className: "num psaldo-neg" }, calc.devida ? minToDur(calc.devida) : "—"),
-                        React.createElement("td", null,
+                        React.createElement("td", { className: "num pc-extra " + (calc.extra ? "psaldo-pos" : "psaldo-zero") }, calc.extra ? minToDur(calc.extra) : "—"),
+                        React.createElement("td", { className: "num pc-dev " + (calc.devida ? "psaldo-neg" : "psaldo-zero") }, calc.devida ? minToDur(calc.devida) : "—"),
+                        React.createElement("td", { className: "pc-aj" },
                             React.createElement("input", { className: "pinput-mini", value: row.ajuste || "", placeholder: "00:00", disabled: !adminOn, onChange: e => setDia(dd, "ajuste", e.target.value), title: "Ajuste manual: use 01:00 ou -01:00" })),
-                        React.createElement("td", { className: "num " + corSaldo(calc.banco) },
+                        React.createElement("td", { className: "num pc-banco " + corSaldo(calc.banco), "data-r": "Banco" },
                             React.createElement("b", null, calc.ativa ? minToDur(calc.banco) : "—")),
-                        React.createElement("td", null,
-                            React.createElement("input", { className: "pobs", value: row.obs || "", placeholder: "observação", onChange: e => setDia(dd, "obs", e.target.value), title: "Campo livre para observações da funcionária/loja" })),
-                        React.createElement("td", null,
+                        React.createElement("td", { className: "pc-obs" + (row.obs ? "" : " vazio") },
+                            React.createElement("input", { className: "pobs", value: row.obs || "", placeholder: "observação", onChange: e => setDia(dd, "obs", e.target.value), title: row.obs || "Campo livre para observações da funcionária/loja" })),
+                        React.createElement("td", { className: "pc-rm" },
                             React.createElement("button", { className: "rm", title: adminOn ? "Limpar dia" : "Precisa da senha administrativa", disabled: !adminOn, onClick: () => limparDia(dd) }, "\uD83E\uDDF9")));
                 })))),
-        React.createElement("div", { className: "totbar", style: { marginTop: 14 } },
+        React.createElement("div", { className: "totbar ponto93-notas", style: { marginTop: 14 } },
             React.createElement("div", { className: "tt", style: { flex: 1 } },
                 // V89: anotações de cada funcionária (antes era um campo só do mês, para todas)
                 React.createElement("span", null, `Anota\u00E7\u00F5es de ${funcNome || "—"}`),
