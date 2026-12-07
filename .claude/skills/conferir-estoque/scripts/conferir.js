@@ -52,6 +52,17 @@ const seed = {
   fini_pedidos_enviados: { portal_31319: { origem: "portal", numeroPortal: "31319", criadoEm: "2026-11-04T12:24:00", status: "enviado", etapa: "Em separação", valor: 220.13, itens: [{ catalogoId: "229", nome: "TORTUGAS BR 1KG", quantidade: 3, preco: 35.25 }, { catalogoId: "372", nome: "URSO GG 1KG", quantidade: 2, preco: 39.34 }, { catalogoId: "500", nome: "AGUA MINERAL", quantidade: 1, preco: 36 }] }, ped_1: { criadoEm: "2026-11-20T10:00:00.000Z", status: "enviado", valor: 36, itens: [{ catalogoId: "500", nome: "AGUA MINERAL S/ GAS 500ML CX 12 valor unitário R$ 1,50", quantidade: 2, preco: 18 }] } },
 };
 
+// Escala do mês atual preenchida com as funcionárias fictícias (D_ESC do sistema), para ver nomes reais nos turnos.
+{
+  const hoje = new Date(), ano = hoje.getFullYear(), mes = hoje.getMonth(), chave = `${ano}-${String(mes + 1).padStart(2, "0")}`;
+  const nomes = ["Daphne", "Weslayne", "Leticia"], dias = {};
+  for (let d = 1; d <= new Date(ano, mes + 1, 0).getDate(); d++) {
+    const dom = new Date(ano, mes, d).getDay() === 0, folga = nomes[d % nomes.length];
+    const trab = nomes.filter(n => n !== folga);
+    dias[String(d).padStart(2, "0")] = { folga, slots: [...trab, ""].map((nome, i) => ({ hora: dom ? ["11:00", "13:00", "13:00"][i] : ["9:40", "14:00", "13:00"][i], nome })) };
+  }
+  seed.fini_escala = { ...(seed.fini_escala || {}), [chave]: { dias } };
+}
 async function nova(browser, w, h, aba, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   await ctx.addInitScript(`window.__SEED__=${JSON.stringify(opts.seed || seed)};\n${fake}\n${opts.extra || ""}`);
