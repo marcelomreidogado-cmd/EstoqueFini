@@ -22,6 +22,16 @@
             "timeout": 60
           }
         ]
+      },
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/confirmar-gravacao-banco.py",
+            "timeout": 10
+          }
+        ]
       }
     ]
   },

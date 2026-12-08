@@ -65,7 +65,23 @@ const catalogo = (await lerDocumento("fini_catalogo_compras/atual")) || {};
   if (!pendentes.length && !semCompra.length) ok.push("Todos os nomes da contagem têm vínculo com produto à venda.");
 }
 
-// 5) Backup semanal (feito pelo outro passo deste fluxo)
+// 5) Folha de ponto × escala (só contagens: o aviso não leva nomes). Detalhe com nomes: assistente conferente-ponto.
+{
+  const { conferirPonto, resumoSemNomes } = await import("./ponto-semanal.mjs");
+  const mesAtual = iso(hoje).slice(0, 7);
+  const ant = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+  const meses = [`${ant.getFullYear()}-${String(ant.getMonth() + 1).padStart(2, "0")}`, mesAtual];
+  const linhas = [];
+  for (const mes of meses) {
+    const achados = conferirPonto({ ponto: await lerDocumento(`fini_folha_ponto/${mes}`), escala: await lerDocumento(`fini_escala/${mes}`), mes, hojeIso: iso(hoje) });
+    const r = resumoSemNomes(achados);
+    if (r.length) linhas.push(`${br(mes + "-01").slice(3)}: ${r.join("; ")}`);
+  }
+  if (linhas.length) alertas.push(`**Folha de ponto para conferir** (aba Folha de Ponto, ou peça ao Claude o assistente conferente-ponto para ver nomes e dias): ${linhas.join(" · ")}.`);
+  else ok.push("Folha de ponto bate com a escala (mês atual e anterior).");
+}
+
+// 6) Backup semanal (feito pelo outro passo deste fluxo)
 if (process.env.BACKUP_STATUS) (process.env.BACKUP_STATUS.startsWith("ok") ? ok : alertas).push(process.env.BACKUP_STATUS.replace(/^ok:\s*/, ""));
 
 const titulo = `Conferência semanal ${br(iso(hoje))} — ${alertas.length ? `⚠️ ${alertas.length} aviso(s)` : "✅ tudo certo"}`;
