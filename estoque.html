@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V96</title>
+<title>FINI Petrópolis · Gestão V97</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -370,6 +370,8 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .cx82-ver{max-width:480px}.cx82-dados{display:grid;grid-template-columns:1fr;gap:2px;margin:12px 0}.cx82-linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:14px}.cx82-linha b{white-space:nowrap}
 .anot89-antiga{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff3dc;border:1px solid #f0c98a;font-size:12px;white-space:pre-wrap;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .print-notas89{margin:10px 0 0;font-size:11px;white-space:pre-wrap}
+/* V97: escolha de ordem nas listas */
+.ordem97-rot{align-self:center;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint);margin-right:2px}
 /* V96: mesmo produto no unitário e no granel */
 .dois96{margin-top:2px;font-size:11px;font-weight:700;color:#2c4f8f}
 .escolher96{border-color:#f0c98a!important;background:#fff3dc!important;color:#8a4a06;font-weight:700}
@@ -661,9 +663,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "09/12/2026 - V96_UNITARIO_E_GRANEL";
+const FINI_BUILD = "09/12/2026 - V97_ANALISE_ORDEM_AZ";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "09/12/2026 · V96_UNITARIO_E_GRANEL";
+const APP_VERSION = "09/12/2026 · V97_ANALISE_ORDEM_AZ";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3644,7 +3646,17 @@ function BalasV25({ balas, onSaveBalas, alvoCorrecao, onConsumirCorrecao }) {
         showM && h25(ModalBalas, { balas, onSave: async (l, renomeacoes) => { const ok = await onSaveBalas(l, renomeacoes); if (ok !== false) setShowM(false); }, onClose: () => setShowM(false) }));
 }
 
+// V97: ordem das listas da Análise escolhida pelo usuário (lembrada no aparelho)
+function useOrdem97(chave, padrao) {
+    const [ordem, setOrdem] = useState(() => { try { return localStorage.getItem(chave) || padrao; } catch (e) { return padrao; } });
+    return [ordem, v => { setOrdem(v); try { localStorage.setItem(chave, v); } catch (e) { } }];
+}
+const comparaNome97 = (a, b) => String(a).localeCompare(String(b), "pt-BR", { sensitivity: "base", numeric: true });
+function ChipsOrdem97({ ordem, setOrdem, opcoes }) {
+    return h25("div", { className: "chips62", role: "group", "aria-label": "Ordem" }, h25("span", { className: "ordem97-rot" }, "Ordem:"), opcoes.map(([k, l]) => h25("button", { key: k, className: `chip62${ordem === k ? " on" : ""}`, onClick: () => setOrdem(k) }, l)));
+}
 function ComparativoV25({ itens, balas, onCorrigir }) {
+    const [ordem97, setOrdem97] = useOrdem97("fini_ordem_contagem97", "cadastro");
     const [datas, setDatas] = useState([]), [data, setData] = useState(""), [res, setRes] = useState(null), [loading, setLoading] = useState(false), [busca, setBusca] = useState("");
     const custos = useValorizacaoCatalogo25();
     useEffect(() => { (async () => { try { const [a, b] = await Promise.all([db.collection("fini_estoque_quiosque").get(), db.collection("fini_balas_kg").get()]); const list = [...new Set([...a.docs.map(d => d.id), ...b.docs.map(d => d.id)])].filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().reverse(); setDatas(list); if (list[0]) setData(list[0]); } catch (e) { console.error(e); } })(); }, []);
@@ -3653,7 +3665,9 @@ function ComparativoV25({ itens, balas, onCorrigir }) {
     const normalizaBusca = v => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
     const termo = normalizaBusca(busca.trim());
     const todasBalaRows = balas.flatMap(c => c.itens.map(nome => ({ cat: c.cat, nome }))).filter(x => preenchido((res?.pesos || {})[x.nome]) || preenchido((res?.pesosBrutos || {})[x.nome]) || preenchido((res?.baleiros || {})[x.nome]) || preenchido((res?.pacotes || {})[x.nome]));
+    if (ordem97 === "az") todasBalaRows.sort((a, b) => comparaNome97(a.nome, b.nome)); // V97: tela e impressão na mesma ordem
     const todosItemRows = itens.filter(n => preenchido((res?.itens || {})[n]) || preenchido((res?.observacoes || {})[n]));
+    if (ordem97 === "az") todosItemRows.sort(comparaNome97);
     const balaRows = todasBalaRows.filter(x => !termo || normalizaBusca(`${x.cat} ${x.nome}`).includes(termo));
     const itemRows = todosItemRows.filter(n => !termo || normalizaBusca(`${n} ${(res?.observacoes || {})[n] || ""}`).includes(termo));
     const liquidoBala = nome => preenchido((res?.pesosBrutos || {})[nome]) || preenchido((res?.baleiros || {})[nome]) ? pesoLiquidoBala25((res?.pesosBrutos || {})[nome], (res?.baleiros || {})[nome]) : num((res?.pesos || {})[nome]);
@@ -3696,6 +3710,7 @@ function ComparativoV25({ itens, balas, onCorrigir }) {
         h25("div", { className: "toolbar" },
             h25("div", { className: "field" }, h25("label", null, "Data salva"), h25("select", { className: "inp", value: data, onChange: e => setData(e.target.value) }, h25("option", { value: "" }, "Selecione"), datas.map(d => h25("option", { key: d, value: d }, fmtD(d))))),
             h25("div", { className: "field search" }, h25("label", { htmlFor: "busca-contagem-geral" }, "Pesquisar produto"), h25("input", { id: "busca-contagem-geral", className: "inp", value: busca, placeholder: "Nome do item ou bala", onChange: e => setBusca(e.target.value) })),
+            h25(ChipsOrdem97, { ordem: ordem97, setOrdem: setOrdem97, opcoes: [["cadastro", "Do cadastro"], ["az", "A–Z"]] }),
             h25("div", { className: "tl" }, h25("button", { className: "btn ghost", disabled: !res || loading || !data, onClick: () => imprimir25("contagem") }, "Imprimir contagem")),
             h25("span", { className: "clean-note" }, resumo)),
         res && h25("div", { className: "totbar" },
@@ -5073,13 +5088,14 @@ function AnaliseSemanalV62({ itens, balas, onCorrigir }) {
     const { hist, analise } = useAnaliseEstoque62(itens, balas);
     const custos = useValorizacaoCatalogo25();
     const [tipo, setTipo] = useState("item"), [ate, setAte] = useState(""), [filtro, setFiltro] = useState("todos"), [busca, setBusca] = useState("");
+    const [ordem97, setOrdem97] = useOrdem97("fini_ordem_semana97", "conferir");
     const datas = analise ? analise.contagens[tipo].map(d => d.data) : [];
     const semanas = datas.slice(1).map((d, i) => ({ de: datas[i], ate: d })).reverse();
     const semana = semanas.find(s => s.ate === ate) || semanas[0];
     const termo = buscaNormalizada25(busca);
     const linhas = !analise || !semana ? [] : Object.values(analise.produtos).filter(p => p.tipo === tipo).map(p => ({ p, m: p.movimentos.find(m => m.de === semana.de && m.ate === semana.ate) })).filter(x => x.m && (!termo || buscaNormalizada25(`${x.p.cat} ${x.p.nome}`).includes(termo)));
     const custoSaida = (p, saiu) => saiu > 0 ? (p.tipo === "item" ? custos.custoItem(p.nome, saiu).valor : custos.custoBala(p.nome, saiu, 0).valor) : 0;
-    const visiveis = linhas.filter(x => filtro === "todos" || (filtro === "alertas" ? !!x.m.alerta : filtro === "entradas" ? x.m.entrou > 0 : true)).sort((a, b) => (!!b.m.alerta - !!a.m.alerta) || (num(b.m.saiu) - num(a.m.saiu)));
+    const visiveis = linhas.filter(x => filtro === "todos" || (filtro === "alertas" ? !!x.m.alerta : filtro === "entradas" ? x.m.entrou > 0 : true)).sort((a, b) => ordem97 === "az" ? comparaNome97(a.p.nome, b.p.nome) : ordem97 === "saiu" ? (num(b.m.saiu) - num(a.m.saiu)) || comparaNome97(a.p.nome, b.p.nome) : (!!b.m.alerta - !!a.m.alerta) || (num(b.m.saiu) - num(a.m.saiu)));
     const totalSaiu = linhas.reduce((s, x) => s + Math.max(0, num(x.m.saiu)), 0), totalEntrou = linhas.reduce((s, x) => s + num(x.m.entrou), 0), alertas = linhas.filter(x => x.m.alerta).length;
     const custoTotal = linhas.reduce((s, x) => s + (custoSaida(x.p, num(x.m.saiu)) || 0), 0);
     const vendasPeriodo = semana ? Object.entries(hist.vendasPorDia || {}).filter(([d]) => d > semana.de && d <= semana.ate).reduce((s, [, v]) => s + v, 0) : 0;
@@ -5094,7 +5110,8 @@ function AnaliseSemanalV62({ itens, balas, onCorrigir }) {
             h25("div", { className: "view-switch", role: "group", "aria-label": "Tipo" }, h25("button", { className: tipo === "item" ? "on" : "", onClick: () => { setTipo("item"); setAte(""); } }, "Itens"), h25("button", { className: tipo === "bala" ? "on" : "", onClick: () => { setTipo("bala"); setAte(""); } }, "Balas")),
             h25("div", { className: "field" }, h25("label", { htmlFor: "semana62" }, "Semana"), h25("select", { id: "semana62", className: "inp", value: semana ? semana.ate : "", onChange: e => setAte(e.target.value) }, semanas.map(s => h25("option", { key: s.ate, value: s.ate }, `${fmtD(s.de)} → ${fmtD(s.ate)}`)))),
             h25("div", { className: "field search" }, h25("label", { htmlFor: "busca62" }, "Buscar"), h25("input", { id: "busca62", className: "inp", value: busca, placeholder: "Nome do produto", onChange: e => setBusca(e.target.value) })),
-            h25("div", { className: "chips62", role: "group", "aria-label": "Filtro" }, [["todos", "Todos"], ["alertas", `Conferir (${alertas})`], ["entradas", "Com entrada"]].map(([k, l]) => h25("button", { key: k, className: `chip62${filtro === k ? " on" : ""}`, onClick: () => setFiltro(k) }, l)))),
+            h25("div", { className: "chips62", role: "group", "aria-label": "Filtro" }, [["todos", "Todos"], ["alertas", `Conferir (${alertas})`], ["entradas", "Com entrada"]].map(([k, l]) => h25("button", { key: k, className: `chip62${filtro === k ? " on" : ""}`, onClick: () => setFiltro(k) }, l))),
+            h25(ChipsOrdem97, { ordem: ordem97, setOrdem: setOrdem97, opcoes: [["conferir", "Conferir primeiro"], ["saiu", "Mais saiu"], ["az", "A–Z"]] })),
         hist.carregando ? h25("p", { className: "clean-note" }, "Carregando contagens…") : !semana ? h25("p", { className: "clean-note" }, "Ainda não há duas contagens completas salvas para comparar.") : h25(React.Fragment, null,
             h25("div", { className: "purchase-summary" },
                 h25("div", { className: "purchase-kpi" }, h25("span", null, tipo === "bala" ? "Saiu na semana" : "Unidades que saíram"), h25("strong", null, tipo === "bala" ? kgF(totalSaiu) : totalSaiu.toLocaleString("pt-BR"))),
