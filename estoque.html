@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V95</title>
+<title>FINI Petrópolis · Gestão V96</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -370,6 +370,9 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .cx82-ver{max-width:480px}.cx82-dados{display:grid;grid-template-columns:1fr;gap:2px;margin:12px 0}.cx82-linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:14px}.cx82-linha b{white-space:nowrap}
 .anot89-antiga{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff3dc;border:1px solid #f0c98a;font-size:12px;white-space:pre-wrap;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .print-notas89{margin:10px 0 0;font-size:11px;white-space:pre-wrap}
+/* V96: mesmo produto no unitário e no granel */
+.dois96{margin-top:2px;font-size:11px;font-weight:700;color:#2c4f8f}
+.escolher96{border-color:#f0c98a!important;background:#fff3dc!important;color:#8a4a06;font-weight:700}
 /* V94: padrão de todas as abas */
 [data-zero]{color:#8c8287!important;font-weight:500}
 @media (max-width:760px){
@@ -658,9 +661,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "07/12/2026 - V95_ESCALA_NOMES_INTEIROS";
+const FINI_BUILD = "09/12/2026 - V96_UNITARIO_E_GRANEL";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "07/12/2026 · V95_ESCALA_NOMES_INTEIROS";
+const APP_VERSION = "09/12/2026 · V96_UNITARIO_E_GRANEL";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -4287,7 +4290,7 @@ function VinculosCompraV38({ itens, balas, produtos, vinculosDoc }) {
     const atualizarEdicao = (c, dados) => setEdicoes(atuais => ({ ...atuais, [c.key]: { ...baseEdicao(c), ...(atuais[c.key] || {}), ...dados } }));
     const escolherProduto = (c, valor) => {
         const produto = catalogoOpcoes.find(p => p.rotulo === valor), atual = obterEdicao(c), sugerido = produto ? inferirConteudoCompra(produto, c.tipo) : 0;
-        const antigo = produto ? Object.entries(vinculos).find(([key, v]) => !chavesAtuais.has(key) && String(v.catalogoId) === String(produto.id))?.[1] : null;
+        const antigo = produto ? Object.entries(vinculos).find(([key, v]) => !chavesAtuais.has(key) && v.tipo === c.tipo && String(v.catalogoId) === String(produto.id))?.[1] : null;
         const fator = antigo?.fator || sugerido || atual.fator;
         atualizarEdicao(c, { manual: false, catalogoTexto: valor, fator: String(fator || "").replace(".", ","), seguranca: antigo ? String(antigo.estoqueSeguranca || 0).replace(".", ",") : atual.seguranca });
         setMensagens(m => ({ ...m, [c.key]: "" }));
@@ -4302,15 +4305,18 @@ function VinculosCompraV38({ itens, balas, produtos, vinculosDoc }) {
         const manual = !!edicao.manual, precoManual = numeroDecimalCompra(edicao.precoManual), nomeManual = String(edicao.nomeManual || "").trim();
         if (!manual && !produto) { setMensagens(m => ({ ...m, [c.key]: "Pesquise e escolha um produto válido do catálogo ou use custo manual." })); return; }
         if (manual && (!nomeManual || precoManual <= 0)) { setMensagens(m => ({ ...m, [c.key]: "Informe o nome e o valor de compra do produto externo." })); return; }
-        const duplicado = !manual && Object.entries(vinculos).find(([key, v]) => key !== c.key && String(v.catalogoId) === String(produto.id));
-        if (duplicado && chavesAtuais.has(duplicado[0])) { setMensagens(m => ({ ...m, [c.key]: `Este produto já está ligado a ${duplicado[1].nomeContagem}.` })); return; }
+        // V96: o mesmo produto do portal pode ficar ligado a um nome nos Itens (unitário) E a um nas Balas (granel) — ex.: chiclete de caixa 200 un
+        // vendido solto e no baleiro. Dois nomes do MESMO tipo continuam bloqueados (a contagem duplicaria).
+        const duplicado = !manual && Object.entries(vinculos).find(([key, v]) => key !== c.key && v.tipo === c.tipo && String(v.catalogoId) === String(produto.id));
+        if (duplicado && chavesAtuais.has(duplicado[0])) { setMensagens(m => ({ ...m, [c.key]: `Este produto já está ligado a ${duplicado[1].nomeContagem} nos ${c.tipo === "bala" ? "Balas" : "Itens"}. O mesmo produto pode ter só 1 nome nos Itens e 1 nas Balas.` })); return; }
+        const noOutroTipo = !manual && Object.entries(vinculos).find(([key, v]) => key !== c.key && chavesAtuais.has(key) && v.tipo !== c.tipo && String(v.catalogoId) === String(produto.id));
         const conteudo = numeroDecimalCompra(edicao.fator), estoqueSeguranca = Math.max(0, numeroDecimalCompra(edicao.seguranca));
         if (conteudo <= 0) { setMensagens(m => ({ ...m, [c.key]: c.tipo === "bala" ? "Informe os kg existentes em cada compra." : "Informe o conteúdo por compra." })); return; }
         const aliases = [...new Set([...(vinculos[c.key]?.aliases || []), ...(duplicado && !chavesAtuais.has(duplicado[0]) ? [duplicado[1].nomeContagem, ...(duplicado[1].aliases || [])] : [])].filter(n => n && n !== c.nome))];
         const registro = { tipo: c.tipo, nomeContagem: c.nome, categoriaContagem: c.categoria, origem: manual ? "manual" : "catalogo", catalogoId: manual ? null : produto.id, nomeProdutoManual: manual ? nomeManual : null, precoManual: manual ? precoManual : null, fator: conteudo, estoqueSeguranca, aliases, confirmadoEm: vinculos[c.key]?.confirmadoEm || new Date().toISOString(), atualizadoEm: new Date().toISOString() };
         vinculosDoc.update(d => { const proximos = { ...(d.vinculos || {}) }; if (duplicado && !chavesAtuais.has(duplicado[0])) delete proximos[duplicado[0]]; proximos[c.key] = registro; return { vinculos: proximos }; });
         setEdicoes(atuais => { const proximas = { ...atuais }; delete proximas[c.key]; return proximas; });
-        setMensagens(m => ({ ...m, [c.key]: duplicado && !chavesAtuais.has(duplicado[0]) ? "Vínculo antigo recuperado e atualizado para o nome atual." : manual ? "Custo manual confirmado." : "Vínculo confirmado." }));
+        setMensagens(m => ({ ...m, [c.key]: duplicado && !chavesAtuais.has(duplicado[0]) ? "Vínculo antigo recuperado e atualizado para o nome atual." : manual ? "Custo manual confirmado." : noOutroTipo ? `Vínculo confirmado. Este produto também está ${noOutroTipo[1].tipo === "bala" ? "no granel" : "no unitário"} (${noOutroTipo[1].nomeContagem}); na entrada, escolha para onde vai cada caixa.` : "Vínculo confirmado." }));
     };
     const remover = c => {
         if (!confirm(`Desvincular “${c.nome}”? O nome voltará para a lista de pendentes.`)) return;
@@ -4344,7 +4350,8 @@ function VinculosCompraV38({ itens, balas, produtos, vinculosDoc }) {
                 const edicao = obterEdicao(c), produto = catalogoOpcoes.find(p => p.rotulo === edicao.catalogoTexto), sugestao = sugestoes[c.key], salvo = vinculos[c.key], eSugestao = !salvo && produto && sugestao?.produto.id === produto.id;
                 return h25("tr", { key: c.key, className: selecionado === c.key ? "selected" : "", onClick: () => setSelecionado(c.key) },
                     h25("td", { "data-label": "Tipo" }, h25("span", { className: `link-type${c.tipo === "bala" ? " bala" : ""}` }, c.tipo === "bala" ? "Bala" : "Item")),
-                    h25("td", { className: "link-name-cell", "data-label": "Nome na contagem" }, h25("b", null, c.nome), h25("div", { className: "pmini" }, c.categoria)),
+                    h25("td", { className: "link-name-cell", "data-label": "Nome na contagem" }, h25("b", null, c.nome), h25("div", { className: "pmini" }, c.categoria),
+                        (() => { const v = vinculos[c.key]; const outro = v && v.catalogoId && Object.entries(vinculos).find(([k, o]) => k !== c.key && chavesAtuais.has(k) && o.tipo !== c.tipo && String(o.catalogoId) === String(v.catalogoId)); return outro ? h25("div", { className: "dois96" }, `também ${outro[1].tipo === "bala" ? "no granel" : "no unitário"}: ${outro[1].nomeContagem}`) : null; })()),
                     h25("td", { className: "link-product-cell", "data-label": "Produto correspondente" },
                         edicao.manual ? h25("div", { className: "link-manual-fields" },
                             h25("input", { className: "inp", value: edicao.nomeManual, placeholder: "Nome do produto externo", "aria-label": `Nome do produto externo para ${c.nome}`, onChange: e => atualizarEdicao(c, { nomeManual: e.target.value }) }),
@@ -4920,9 +4927,9 @@ function EntradasV62({ itens, balas, simples }) {
         const d = produto ? dadosUnitariosCompra(produto) : null;
         return String(produto && /valor\s+unit/i.test(produto.nome || "") ? linha.quantidade * d.unidadesPorCompra : linha.quantidade);
     };
-    const abrirRecebimento = p => setRecebendo({ pedido: p, data: HOJE, linhas: (p.itens || []).map(l => { const produto = produtosCat.find(x => String(x.id) === String(l.catalogoId)), destinos = destinosDoProduto(l.catalogoId), destino = destinos[0] || null; return { ...l, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: quantidadeContagem(l, produto, destino) }; }) });
+    const abrirRecebimento = p => setRecebendo({ pedido: p, data: HOJE, linhas: (p.itens || []).map(l => { const produto = produtosCat.find(x => String(x.id) === String(l.catalogoId)), destinos = destinosDoProduto(l.catalogoId), destino = destinos.length === 1 ? destinos[0] : null; return { ...l, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: quantidadeContagem(l, produto, destino) }; }) });
     // Encontro de contas nota × pedido: a lista vem do pedido (o que foi comprado) e a foto da nota confirma a quantidade.
-    const linhaEntrada71 = (produto, catalogoId, nome, preco, quantidade, extra) => { const destinos = destinosDoProduto(catalogoId), destino = destinos[0] || null; return { catalogoId, nome, preco, quantidade: String(quantidade ?? ""), produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: num(quantidade) > 0 ? quantidadeContagem({ quantidade: num(quantidade) }, produto, destino) : "", ...extra }; };
+    const linhaEntrada71 = (produto, catalogoId, nome, preco, quantidade, extra) => { const destinos = destinosDoProduto(catalogoId), destino = destinos.length === 1 ? destinos[0] : null; return { catalogoId, nome, preco, quantidade: String(quantidade ?? ""), produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: num(quantidade) > 0 ? quantidadeContagem({ quantidade: num(quantidade) }, produto, destino) : "", ...extra }; };
     const linhasEncontroNF71 = (reconhecidas, pedido) => {
         const daNota = new Map(reconhecidas.map(l => [String(l.produto.id), l])), usados = new Set();
         const linhas = (pedido.itens || []).map(it => {
@@ -4948,13 +4955,15 @@ function EntradasV62({ itens, balas, simples }) {
             const pend = pedidos.filter(p => p.status !== "recebido" && p.status !== "dispensado"), idsNota = new Set(reconhecidas.map(l => String(l.produto.id)));
             const melhor = pend.map(p => { const ids = new Set((p.itens || []).map(i => String(i.catalogoId))); const comuns = [...idsNota].filter(id => ids.has(id)).length; return { p, nota: comuns / Math.max(idsNota.size, ids.size, 1) }; }).sort((a, b) => b.nota - a.nota)[0];
             if (melhor && melhor.nota >= 0.5) { setRecebendo({ nf: { numero: lida.numero, naoLidas, reconhecidas }, pedido: null, pedidoId: melhor.p.id, data: HOJE, linhas: linhasEncontroNF71(reconhecidas, melhor.p) }); return; }
-            setRecebendo({ nf: { numero: lida.numero, naoLidas, reconhecidas }, pedido: null, pedidoId: "", data: HOJE, linhas: reconhecidas.map(l => { const produto = l.produto, destinos = destinosDoProduto(produto.id), destino = destinos[0] || null, base = { catalogoId: produto.id, nome: produto.nome, preco: produto.preco, quantidade: l.quantidade, qtdSegura: l.qtdSegura, lido: l.linhaTexto }; return { ...base, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: num(l.quantidade) > 0 ? quantidadeContagem({ quantidade: num(l.quantidade) }, produto, destino) : "" }; }) });
+            setRecebendo({ nf: { numero: lida.numero, naoLidas, reconhecidas }, pedido: null, pedidoId: "", data: HOJE, linhas: reconhecidas.map(l => { const produto = l.produto, destinos = destinosDoProduto(produto.id), destino = destinos.length === 1 ? destinos[0] : null, base = { catalogoId: produto.id, nome: produto.nome, preco: produto.preco, quantidade: l.quantidade, qtdSegura: l.qtdSegura, lido: l.linhaTexto }; return { ...base, produto, destinos, destinoChave: destino ? chave62(destino.tipo, destino.nomeContagem) : "", qtd: num(l.quantidade) > 0 ? quantidadeContagem({ quantidade: num(l.quantidade) }, produto, destino) : "" }; }) });
         } catch (e) { console.error(e); alert(`Não foi possível ler a foto. ${e.message || ""}`); }
         finally { setLendoNF(""); if (fotoNFRef.current) fotoNFRef.current.value = ""; }
     };
     const confirmarNota = async () => {
         const r = recebendo, numero = String(r.nf.numero || "").replace(/\D/g, "").replace(/^0+/, "");
         if (!numero) { alert("Digite o número da nota (Nº no alto da nota)."); return; }
+        const faltaDestino96 = r.linhas.filter(l => (l.destinos || []).length > 1 && !l.destinoChave).map(l => l.nome);
+        if (faltaDestino96.length) { alert(`Escolha se vai para o unitário (Item) ou para o granel (Bala):\n\n${faltaDestino96.join("\n")}`); return; }
         const linhasOk = r.linhas.filter(l => l.destinoChave && num(l.qtd) > 0);
         if (!linhasOk.length) { alert("Confira a quantidade e o produto da contagem de cada linha."); return; }
         const semConferir = r.linhas.filter(l => !l.qtdSegura && !l.conferida && num(l.qtd) > 0).length;
@@ -4972,7 +4981,10 @@ function EntradasV62({ itens, balas, simples }) {
     const mudarPacotesNF = (i, valor) => setRecebendo(r => { const linhas = [...r.linhas], l = linhas[i], destino = l.destinoChave ? { tipo: l.destinoChave.split("::")[0], nomeContagem: l.destinoChave.split("::").slice(1).join("::"), fator: (vinculos[l.destinoChave] || {}).fator } : null; linhas[i] = { ...l, quantidade: valor, conferida: true, qtd: num(valor) > 0 ? quantidadeContagem({ quantidade: num(valor) }, l.produto, destino) : "" }; return { ...r, linhas }; });
     const confirmarRecebimento = async () => {
         if (recebendo.nf) return confirmarNota();
-        const r = recebendo, linhasOk = r.linhas.filter(l => l.destinoChave && num(l.qtd) > 0);
+        const r = recebendo;
+        const faltaDestino96 = r.linhas.filter(l => (l.destinos || []).length > 1 && !l.destinoChave).map(l => l.nome);
+        if (faltaDestino96.length) { alert(`Escolha se vai para o unitário (Item) ou para o granel (Bala):\n\n${faltaDestino96.join("\n")}`); return; }
+        const linhasOk = r.linhas.filter(l => l.destinoChave && num(l.qtd) > 0);
         if (!linhasOk.length) { alert("Escolha para qual produto da contagem vai cada item e a quantidade recebida."); return; }
         if (!confirm(`Lançar ${linhasOk.length} entrada(s) em ${fmtD(r.data)}?`)) return;
         setSalvando(true);
@@ -5046,9 +5058,9 @@ function EntradasV62({ itens, balas, simples }) {
             h25("div", { className: "mscroll receber62" }, recebendo.linhas.map((l, i) => h25("div", { key: i, className: `receber62-linha${recebendo.nf ? " nf62-linha" : ""}` },
                 recebendo.nf ? h25("div", null, h25("b", null, l.nome), l.conf ? h25("div", { className: `pmini nf71-conf ${l.conf}`, title: l.lido || "" }, l.conf === "ok" ? `✓ pedido ${l.pedidoQtd} · nota ${l.notaQtd}` : l.conf === "diverge" ? `⚠ pedido ${l.pedidoQtd} · nota ${l.notaQtd}` : l.conf === "naoLido" ? `⚠ pedido ${l.pedidoQtd} · não li na nota` : `⚠ fora do pedido · nota ${l.notaQtd ?? "?"}`) : h25("div", { className: "pmini nf62-lido", title: l.lido }, `Lido: ${l.lido}`)) : h25("div", null, h25("b", null, l.nome || l.produto?.nome || `Código ${l.catalogoId}`), h25("div", { className: "pmini" }, `Pedido: ${l.quantidade} no portal`)),
                 recebendo.nf && h25("div", { className: `nf62-qtd${!l.qtdSegura && !l.conferida ? " conferir" : ""}` }, h25("input", { className: "inp num", inputMode: "numeric", value: l.quantidade, placeholder: "?", "aria-label": `Quantidade na nota de ${l.nome}`, title: "Quantidade na nota (coluna QUANT.)", onChange: e => mudarPacotesNF(i, e.target.value) }), h25("span", { className: "un" }, !l.qtdSegura && !l.conferida ? "⚠" : (l.conf ? "chegou" : "na nota"))),
-                h25("select", { className: "inp", value: l.destinoChave, "aria-label": `Produto da contagem para ${l.nome}`, onChange: e => setRecebendo(r => { const linhas = [...r.linhas]; const [tipo, ...nm] = e.target.value.split("::"); const destino = e.target.value ? { tipo, nomeContagem: nm.join("::"), fator: ((vinculos)[e.target.value] || {}).fator } : null; linhas[i] = { ...l, destinoChave: e.target.value, qtd: quantidadeContagem(l, l.produto, destino) }; return { ...r, linhas }; }) },
-                    h25("option", { value: "" }, "Escolha o produto da contagem"),
-                    (l.destinos.length ? l.destinos : Object.values(vinculos)).map(v => h25("option", { key: chave62(v.tipo, v.nomeContagem), value: chave62(v.tipo, v.nomeContagem) }, `${v.tipo === "bala" ? "Bala" : "Item"} · ${v.nomeContagem}`))),
+                h25("select", { className: "inp" + ((l.destinos || []).length > 1 && !l.destinoChave ? " escolher96" : ""), value: l.destinoChave, "aria-label": `Produto da contagem para ${l.nome}`, onChange: e => setRecebendo(r => { const linhas = [...r.linhas]; const [tipo, ...nm] = e.target.value.split("::"); const destino = e.target.value ? { tipo, nomeContagem: nm.join("::"), fator: ((vinculos)[e.target.value] || {}).fator } : null; linhas[i] = { ...l, destinoChave: e.target.value, qtd: quantidadeContagem(l, l.produto, destino) }; return { ...r, linhas }; }) },
+                    h25("option", { value: "" }, (l.destinos || []).length > 1 ? "⚠ Unitário ou granel?" : "Escolha o produto da contagem"),
+                    (l.destinos.length ? l.destinos : Object.values(vinculos)).map(v => h25("option", { key: chave62(v.tipo, v.nomeContagem), value: chave62(v.tipo, v.nomeContagem) }, `${v.tipo === "bala" ? "Granel (Bala)" : "Unitário (Item)"} · ${v.nomeContagem}`))),
                 h25("div", { className: "receber62-qtd" }, h25("input", { className: "inp num", inputMode: "decimal", value: l.qtd, "aria-label": `Quantidade recebida de ${l.nome}`, onChange: e => setRecebendo(r => { const linhas = [...r.linhas]; linhas[i] = { ...l, qtd: e.target.value }; return { ...r, linhas }; }) }), h25("span", { className: "un" }, l.destinoChave.startsWith("bala::") ? "kg" : "un"))))),
             recebendo.nf && h25("div", { className: "nf62-rodape" },
                 h25("span", null, "Soma pelo preço do catálogo: ", h25("b", { className: "num" }, brl(recebendo.linhas.reduce((s, l) => s + num(l.quantidade) * num(l.preco), 0))), " — compare com o VALOR TOTAL DOS PRODUTOS da nota."),
@@ -5231,7 +5243,7 @@ function SugestaoCompraV37({ itens, balas, produtos, vinculosDoc }) {
             h25("div", { className: "purchase-kpi primary" }, h25("span", null, "Gasto estimado"), h25("strong", null, brl(gasto)))),
         h25("div", { className: "panel table-wrap" }, h25("table", { className: "purchase-table" },
             h25("thead", null, h25("tr", null, h25("th", null, "Produto"), h25("th", null, "Unidade"), h25("th", { className: "num" }, "Estoque atual"), h25("th", { className: "num" }, "Consumo/semana"), h25("th", { className: "num" }, "Estoque alvo"), h25("th", { className: "num" }, "Comprar"), h25("th", { className: "num" }, "Preço"), h25("th", { className: "num" }, "Gasto estimado"), h25("th", null, "Análise"))),
-            h25("tbody", null, linhas.map(l => { const unidade = l.tipo === "bala" ? "kg" : "un", dec = l.tipo === "bala" ? 3 : 1, compraUnidade = l.tipo === "bala" ? "pct./pote" : "un"; return h25("tr", { key: chaveVinculoCompra(l.tipo, l.nomeContagem) }, h25("td", null, h25("b", null, l.nomeContagem), h25("div", { className: "pmini" }, l.produto ? `${l.produto.nome} · ${l.produto.referencia}` : "Sem produto correspondente")), h25("td", null, unidade), h25("td", { className: "num" }, l.atual === null ? "—" : l.atual.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num" }, l.serie.length < 2 ? "—" : l.consumoSemanal.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num" }, l.alvo === null ? "—" : l.alvo.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num buy-qty" }, l.quantidadeCompra ? `${l.quantidadeCompra.toLocaleString("pt-BR")} ${compraUnidade}` : "—"), h25("td", { className: "num" }, l.produto ? brl(l.produto.preco) : "—"), h25("td", { className: "num buy-cost" }, l.quantidadeCompra ? brl(l.custo) : "—"), h25("td", null, h25("span", { className: l.status === "Comprar" || l.status === "Compra externa/manual" ? "purchase-alert" : l.status === "Indisponível no portal" ? "purchase-unavailable" : "clean-note" }, l.status), l.quantidadeCompra > 0 && l.semanasDepois !== null && h25("div", { className: "pmini" }, `Com a compra dura ~${l.semanasDepois.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} sem.`))); }),
+            h25("tbody", null, linhas.map(l => { const unidade = l.tipo === "bala" ? "kg" : "un", dec = l.tipo === "bala" ? 3 : 1, compraUnidade = l.tipo === "bala" ? "pct./pote" : "un"; return h25("tr", { key: chaveVinculoCompra(l.tipo, l.nomeContagem) }, h25("td", null, h25("b", null, l.nomeContagem), h25("div", { className: "pmini" }, l.produto ? `${l.produto.nome} · ${l.produto.referencia}` : "Sem produto correspondente"), (() => { const outro = l.catalogoId && vinculos.find(o => o.tipo !== l.tipo && String(o.catalogoId) === String(l.catalogoId)); return outro ? h25("div", { className: "dois96" }, `mesmo produto ${outro.tipo === "bala" ? "no granel" : "no unitário"}: ${outro.nomeContagem}`) : null; })()), h25("td", null, unidade), h25("td", { className: "num" }, l.atual === null ? "—" : l.atual.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num" }, l.serie.length < 2 ? "—" : l.consumoSemanal.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num" }, l.alvo === null ? "—" : l.alvo.toLocaleString("pt-BR", { maximumFractionDigits: dec })), h25("td", { className: "num buy-qty" }, l.quantidadeCompra ? `${l.quantidadeCompra.toLocaleString("pt-BR")} ${compraUnidade}` : "—"), h25("td", { className: "num" }, l.produto ? brl(l.produto.preco) : "—"), h25("td", { className: "num buy-cost" }, l.quantidadeCompra ? brl(l.custo) : "—"), h25("td", null, h25("span", { className: l.status === "Comprar" || l.status === "Compra externa/manual" ? "purchase-alert" : l.status === "Indisponível no portal" ? "purchase-unavailable" : "clean-note" }, l.status), l.quantidadeCompra > 0 && l.semanasDepois !== null && h25("div", { className: "pmini" }, `Com a compra dura ~${l.semanasDepois.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} sem.`))); }),
                 !linhas.length && h25("tr", null, h25("td", { colSpan: 9, style: { textAlign: "center", padding: 22 } }, "Confirme os vínculos dos produtos para gerar a sugestão de compra."))))),
         h25("div", { className: "clean-note", style: { marginTop: 10 } }, "Lance as compras recebidas em Entradas: sem elas, a mercadoria que chegou parece \"sobra\" e a semana fica fora do cálculo. Revise a sugestão antes de fechar o pedido."));
 }

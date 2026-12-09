@@ -27,16 +27,18 @@ const seed = {
       { id: "372", nome: "URSO GG 1KG", categoria: "GRANEL", referencia: "R372", preco: 39.34, imagem: "https://sults-bucket.s3.amazonaws.com/fini/ComercialProduto/372/thumbnail/u.png", multiplo: "", disponivelCompra: true },
       { id: "500", nome: "AGUA MINERAL S/ GAS 500ML CX 12 valor unitário R$ 1,50", categoria: "BEBIDAS", referencia: "AG1", preco: 18, imagem: "", multiplo: "12", disponivelCompra: true },
       { id: "501", nome: "PRODUTO FORA DE LINHA TESTE", categoria: "BEBIDAS", referencia: "X1", preco: 5, imagem: "", multiplo: "", disponivelCompra: false },
+      { id: "610", nome: "CH. MELON 200UN", categoria: "GRANEL", referencia: "CHM200", preco: 22.9, imagem: "", multiplo: "1", disponivelCompra: true },
       { id: "192", nome: "MINHOCAS BRILHO 500G", categoria: "GRANEL", referencia: "", preco: 16.4, imagem: "", multiplo: "12", disponivelCompra: false, revisar: "Leitura do portal trouxe dados de outro produto" },
     ] },
     vinculos: { coberturaSemanas: "2", vinculos: {
       "item::AGUA MINERAL S/ GAS 500ML": { tipo: "item", nomeContagem: "AGUA MINERAL S/ GAS 500ML", origem: "catalogo", catalogoId: "500", fator: 12, estoqueSeguranca: 0 },
       "bala::Urso GG 1KG": { tipo: "bala", nomeContagem: "Urso GG 1KG", origem: "catalogo", catalogoId: "372", fator: 1, estoqueSeguranca: 0 },
+      "item::CHICLE MELAO 200UN": { tipo: "item", nomeContagem: "CHICLE MELAO 200UN", origem: "catalogo", catalogoId: "610", fator: 200, estoqueSeguranca: 0 },
       "item::AGUA MINERAL C/ GAS 500ML": { tipo: "item", nomeContagem: "AGUA MINERAL C/ GAS 500ML", origem: "catalogo", catalogoId: "501", fator: 1, estoqueSeguranca: 0 },
     } },
   },
   // Catálogo de nomes pequeno: deixa as contagens do histórico "completas" (a análise só usa contagens completas).
-  fini_config: { catalogo: { itens: ["AGUA MINERAL S/ GAS 500ML", "AGUA MINERAL C/ GAS 500ML", "CHICLE MELAO 200UN"], balas: [{ cat: "Gigantes", itens: ["Urso GG 1KG", "Banana GG 500G"] }] } },
+  fini_config: { catalogo: { itens: ["AGUA MINERAL S/ GAS 500ML", "AGUA MINERAL C/ GAS 500ML", "CHICLE MELAO 200UN"], balas: [{ cat: "Gigantes", itens: ["Urso GG 1KG", "Banana GG 500G"] }, { cat: "Chicletes", itens: ["Chiclete Melao granel"] }] } },
   fini_estoque_quiosque: {
     "2026-11-02": { data: "2026-11-02", rascunho: false, itens: { "AGUA MINERAL S/ GAS 500ML": "30", "AGUA MINERAL C/ GAS 500ML": "10", "CHICLE MELAO 200UN": "120" } },
     "2026-11-09": { data: "2026-11-09", rascunho: false, itens: { "AGUA MINERAL S/ GAS 500ML": "50", "AGUA MINERAL C/ GAS 500ML": "8", "CHICLE MELAO 200UN": "100" } },
@@ -352,6 +354,19 @@ async function nova(browser, w, h, aba, opts = {}) {
     await ctx.close();
   }
   // Vincular produtos e Sugestão de compra
+  // V96: o mesmo produto do portal no unitário (Itens) e no granel (Balas)
+  {
+    const { ctx, page } = await nova(browser, 1440, 900, "catalogo");
+    await page.getByRole("button", { name: "Vincular produtos", exact: true }).click(); await page.waitForTimeout(500);
+    const rotulo = await page.evaluate(() => [...document.querySelectorAll("#lista-produtos-vinculo-v38 option")].map(o => o.value).find(v => /CH\. MELON/.test(v)));
+    await page.getByLabel("Produto do catálogo para Chiclete Melao granel").fill(rotulo || "");
+    await page.getByLabel("Kg por pacote ou pote de Chiclete Melao granel").fill("1");
+    await page.locator("tr", { hasText: "Chiclete Melao granel" }).getByRole("button", { name: "Confirmar" }).click(); await page.waitForTimeout(500);
+    const msg = await page.locator("tr", { hasText: "Chiclete Melao granel" }).innerText().catch(() => "");
+    const v = await page.evaluate(() => (window.__STORE__.fini_catalogo_compras.vinculos || {}).vinculos || {});
+    rel.fluxos.doisTipos = { msg: msg.replace(/\s+/g, " ").slice(0, 300), bala: v["bala::Chiclete Melao granel"] && v["bala::Chiclete Melao granel"].catalogoId, item: v["item::CHICLE MELAO 200UN"] && v["item::CHICLE MELAO 200UN"].catalogoId };
+    await ctx.close();
+  }
   for (const [modo, nomeBotao] of [["vinculos", "Vincular produtos"], ["sugestao", "Sugestão de compra"]]) for (const [w, h] of [[390, 844], [1440, 900]]) {
     const { ctx, page, erros } = await nova(browser, w, h, "catalogo");
     await page.getByRole("button", { name: nomeBotao, exact: true }).click();
@@ -368,6 +383,7 @@ async function nova(browser, w, h, aba, opts = {}) {
   if (quebrou) falhas.push("Um fluxo travou: " + quebrou);
   const conferir = (ok, msg) => { if (!ok) falhas.push(msg); };
   conferir(MODS.length >= 5, `Só achei ${MODS.length} abas em MODS`);
+  { const d = rel.fluxos.doisTipos || {}; conferir(d.bala === "610" && d.item === "610", `V96: o mesmo produto do portal tem de poder ficar no unitário e no granel (bala=${d.bala}, item=${d.item}, msg: ${d.msg})`); }
   conferir(!rel.largura.length, "Passou da largura da tela: " + rel.largura.join(", "));
   conferir(!rel.erros.length, "Erros de JavaScript: " + rel.erros.slice(0, 5).join(" | "));
   if (!RAPIDO) {
@@ -404,8 +420,8 @@ async function nova(browser, w, h, aba, opts = {}) {
     conferir((f["painel-1440"] || {}).ranking > 0, "Painel das balas: ranking vazio");
     for (const w of [390, 1440]) { const c = (f[`painel-${w}`] || {}).cartao || {}; conferir(f[`painel-${w}`].escFechou && c.linhas === c.esperado && c.linhas > 0 && c.fechou && c.sw <= w, `Painel ${w}px: cartão aberto ${JSON.stringify(c)}, Esc fechou o detalhe: ${f[`painel-${w}`].escFechou}`); }
     for (const w of [390, 1440]) conferir((f[`painel-${w}`] || {}).detalhe === 1 && f[`painel-${w}`].swDetalhe <= w, `Painel ${w}px: detalhe da bala não abriu ou passou da largura`);
-    conferir(f.catalogoV1 && f.catalogoV1.total === 6, "Catálogo: aceitou a extensão antiga 1.x");
-    conferir(f.catalogoIncompleto && f.catalogoIncompleto.total === 6, "Catálogo: aceitou leitura incompleta");
+    conferir(f.catalogoV1 && f.catalogoV1.total === seed.fini_catalogo_compras.atual.produtos.length, "Catálogo: aceitou a extensão antiga 1.x");
+    conferir(f.catalogoIncompleto && f.catalogoIncompleto.total === seed.fini_catalogo_compras.atual.produtos.length, "Catálogo: aceitou leitura incompleta");
     conferir(ca.depois229 && ca.depois229[0] === "TORTUGAS BR 1KG", `Catálogo: leitura misturada trocou o produto 229 para ${ca.depois229 && ca.depois229[0]}`);
     conferir(ca.enviados && ca.enviados[0] && ca.enviados[0].some(x => String(x.id) === "229" && Number(x.quantidade) === 12), `Catálogo: pedido de 7 Tortugas (múltiplo 6) deveria ir como 12: ${JSON.stringify(ca.enviados)}`);
   }
