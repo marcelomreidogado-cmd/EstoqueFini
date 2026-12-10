@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V98</title>
+<title>FINI Petrópolis · Gestão V99</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -670,9 +670,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "10/12/2026 - V98_ORDEM_SEM_ACENTO_FOLHA";
+const FINI_BUILD = "10/12/2026 - V99_NOME_DO_PORTAL_NAS_BALAS";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "10/12/2026 · V98_ORDEM_SEM_ACENTO_FOLHA";
+const APP_VERSION = "10/12/2026 · V99_NOME_DO_PORTAL_NAS_BALAS";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -1094,6 +1094,31 @@ function limparCatalogo98(alteracao, renomeacoes, atual) {
 // Antes do 1º lote grava o "antes" de cada chave em fini_backups_catalogo. Devolve quantos lotes gravou.
 const GRUPOS_ITEM98 = [["itens", false], ["observacoes", true], ["partes", false], ["conferidos", false]];
 const GRUPOS_BALA98 = [["baleiros", false], ["pesosBrutos", false], ["pesos", false], ["pacotes", false], ["partesPeso", false], ["conferidos", false]];
+// V99: bala vinculada a um produto do portal tem o nome do portal (o produto é identificado pelo número dele, catalogoId).
+// Nome vem da leitura atual do portal; se o produto saiu dela, da lista embutida ou do nomePortal guardado no vínculo.
+const TIPOS_NOME_PORTAL99 = ["bala"];
+const limparNomePortal99 = v => semAcento98(v).replace(/\s+/g, " ").trim().toLocaleUpperCase("pt-BR");
+function renomeacoesPortal99(catData, vinculos, produtos) {
+    const porId = new Map();
+    D_CATALOGO_COMPRA.forEach(p => porId.set(String(p.id), p));
+    (produtos || []).forEach(p => p && p.id != null && porId.set(String(p.id), p));
+    const ren = [], ignoradas = [];
+    TIPOS_NOME_PORTAL99.forEach(tipo => {
+        const lista = tipo === "item" ? (catData.itens || []).map(n => ({ n, cat: "Itens" })) : (catData.balas || []).flatMap(g => (g.itens || []).map(n => ({ n, cat: g.cat })));
+        const finais = new Set(lista.map(x => semAcento98(x.n).trim()));
+        lista.forEach(({ n, cat }) => {
+            const v = (vinculos || {})[chave62(tipo, n)];
+            if (!v || v.origem === "manual" || v.catalogoId == null || v.catalogoId === "") return; // vínculo antigo não tem "origem", mas é do portal
+            const prod = porId.get(String(v.catalogoId)), original = (prod && prod.nome) || v.nomePortal || "";
+            const novo = limparNomePortal99(original), atual = semAcento98(n).trim();
+            if (!novo || novo === atual) return;
+            if (finais.has(novo)) { ignoradas.push(`${n} → ${novo} (já existe)`); return; }
+            finais.add(novo); // V99: nome que existe hoje nunca é destino na mesma rodada (sem cadeia A→B, B→C); fica para a próxima
+            ren.push({ tipo, antigo: n, novo, categoriaAntiga: cat, categoriaNova: cat, nomePortal: original, catalogoId: String(v.catalogoId) });
+        });
+    });
+    return { ren, ignoradas };
+}
 async function migrarRenomeacoesCatalogo(renomeacoes, progresso = {}) {
     const lista = (renomeacoes || []).filter(r => r && r.antigo && r.novo && (r.antigo !== r.novo || r.categoriaAntiga !== r.categoriaNova));
     progresso.lotes = 0;
@@ -1138,7 +1163,7 @@ async function migrarRenomeacoesCatalogo(renomeacoes, progresso = {}) {
             const existente = antigaChave !== novaChave ? vinculos[novaChave] : null;
             const aliases = [...new Set([...((existente && existente.aliases) || []), ...(anterior.aliases || []), r.antigo].filter(n => n && n !== r.novo))];
             antes.push({ col: "fini_catalogo_compras", id: "vinculos", grupo: "vinculos", antigo: antigaChave, novo: novaChave, valorAntigo: anterior, valorNovo: existente || null });
-            pares.push([FP("vinculos", novaChave), { ...anterior, ...(existente || {}), tipo: r.tipo, nomeContagem: r.novo, categoriaContagem: r.categoriaNova, aliases, atualizadoEm: agora() }]);
+            pares.push([FP("vinculos", novaChave), { ...anterior, ...(existente || {}), tipo: r.tipo, nomeContagem: r.novo, categoriaContagem: r.categoriaNova, aliases, ...(r.nomePortal ? { nomePortal: r.nomePortal } : {}), atualizadoEm: agora() }]);
             if (antigaChave !== novaChave) pares.push([FP("vinculos", antigaChave), APAGAR()]);
         });
         if (pares.length) operacoes.push({ ref: snapVinculos.ref, pares: [...pares, ["atualizadoEm", agora()]] });
@@ -4385,7 +4410,7 @@ function VinculosCompraV38({ itens, balas, produtos, vinculosDoc }) {
         const conteudo = numeroDecimalCompra(edicao.fator), estoqueSeguranca = Math.max(0, numeroDecimalCompra(edicao.seguranca));
         if (conteudo <= 0) { setMensagens(m => ({ ...m, [c.key]: c.tipo === "bala" ? "Informe os kg existentes em cada compra." : "Informe o conteúdo por compra." })); return; }
         const aliases = [...new Set([...(vinculos[c.key]?.aliases || []), ...(duplicado && !chavesAtuais.has(duplicado[0]) ? [duplicado[1].nomeContagem, ...(duplicado[1].aliases || [])] : [])].filter(n => n && n !== c.nome))];
-        const registro = { tipo: c.tipo, nomeContagem: c.nome, categoriaContagem: c.categoria, origem: manual ? "manual" : "catalogo", catalogoId: manual ? null : produto.id, nomeProdutoManual: manual ? nomeManual : null, precoManual: manual ? precoManual : null, fator: conteudo, estoqueSeguranca, aliases, confirmadoEm: vinculos[c.key]?.confirmadoEm || new Date().toISOString(), atualizadoEm: new Date().toISOString() };
+        const registro = { tipo: c.tipo, nomeContagem: c.nome, categoriaContagem: c.categoria, origem: manual ? "manual" : "catalogo", catalogoId: manual ? null : produto.id, nomePortal: manual ? null : produto.nome, nomeProdutoManual: manual ? nomeManual : null, precoManual: manual ? precoManual : null, fator: conteudo, estoqueSeguranca, aliases, confirmadoEm: vinculos[c.key]?.confirmadoEm || new Date().toISOString(), atualizadoEm: new Date().toISOString() };
         vinculosDoc.update(d => { const proximos = { ...(d.vinculos || {}) }; if (duplicado && !chavesAtuais.has(duplicado[0])) delete proximos[duplicado[0]]; proximos[c.key] = registro; return { vinculos: proximos }; });
         setEdicoes(atuais => { const proximas = { ...atuais }; delete proximas[c.key]; return proximas; });
         setMensagens(m => ({ ...m, [c.key]: duplicado && !chavesAtuais.has(duplicado[0]) ? "Vínculo antigo recuperado e atualizado para o nome atual." : manual ? "Custo manual confirmado." : noOutroTipo ? `Vínculo confirmado. Este produto também está ${noOutroTipo[1].tipo === "bala" ? "no granel" : "no unitário"} (${noOutroTipo[1].nomeContagem}); na entrada, escolha para onde vai cada caixa.` : "Vínculo confirmado." }));
@@ -5593,9 +5618,9 @@ function App() {
     const func = useFireDoc("fini_config", "funcionarios", { escala: D_ESC, consumo: D_CON });
     const itens = useMemo(() => ordenarItens98(cat.data.itens || D_ITENS), [cat.data.itens]), balas = useMemo(() => ordenarBalas98(cat.data.balas || D_BALAS), [cat.data.balas]);
     const funcEsc = func.data.escala || D_ESC, funcCon = func.data.consumo || D_CON;
-    const salvarCatalogo = async (alteracaoBruta, renomeacoesBrutas = [], silencioso = false) => {
+    const salvarCatalogo = async (alteracaoBruta, renomeacoesBrutas = [], silencioso = false, base = base) => { // V99: base = catálogo lido na hora (não o da memória)
         // V98: renomeações que ficaram pendentes de uma migração interrompida vão sempre junto (repetir não duplica)
-        const { alteracao, renomeacoes, colisoes } = limparCatalogo98(alteracaoBruta, [...(cat.data.renomeacoesPendentes98 || []), ...renomeacoesBrutas], cat.data);
+        const { alteracao, renomeacoes, colisoes } = limparCatalogo98(alteracaoBruta, [...(base.renomeacoesPendentes98 || []), ...renomeacoesBrutas], base);
         if (colisoes.length) {
             console.warn("V98: nomes que ficariam iguais sem acento", colisoes);
             if (!silencioso) alert(`Não foi possível salvar: estes nomes ficariam iguais sem acento e o histórico de um apagaria o do outro.\n\n${colisoes.join("\n")}\n\nMude um dos nomes (ou junte os dois produtos) e salve de novo.`);
@@ -5603,15 +5628,15 @@ function App() {
         }
         // V98: guarda os nomes antigos de cada produto (apelidos) — a análise casa uma contagem que ainda use o nome antigo
         if (renomeacoes.length) {
-            const apel = copiaSegura(cat.data.apelidos98 || {});
+            const apel = copiaSegura(base.apelidos98 || {});
             renomeacoes.filter(r => r.antigo !== r.novo).forEach(r => { const k = chave62(r.tipo, r.novo); apel[k] = [...new Set([...(apel[k] || []), ...(apel[chave62(r.tipo, r.antigo)] || []), r.antigo])]; });
             alteracao.apelidos98 = apel;
         }
         try {
             if (renomeacoes.length && typeof navigator !== "undefined" && !navigator.onLine) throw new Error("Conecte o aparelho à internet antes de renomear, para que o histórico e os vínculos sejam atualizados juntos.");
-            if (renomeacoes.length) await salvarDocumentoSeguro("fini_backups_catalogo", `catalogo_${Date.now()}`, { anterior: copiaSegura(cat.data), renomeacoes: copiaSegura(renomeacoes), versao: FINI_BUILD }, "BACKUP_CATALOGO");
-            const anterior98 = copiaSegura(cat.data);
-            const ok = await cat.save({ ...cat.data, ...alteracao });
+            if (renomeacoes.length) await salvarDocumentoSeguro("fini_backups_catalogo", `catalogo_${Date.now()}`, { anterior: copiaSegura(base), renomeacoes: copiaSegura(renomeacoes), versao: FINI_BUILD }, "BACKUP_CATALOGO");
+            const anterior98 = copiaSegura(base);
+            const ok = await cat.save({ ...base, ...alteracao });
             if (!ok) return false;
             const progresso = { lotes: 0 };
             try { await migrarRenomeacoesCatalogo(renomeacoes, progresso); }
@@ -5621,7 +5646,7 @@ function App() {
                 else if (renomeacoes.length) { try { await salvarDocumentoSeguro("fini_config", "catalogo", { renomeacoesPendentes98: renomeacoes }, "RENOMEAR_PENDENTE"); } catch (e2) { console.error("V98: pendentes", e2); } }
                 throw e;
             }
-            if (cat.data.renomeacoesPendentes98) await db.collection("fini_config").doc("catalogo").update({ renomeacoesPendentes98: firebase.firestore.FieldValue.delete() });
+            if (base.renomeacoesPendentes98) await db.collection("fini_config").doc("catalogo").update({ renomeacoesPendentes98: firebase.firestore.FieldValue.delete() });
             if (renomeacoes.length) await cat.reload();
             return true;
         }
@@ -5633,25 +5658,41 @@ function App() {
     };
     const saveItens = async (l, renomeacoes = []) => salvarCatalogo({ itens: l }, renomeacoes);
     // V98: uma vez só — catálogo com nome acentuado é regravado sem acento (com backup e o histórico junto)
-    const semAcentoRodou98 = useRef(false);
+    // V98/V99: no aparelho do admin, ao abrir e ao sair do Catálogo (onde ficam os Vínculos): tira acento, aplica o nome do portal nas balas vinculadas
+    // e termina renomeações pendentes — tudo pelo caminho seguro (backup, histórico junto, por chave). Recarrega a página se mudou algo.
     APELIDOS98 = cat.data.apelidos98 || {};
+    const [nomesAtualizados99, setNomesAtualizados99] = useState(false);
+    const sincRodando98 = useRef(false), abaAnterior99 = useRef(null), jaAbriu99 = useRef(false);
     useEffect(() => {
-        const pendentes = cat.data.renomeacoesPendentes98;
-        if (semAcentoRodou98.current || cat.status !== "ok" || cat.dirty || !(catalogoTemAcento98(cat.data) || (pendentes && pendentes.length))) return;
+        const saiuDoCatalogo = abaAnterior99.current === "catalogo" && aba !== "catalogo";
+        abaAnterior99.current = aba;
+        if (cat.status !== "ok" || cat.dirty || sincRodando98.current) return;
+        if (jaAbriu99.current && !saiuDoCatalogo) return;
         if (typeof navigator !== "undefined" && !navigator.onLine) return;
         let admin = false; try { admin = localStorage.getItem("fini_admin_aparelho") === "1"; } catch (e) { }
-        if (!admin) return; // só o aparelho do administrador migra (a loja não)
-        semAcentoRodou98.current = true;
+        if (!admin) return; // só o aparelho do administrador grava (a loja não)
+        const aoAbrir = !jaAbriu99.current;
+        jaAbriu99.current = true; sincRodando98.current = true;
         (async () => {
-            const ref = db.collection("fini_config").doc("catalogo"), agora = Date.now();
-            const snap = await ref.get(), inicio = snap.exists && snap.data().semAcento98Inicio;
-            if (inicio && agora - Date.parse(inicio) < 10 * 60 * 1000) return; // outro aparelho está migrando
+            const ref = db.collection("fini_config").doc("catalogo");
+            const [sc, sv, sa] = await Promise.all([ref.get(), db.collection("fini_catalogo_compras").doc("vinculos").get(), db.collection("fini_catalogo_compras").doc("atual").get()]);
+            const dados = sc.exists ? sc.data() : cat.data, pendentes = dados.renomeacoesPendentes98 || [];
+            const { ren, ignoradas } = renomeacoesPortal99(dados, (sv.exists && sv.data().vinculos) || {}, (sa.exists && sa.data().produtos) || []);
+            if (ignoradas.length) console.warn("V99: nome do portal não aplicado (já existe outro com esse nome)", ignoradas);
+            if (!ren.length && !pendentes.length && !catalogoTemAcento98(dados)) return;
+            const inicio = dados.semAcento98Inicio, agora = Date.now();
+            if (inicio && agora - Date.parse(inicio) < 10 * 60 * 1000) return; // outro aparelho está renomeando
             await ref.update({ semAcento98Inicio: new Date(agora).toISOString() });
-            const ok = await salvarCatalogo({ itens: cat.data.itens || [], balas: cat.data.balas || [] }, pendentes || [], true);
-            await ref.update({ semAcento98Inicio: firebase.firestore.FieldValue.delete() });
-            if (ok) location.reload(); // nenhuma tela aberta fica com os nomes antigos
-        })().catch(e => console.error("V98 sem acento", e));
-    }, [cat.status, cat.data]);
+            const troca = new Map(ren.map(r => [`${r.tipo}::${r.antigo}`, r.novo]));
+            const itens = (dados.itens || []).map(n => troca.get(`item::${n}`) || n);
+            const balas = (dados.balas || []).map(g => ({ ...g, itens: (g.itens || []).map(n => troca.get(`bala::${n}`) || n) }));
+            let ok = false;
+            try { ok = await salvarCatalogo({ itens, balas }, ren, true, dados); }
+            finally { await ref.update({ semAcento98Inicio: firebase.firestore.FieldValue.delete() }); }
+            // nenhuma tela aberta fica com os nomes antigos: ao abrir recarrega na hora; depois, aviso para tocar (não corta digitação)
+            if (ok) { if (aoAbrir) location.reload(); else setNomesAtualizados99(true); }
+        })().catch(e => console.error("V98/V99 nomes", e)).finally(() => { sincRodando98.current = false; });
+    }, [cat.status, aba]);
     const saveBalas = async (b, renomeacoes = []) => salvarCatalogo({ balas: b }, renomeacoes);
     const saveFuncEsc = async (l) => { await func.save({ ...func.data, escala: l }); };
     const saveFuncCon = async (l) => { await func.save({ ...func.data, consumo: l }); };
@@ -5676,6 +5717,7 @@ function App() {
                 m.lbl)),
             React.createElement("div", { className: "sp" })),
         React.createElement("main", { className: "main" },
+            nomesAtualizados99 && React.createElement("div", { className: "aviso62 bloco" }, React.createElement("span", null, "Nomes das balas atualizados com o portal. Salve o que estiver fazendo e recarregue."), React.createElement("button", { className: "btn primary sm", onClick: () => location.reload() }, "Recarregar")),
             aba === "estoque" && React.createElement(EstoqueV25, { itens: itens, onSaveItens: saveItens, alvoCorrecao: correcaoContagem, onConsumirCorrecao: () => setCorrecaoContagem(null) }),
             aba === "balas" && React.createElement(BalasV25, { balas: balas, onSaveBalas: saveBalas, alvoCorrecao: correcaoContagem, onConsumirCorrecao: () => setCorrecaoContagem(null) }),
             aba === "comp" && React.createElement(ConsultarV26, { itens: itens, balas: balas, onCorrigir: abrirCorrecaoContagem }),
