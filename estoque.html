@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V97</title>
+<title>FINI Petrópolis · Gestão V98</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -265,6 +265,13 @@ table{font-size:12.5px}th{padding:8px 10px}td{padding:5px 10px}
   body.print-escala .schedule-print-holiday{font-size:5.8pt;text-align:right;white-space:normal}
   body.print-escala .schedule-print-off{font-weight:700;margin-bottom:.6mm}
   body.print-escala .schedule-print-slot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.35mm}
+  body.print-folha .folha98 .print-title{font-size:14pt;margin-bottom:1mm;text-align:center}
+  body.print-folha .folha98 .print-subtitle{font-size:9pt;margin-bottom:3mm;text-align:center}
+  body.print-folha .folha98 h2{font:bold 10pt Arial;margin:3mm 0 1.2mm;break-after:avoid}
+  body.print-folha .folha98 table{font-size:8.5pt}
+  body.print-folha .folha98 td{height:6.2mm;padding:.6mm 1.2mm}
+  body.print-folha .folha98 .f98-n{width:9mm;text-align:center}body.print-folha .folha98 .f98-q{width:26mm}body.print-folha .folha98 .f98-o{width:46mm}
+  body.print-folha .folha98 .f98-b{width:18mm}body.print-folha .folha98 .f98-p{width:25mm}
   body.print-contagem .count-print .print-title{font-size:14pt;margin-bottom:1.5mm;text-align:center}
   body.print-contagem .count-print .print-subtitle{font-size:8pt;margin-bottom:4mm;text-align:center}
   body.print-contagem .count-print .count-print-section{margin-top:3mm}
@@ -663,9 +670,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "09/12/2026 - V97_ANALISE_ORDEM_AZ";
+const FINI_BUILD = "10/12/2026 - V98_ORDEM_SEM_ACENTO_FOLHA";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "09/12/2026 · V97_ANALISE_ORDEM_AZ";
+const APP_VERSION = "10/12/2026 · V98_ORDEM_SEM_ACENTO_FOLHA";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -1057,70 +1064,106 @@ function moverItemParaPosicao(lista, indice, destino) {
     nova.splice(destino, 0, item);
     return nova;
 }
-async function migrarRenomeacoesCatalogo(renomeacoes) {
+// V98: nomes de produto sem acento e sempre em ordem alfabética (Itens; Balas dentro do grupo)
+const semAcento98 = v => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+const temAcento98 = v => semAcento98(v) !== String(v ?? "");
+const ordemNome98 = (a, b) => String(a).localeCompare(String(b), "pt-BR", { sensitivity: "base", numeric: true });
+const ordenarItens98 = l => [...(l || [])].sort(ordemNome98);
+const ordenarBalas98 = gs => (gs || []).map(g => ({ ...g, itens: ordenarItens98(g.itens) }));
+const catalogoTemAcento98 = d => (d.itens || []).some(temAcento98) || (d.balas || []).some(g => (g.itens || []).some(temAcento98));
+// Tira os acentos dos nomes que vão ser gravados; o nome que já existia com acento vira renomeação (o histórico vai junto).
+function limparCatalogo98(alteracao, renomeacoes, atual) {
+    const ren = (renomeacoes || []).map(r => ({ ...r, novo: semAcento98(r.novo) }));
+    const existe = (tipo, n) => tipo === "item" ? (atual.itens || []).includes(n) : (atual.balas || []).some(g => (g.itens || []).includes(n));
+    const limpar = (tipo, n, cat) => {
+        const novo = semAcento98(n);
+        if (novo !== n && existe(tipo, n) && !ren.some(r => r.tipo === tipo && r.antigo === n)) ren.push({ tipo, antigo: n, novo, categoriaAntiga: cat, categoriaNova: cat });
+        return novo;
+    };
+    // Colisão: dois nomes diferentes que ficam iguais sem acento (o histórico de um apagaria o do outro) → não salva
+    const colisoes = [];
+    const conferir = (nomes, rotulo) => { const por = {}; nomes.forEach(n => { const k = semAcento98(n).trim(); (por[k] = por[k] || new Set()).add(n); }); Object.entries(por).forEach(([k, set]) => { if (set.size > 1) colisoes.push(`${rotulo}: ${[...set].join(" × ")} → ${k}`); }); };
+    // Renomeação em cadeia no mesmo salvamento (A→B e B→C) → salvar em duas vezes
+    ren.forEach(r => { if (r.antigo !== r.novo && ren.some(o => o !== r && o.tipo === r.tipo && o.antigo === r.novo && o.antigo !== o.novo)) colisoes.push(`${r.antigo} → ${r.novo} → … (renomeie em duas vezes)`); });
+    const out = {};
+    if (alteracao.itens) { conferir(alteracao.itens, "Itens"); out.itens = ordenarItens98([...new Set(alteracao.itens.map(n => limpar("item", n, "Itens")))]); }
+    if (alteracao.balas) { conferir(alteracao.balas.flatMap(g => g.itens || []), "Balas"); out.balas = ordenarBalas98(alteracao.balas.map(g => ({ ...g, itens: (g.itens || []).map(n => limpar("bala", n, g.cat)) }))); }
+    return { alteracao: out, renomeacoes: ren, colisoes };
+}
+// V98: migração por chave (FieldPath + delete) — só as chaves renomeadas mudam; o que for salvo ao mesmo tempo não é atropelado.
+// Antes do 1º lote grava o "antes" de cada chave em fini_backups_catalogo. Devolve quantos lotes gravou.
+const GRUPOS_ITEM98 = [["itens", false], ["observacoes", true], ["partes", false], ["conferidos", false]];
+const GRUPOS_BALA98 = [["baleiros", false], ["pesosBrutos", false], ["pesos", false], ["pacotes", false], ["partesPeso", false], ["conferidos", false]];
+async function migrarRenomeacoesCatalogo(renomeacoes, progresso = {}) {
     const lista = (renomeacoes || []).filter(r => r && r.antigo && r.novo && (r.antigo !== r.novo || r.categoriaAntiga !== r.categoriaNova));
+    progresso.lotes = 0;
     if (!lista.length) return true;
     if (typeof navigator !== "undefined" && !navigator.onLine) throw new Error("A alteração de nome precisa de internet para atualizar o histórico e os vínculos com segurança.");
-    const [snapItens, snapBalas, snapVinculos, snapMetas] = await Promise.all([
+    const FP = (...p) => new firebase.firestore.FieldPath(...p), APAGAR = () => firebase.firestore.FieldValue.delete();
+    const [snapItens, snapBalas, snapVinculos, snapMetas, snapEntradas] = await Promise.all([
         db.collection("fini_estoque_quiosque").get(),
         db.collection("fini_balas_kg").get(),
         db.collection("fini_catalogo_compras").doc("vinculos").get(),
-        db.collection("fini_meta_itens").doc("campanhas").get()
+        db.collection("fini_meta_itens").doc("campanhas").get(),
+        db.collection("fini_entradas_estoque").get()
     ]);
-    const operacoes = [];
-    const moverCampo = (dados, grupo, antigo, novo, texto = false) => {
-        const atual = dados[grupo] || {};
-        if (!Object.prototype.hasOwnProperty.call(atual, antigo)) return null;
-        const proximo = { ...atual }, valorAntigo = proximo[antigo], valorNovo = proximo[novo];
-        if (antigo !== novo) {
-            if (texto && String(valorAntigo || "").trim() && String(valorNovo || "").trim()) proximo[novo] = `${valorNovo}\n${valorAntigo}`;
-            else if (String(valorNovo ?? "").trim() === "") proximo[novo] = valorAntigo;
-            delete proximo[antigo];
-        }
-        return proximo;
+    const operacoes = [], antes = [], agora = () => new Date().toISOString();
+    const vazio = v => String(v ?? "").trim() === "" || (Array.isArray(v) && !v.length);
+    const moverChaves = (col, docSnap, tipo, grupos) => {
+        const dados = docSnap.data() || {}, pares = [];
+        lista.filter(r => r.tipo === tipo && r.antigo !== r.novo).forEach(r => grupos.forEach(([grupo, texto]) => {
+            const mapa = dados[grupo];
+            if (!mapa || typeof mapa !== "object" || !Object.prototype.hasOwnProperty.call(mapa, r.antigo)) return;
+            const vAnt = mapa[r.antigo], vNovo = mapa[r.novo];
+            antes.push({ col, id: docSnap.id, grupo, antigo: r.antigo, novo: r.novo, valorAntigo: vAnt ?? null, valorNovo: vNovo ?? null });
+            const valor = vazio(vNovo) ? vAnt : texto && !vazio(vAnt) ? `${vNovo}\n${vAnt}` : vNovo;
+            pares.push([FP(grupo, r.novo), valor === undefined ? null : valor], [FP(grupo, r.antigo), APAGAR()]);
+        }));
+        if (pares.length) operacoes.push({ ref: docSnap.ref, pares: [...pares, ["atualizadoEm", agora()]] });
     };
-    snapItens.docs.forEach(docSnap => {
-        const dados = copiaSegura(docSnap.data()), patch = {};
-        lista.filter(r => r.tipo === "item").forEach(r => [["itens", false], ["observacoes", true]].forEach(([grupo, texto]) => {
-            const novoGrupo = moverCampo(dados, grupo, r.antigo, r.novo, texto);
-            if (novoGrupo) { dados[grupo] = novoGrupo; patch[grupo] = novoGrupo; }
-        }));
-        if (Object.keys(patch).length) operacoes.push({ ref: docSnap.ref, dados: { ...patch, atualizadoEm: new Date().toISOString() } });
+    snapItens.docs.forEach(d => moverChaves("fini_estoque_quiosque", d, "item", GRUPOS_ITEM98));
+    snapBalas.docs.forEach(d => moverChaves("fini_balas_kg", d, "bala", GRUPOS_BALA98));
+    // entradas (pedido, nota, avulsa) também trocam de nome, para a análise continuar casando
+    snapEntradas.docs.forEach(docSnap => {
+        const e = docSnap.data() || {}, r = lista.find(r => r.tipo === e.tipo && r.antigo === e.nome && r.antigo !== r.novo);
+        if (!r) return;
+        antes.push({ col: "fini_entradas_estoque", id: docSnap.id, grupo: "nome", antigo: r.antigo, novo: r.novo });
+        operacoes.push({ ref: docSnap.ref, pares: [["nome", r.novo], ["nomeAnterior", r.antigo], ["atualizadoEm", agora()]] });
     });
-    snapBalas.docs.forEach(docSnap => {
-        const dados = copiaSegura(docSnap.data()), patch = {};
-        lista.filter(r => r.tipo === "bala").forEach(r => ["baleiros", "pesosBrutos", "pesos", "pacotes"].forEach(grupo => {
-            const novoGrupo = moverCampo(dados, grupo, r.antigo, r.novo);
-            if (novoGrupo) { dados[grupo] = novoGrupo; patch[grupo] = novoGrupo; }
-        }));
-        if (Object.keys(patch).length) operacoes.push({ ref: docSnap.ref, dados: { ...patch, atualizadoEm: new Date().toISOString() } });
-    });
-    const vinculos = { ...((snapVinculos.exists && snapVinculos.data().vinculos) || {}) };
-    let mudouVinculo = false;
-    lista.forEach(r => {
-        const antigaChave = chaveVinculoCompra(r.tipo, r.antigo), novaChave = chaveVinculoCompra(r.tipo, r.novo), anterior = vinculos[antigaChave];
-        if (!anterior) return;
-        const aliases = [...new Set([...(anterior.aliases || []), r.antigo].filter(n => n && n !== r.novo))];
-        vinculos[novaChave] = { ...anterior, ...(vinculos[novaChave] || {}), tipo: r.tipo, nomeContagem: r.novo, categoriaContagem: r.categoriaNova, aliases, atualizadoEm: new Date().toISOString() };
-        if (antigaChave !== novaChave) delete vinculos[antigaChave];
-        mudouVinculo = true;
-    });
-    if (mudouVinculo) operacoes.push({ ref: db.collection("fini_catalogo_compras").doc("vinculos"), dados: { vinculos, atualizadoEm: new Date().toISOString() } });
+    if (snapVinculos.exists) {
+        const vinculos = snapVinculos.data().vinculos || {}, pares = [];
+        lista.forEach(r => {
+            const antigaChave = chaveVinculoCompra(r.tipo, r.antigo), novaChave = chaveVinculoCompra(r.tipo, r.novo), anterior = vinculos[antigaChave];
+            if (!anterior) return;
+            const existente = antigaChave !== novaChave ? vinculos[novaChave] : null;
+            const aliases = [...new Set([...((existente && existente.aliases) || []), ...(anterior.aliases || []), r.antigo].filter(n => n && n !== r.novo))];
+            antes.push({ col: "fini_catalogo_compras", id: "vinculos", grupo: "vinculos", antigo: antigaChave, novo: novaChave, valorAntigo: anterior, valorNovo: existente || null });
+            pares.push([FP("vinculos", novaChave), { ...anterior, ...(existente || {}), tipo: r.tipo, nomeContagem: r.novo, categoriaContagem: r.categoriaNova, aliases, atualizadoEm: agora() }]);
+            if (antigaChave !== novaChave) pares.push([FP("vinculos", antigaChave), APAGAR()]);
+        });
+        if (pares.length) operacoes.push({ ref: snapVinculos.ref, pares: [...pares, ["atualizadoEm", agora()]] });
+    }
     if (snapMetas.exists) {
         let campanhas = copiaSegura(snapMetas.data().campanhas || []), mudouMeta = false;
         campanhas = campanhas.map(c => {
             let item = c.item;
             lista.forEach(r => { if (item === r.antigo) { item = r.novo; mudouMeta = true; } });
-            return item === c.item ? c : { ...c, item, atualizadaEm: new Date().toISOString() };
+            return item === c.item ? c : { ...c, item, atualizadaEm: agora() };
         });
-        if (mudouMeta) operacoes.push({ ref: snapMetas.ref, dados: { campanhas, atualizadoEm: new Date().toISOString() } });
+        if (mudouMeta) { antes.push({ col: "fini_meta_itens", id: "campanhas", grupo: "campanhas", valorAntigo: snapMetas.data().campanhas }); operacoes.push({ ref: snapMetas.ref, pares: [["campanhas", campanhas], ["atualizadoEm", agora()]] }); }
+    }
+    const marca = Date.now();
+    for (let k = 0; k < antes.length || k === 0; k += 1500) {
+        await db.collection("fini_backups_catalogo").doc(`chaves_${marca}_${k / 1500}`).set({ tipo: "ANTES_RENOMEAR", renomeacoes: lista, antes: copiaSegura(antes.slice(k, k + 1500)), versao: FINI_BUILD, criadoEm: agora() });
+        if (!antes.length) break;
     }
     for (let inicio = 0; inicio < operacoes.length; inicio += 400) {
         const batch = db.batch();
-        operacoes.slice(inicio, inicio + 400).forEach(op => batch.set(op.ref, op.dados, { merge: true }));
+        operacoes.slice(inicio, inicio + 400).forEach(op => { const args = op.pares.flat(); batch.update(op.ref, ...args); });
         await batch.commit();
+        progresso.lotes++;
     }
-    await registrarAuditoria("fini_config", "catalogo", { renomeacoes: lista }, "GESTAO_CATALOGO", "RENOMEAR_E_MIGRAR");
+    await registrarAuditoria("fini_config", "catalogo", { renomeacoes: lista, chavesMovidas: antes.length, backup: `chaves_${marca}` }, "GESTAO_CATALOGO", "RENOMEAR_E_MIGRAR");
     return true;
 }
 /* ══ MODAL: Itens ══ */
@@ -1528,7 +1571,7 @@ function Consumo({ funcCon, onSaveFuncCon, itens }) {
     const custos = useValorizacaoCatalogo25();
     const ents = doc.data.entradas || [];
     const nomesItens = Array.isArray(itens) ? itens : D_ITENS;
-    const normalizarNome = v => String(v || "").trim().toLocaleLowerCase("pt-BR");
+    const normalizarNome = v => semAcento98(v).trim().toLocaleLowerCase("pt-BR"); // V98: casa o consumo antigo com acento
     const mapaItens = useMemo(() => new Map(nomesItens.map(nome => [normalizarNome(nome), nome])), [nomesItens]);
     const tipoEntrada = e => e.tipo === "un" || (!e.tipo && mapaItens.has(normalizarNome(e.produto))) ? "un" : "kg";
     const custoVinculado = e => {
@@ -3523,7 +3566,13 @@ function EstoqueV25({ itens, onSaveItens, alvoCorrecao, onConsumirCorrecao }) {
         if (faltantes && !confirm(`Ainda existem ${faltantes} item(ns) sem número. Salvar a contagem mesmo assim?\n\nPara indicar que não há estoque, preencha 0.`)) return;
         await doc.save();
     };
+    const folhaImpressa = h25("section", { className: "print-area count-print folha98", "aria-label": "Folha de contagem de itens" },
+        h25("div", { className: "print-title" }, "Contagem de Itens"),
+        h25("div", { className: "print-subtitle" }, "FINI Petrópolis · Data: ____/____/______ · Quem contou: ______________________"),
+        h25("table", null, h25("thead", null, h25("tr", null, h25("th", { className: "f98-n" }, "Nº"), h25("th", null, "Produto"), h25("th", { className: "f98-q" }, "Quantidade"), h25("th", { className: "f98-o" }, "Observação"))),
+            h25("tbody", null, itens.map((n, i) => h25("tr", { key: `f98-${n}` }, h25("td", { className: "f98-n" }, i + 1), h25("td", null, n), h25("td", null, ""), h25("td", null, ""))))));
     return h25(React.Fragment, null,
+        folhaImpressa,
         h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Contagem · Itens"), h25("div", { className: "hsub" }, "Digite o total que contou. Contou em lugares diferentes? Toque no + e some as partes.")), h25(DraftStatus25, { doc })),
         h25(ErrBox, { ...doc }),
         correcaoAtiva && h25("div", { className: "count-correction-banner" }, h25("span", null, h25("strong", null, `Correção de ${fmtD(correcaoAtiva.data)}: `), correcaoAtiva.nome, ". Digite o total certo no campo e salve o dia."), h25("button", { className: "btn ghost sm", onClick: () => { setCorrecaoAtiva(null); setBusca(""); } }, "Fechar aviso")),
@@ -3531,7 +3580,7 @@ function EstoqueV25({ itens, onSaveItens, alvoCorrecao, onConsumirCorrecao }) {
             h25("div", { className: "tl" },
                 h25("div", { className: "field" }, h25("label", null, "Data"), h25("input", { className: "inp", type: "date", value: data, onChange: e => setData(e.target.value) })),
                 h25("div", { className: "field search" }, h25("label", null, "Buscar"), h25("input", { className: "inp", value: busca, placeholder: "Nome do item", onChange: e => setBusca(e.target.value) }))),
-            h25("div", { className: "tl" }, h25("button", { className: "btn ghost sm", onClick: () => setShowM(true) }, "Gerir catálogo"), h25("button", { className: "btn primary", disabled: !doc.dirty || doc.status === "load", onClick: salvarDia }, doc.status === "load" ? "Salvando…" : "Salvar o dia"))),
+            h25("div", { className: "tl" }, h25("button", { className: "btn ghost sm", onClick: () => imprimir25("folha") }, "🖨 Imprimir folha"), h25("button", { className: "btn ghost sm", onClick: () => setShowM(true) }, "Gerir catálogo"), h25("button", { className: "btn primary", disabled: !doc.dirty || doc.status === "load", onClick: salvarDia }, doc.status === "load" ? "Salvando…" : "Salvar o dia"))),
         h25("div", { className: "totbar" }, h25("div", { className: "tt" }, h25("span", null, "Preenchidos"), h25("b", null, `${preenchidos}/${itens.length}`)), h25("div", { className: "tt" }, h25("span", null, "Total de unidades"), h25("b", { className: "hl" }, total.toLocaleString("pt-BR"))), paraConferir.length > 0 && h25("div", { className: "tt" }, h25("span", null, "Para recontar"), h25("b", { className: "conferir62" }, `⚠ ${paraConferir.length}`)), h25("div", { className: "tt" }, h25("span", null, "Valor de custo conhecido"), h25("b", { className: "hl" }, brl(valorEstoque)), h25("small", { className: "clean-note" }, `${valorizados}/${preenchidos} preenchidos com vínculo confirmado`))),
         h25("div", { className: "panel" },
             h25("div", { className: "item-count-head" }, h25("span", null, "Produto"), h25("span", null, "Quantidade"), h25("span", null, "Observação / detalhamento")),
@@ -3608,14 +3657,22 @@ function BalasV25({ balas, onSaveBalas, alvoCorrecao, onConsumirCorrecao }) {
         setCorrecaoAtiva(alvoCorrecao);
         if (onConsumirCorrecao) onConsumirCorrecao();
     }, [alvoCorrecao?.token]);
+    let nf98 = 0;
+    const folhaImpressa = h25("section", { className: "print-area count-print folha98", "aria-label": "Folha de contagem de balas" },
+        h25("div", { className: "print-title" }, "Contagem de Balas"),
+        h25("div", { className: "print-subtitle" }, `FINI Petrópolis · Data: ____/____/______ · Quem pesou: ______________________ · Tara do baleiro ${String(TARA_BALEIRO_KG).replace(".", ",")} kg`),
+        balas.filter(c => (c.itens || []).length).map(c => h25("div", { key: `f98-${c.cat}` }, h25("h2", null, c.cat),
+            h25("table", null, h25("thead", null, h25("tr", null, h25("th", { className: "f98-n" }, "Nº"), h25("th", null, "Bala"), h25("th", { className: "f98-b" }, "Baleiros"), h25("th", { className: "f98-p" }, "Peso bruto (kg)"), h25("th", { className: "f98-b" }, "Pacotes"), h25("th", { className: "f98-o" }, "Observação"))),
+                h25("tbody", null, c.itens.map(n => h25("tr", { key: `f98-${n}` }, h25("td", { className: "f98-n" }, ++nf98), h25("td", null, n), h25("td", null, ""), h25("td", null, ""), h25("td", null, ""), h25("td", null, ""))))))));
     return h25(React.Fragment, null,
+        folhaImpressa,
         h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Contagem · Balas"), h25("div", { className: "hsub" }, "Pese cada baleiro e toque em + para somar as pesagens; a tara e o peso líquido saem sozinhos. Pacotes fechados: use − e +.")), h25(DraftStatus25, { doc })),
         h25(ErrBox, { ...doc }),
         correcaoAtiva && h25("div", { className: "count-correction-banner" }, h25("span", null, h25("strong", null, `Correção de ${fmtD(correcaoAtiva.data)}: `), correcaoAtiva.nome, ". Toque no + do peso bruto para ver ou apagar uma pesagem, ou digite o total certo, e salve o dia."), h25("button", { className: "btn ghost sm", onClick: () => { setCorrecaoAtiva(null); setBusca(""); } }, "Fechar aviso")),
         anomalias.length > 0 && h25("div", { className: "errmsg" }, h25("b", null, "Peso fora do esperado — valorização suspensa"), h25("br"), `${anomalias.join(", ")} ultrapassou ${PESO_BALA_MAXIMO_SEM_REVISAO_KG} kg. O valor não entra no total até o peso bruto ser corrigido.`),
         h25("div", { className: "toolbar" },
             h25("div", { className: "tl" }, h25("div", { className: "field" }, h25("label", null, "Data"), h25("input", { className: "inp", type: "date", value: data, onChange: e => setData(e.target.value) })), h25("div", { className: "field search" }, h25("label", null, "Buscar"), h25("input", { className: "inp", value: busca, placeholder: "Nome da bala", onChange: e => setBusca(e.target.value) }))),
-            h25("div", { className: "tl" }, h25("button", { className: "btn ghost sm", onClick: () => setShowM(true) }, "Gerir catálogo"), h25("button", { className: "btn primary", disabled: !doc.dirty || doc.status === "load", onClick: salvarDia }, doc.status === "load" ? "Salvando…" : "Salvar o dia"))),
+            h25("div", { className: "tl" }, h25("button", { className: "btn ghost sm", onClick: () => imprimir25("folha") }, "🖨 Imprimir folha"), h25("button", { className: "btn ghost sm", onClick: () => setShowM(true) }, "Gerir catálogo"), h25("button", { className: "btn primary", disabled: !doc.dirty || doc.status === "load", onClick: salvarDia }, doc.status === "load" ? "Salvando…" : "Salvar o dia"))),
         h25("div", { className: "totbar" },
             h25("div", { className: "tt" }, h25("span", null, "Baleiros"), h25("b", null, totalBaleiros.toLocaleString("pt-BR"))),
             h25("div", { className: "tt" }, h25("span", null, "Tara · 0,713 kg cada"), h25("b", null, kgF(totalTara))),
@@ -4048,9 +4105,9 @@ function normalizaHora25(value) {
     return `${pad(hh)}:${pad(mm)}`;
 }
 function imprimir25(tipo) {
-    document.body.classList.remove("print-escala", "print-ponto", "print-contagem");
+    document.body.classList.remove("print-escala", "print-ponto", "print-contagem", "print-folha");
     document.body.classList.add(`print-${tipo}`);
-    const limpar = () => { document.body.classList.remove("print-escala", "print-ponto", "print-contagem"); window.removeEventListener("afterprint", limpar); };
+    const limpar = () => { document.body.classList.remove("print-escala", "print-ponto", "print-contagem", "print-folha"); window.removeEventListener("afterprint", limpar); };
     window.addEventListener("afterprint", limpar);
     setTimeout(() => window.print(), 40);
 }
@@ -4411,7 +4468,9 @@ function lerNumero62(texto, decimais) {
 function formatarQtd62(v, tipo) { const n = Number(v) || 0; return tipo === "bala" ? kgF(n) : `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} un`; }
 function formatarRitmo62(v, tipo) { const n = Number(v) || 0; return tipo === "bala" ? `${n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg` : `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} un`; }
 
-function nomesDoProduto62(tipo, nome, vinculos) { const v = (vinculos || {})[chave62(tipo, nome)]; return [...new Set([nome, ...((v && v.aliases) || [])].filter(Boolean))]; }
+// V98: APELIDOS98 = nomes antigos (com acento) de cada produto, vindos do catálogo — contagem gravada com o nome antigo continua contando
+let APELIDOS98 = {};
+function nomesDoProduto62(tipo, nome, vinculos) { const v = (vinculos || {})[chave62(tipo, nome)]; return [...new Set([nome, ...((v && v.aliases) || []), ...(APELIDOS98[chave62(tipo, nome)] || [])].filter(Boolean))]; }
 function primeiroValor62(grupo, nomes) { for (const n of nomes) { const v = grupo?.[n]; if (presente62(v)) return v; } return undefined; }
 // Estoque de um produto numa contagem: itens em unidades; balas em kg (líquido nos baleiros + pacotes fechados × kg por pacote).
 function estoqueNaContagem62(tipo, dados, nomes, fatorKgPacote) {
@@ -5527,30 +5586,72 @@ function App() {
     useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "auto" }); }, [aba]);
     useEffect(() => {
         const tipoImpressao = new URLSearchParams(window.location.search).get("print");
-        if (["escala", "ponto", "contagem"].includes(tipoImpressao))
+        if (["escala", "ponto", "contagem", "folha"].includes(tipoImpressao))
             document.body.classList.add(`print-${tipoImpressao}`);
     }, []);
     const cat = useFireDoc("fini_config", "catalogo", { itens: D_ITENS, balas: D_BALAS });
     const func = useFireDoc("fini_config", "funcionarios", { escala: D_ESC, consumo: D_CON });
-    const itens = cat.data.itens || D_ITENS, balas = cat.data.balas || D_BALAS;
+    const itens = useMemo(() => ordenarItens98(cat.data.itens || D_ITENS), [cat.data.itens]), balas = useMemo(() => ordenarBalas98(cat.data.balas || D_BALAS), [cat.data.balas]);
     const funcEsc = func.data.escala || D_ESC, funcCon = func.data.consumo || D_CON;
-    const salvarCatalogo = async (alteracao, renomeacoes = []) => {
+    const salvarCatalogo = async (alteracaoBruta, renomeacoesBrutas = [], silencioso = false) => {
+        // V98: renomeações que ficaram pendentes de uma migração interrompida vão sempre junto (repetir não duplica)
+        const { alteracao, renomeacoes, colisoes } = limparCatalogo98(alteracaoBruta, [...(cat.data.renomeacoesPendentes98 || []), ...renomeacoesBrutas], cat.data);
+        if (colisoes.length) {
+            console.warn("V98: nomes que ficariam iguais sem acento", colisoes);
+            if (!silencioso) alert(`Não foi possível salvar: estes nomes ficariam iguais sem acento e o histórico de um apagaria o do outro.\n\n${colisoes.join("\n")}\n\nMude um dos nomes (ou junte os dois produtos) e salve de novo.`);
+            return false;
+        }
+        // V98: guarda os nomes antigos de cada produto (apelidos) — a análise casa uma contagem que ainda use o nome antigo
+        if (renomeacoes.length) {
+            const apel = copiaSegura(cat.data.apelidos98 || {});
+            renomeacoes.filter(r => r.antigo !== r.novo).forEach(r => { const k = chave62(r.tipo, r.novo); apel[k] = [...new Set([...(apel[k] || []), ...(apel[chave62(r.tipo, r.antigo)] || []), r.antigo])]; });
+            alteracao.apelidos98 = apel;
+        }
         try {
             if (renomeacoes.length && typeof navigator !== "undefined" && !navigator.onLine) throw new Error("Conecte o aparelho à internet antes de renomear, para que o histórico e os vínculos sejam atualizados juntos.");
             if (renomeacoes.length) await salvarDocumentoSeguro("fini_backups_catalogo", `catalogo_${Date.now()}`, { anterior: copiaSegura(cat.data), renomeacoes: copiaSegura(renomeacoes), versao: FINI_BUILD }, "BACKUP_CATALOGO");
+            const anterior98 = copiaSegura(cat.data);
             const ok = await cat.save({ ...cat.data, ...alteracao });
             if (!ok) return false;
-            await migrarRenomeacoesCatalogo(renomeacoes);
+            const progresso = { lotes: 0 };
+            try { await migrarRenomeacoesCatalogo(renomeacoes, progresso); }
+            catch (e) {
+                // V98: nada gravado → catálogo volta aos nomes antigos; parte gravada → mantém o novo e tenta o resto na próxima abertura (repetir não duplica)
+                if (renomeacoes.length && !progresso.lotes) { try { await cat.save(anterior98); } catch (e2) { console.error("V98: não voltou o catálogo", e2); } }
+                else if (renomeacoes.length) { try { await salvarDocumentoSeguro("fini_config", "catalogo", { renomeacoesPendentes98: renomeacoes }, "RENOMEAR_PENDENTE"); } catch (e2) { console.error("V98: pendentes", e2); } }
+                throw e;
+            }
+            if (cat.data.renomeacoesPendentes98) await db.collection("fini_config").doc("catalogo").update({ renomeacoesPendentes98: firebase.firestore.FieldValue.delete() });
             if (renomeacoes.length) await cat.reload();
             return true;
         }
         catch (e) {
             console.error("Erro ao atualizar nomes do catálogo", e);
-            alert(`Não foi possível concluir a alteração dos nomes com segurança. ${e.message || "Verifique a internet e tente novamente."}`);
+            if (!silencioso) alert(`Não foi possível concluir a alteração dos nomes com segurança. ${e.message || "Verifique a internet e tente novamente."}`);
             return false;
         }
     };
     const saveItens = async (l, renomeacoes = []) => salvarCatalogo({ itens: l }, renomeacoes);
+    // V98: uma vez só — catálogo com nome acentuado é regravado sem acento (com backup e o histórico junto)
+    const semAcentoRodou98 = useRef(false);
+    APELIDOS98 = cat.data.apelidos98 || {};
+    useEffect(() => {
+        const pendentes = cat.data.renomeacoesPendentes98;
+        if (semAcentoRodou98.current || cat.status !== "ok" || cat.dirty || !(catalogoTemAcento98(cat.data) || (pendentes && pendentes.length))) return;
+        if (typeof navigator !== "undefined" && !navigator.onLine) return;
+        let admin = false; try { admin = localStorage.getItem("fini_admin_aparelho") === "1"; } catch (e) { }
+        if (!admin) return; // só o aparelho do administrador migra (a loja não)
+        semAcentoRodou98.current = true;
+        (async () => {
+            const ref = db.collection("fini_config").doc("catalogo"), agora = Date.now();
+            const snap = await ref.get(), inicio = snap.exists && snap.data().semAcento98Inicio;
+            if (inicio && agora - Date.parse(inicio) < 10 * 60 * 1000) return; // outro aparelho está migrando
+            await ref.update({ semAcento98Inicio: new Date(agora).toISOString() });
+            const ok = await salvarCatalogo({ itens: cat.data.itens || [], balas: cat.data.balas || [] }, pendentes || [], true);
+            await ref.update({ semAcento98Inicio: firebase.firestore.FieldValue.delete() });
+            if (ok) location.reload(); // nenhuma tela aberta fica com os nomes antigos
+        })().catch(e => console.error("V98 sem acento", e));
+    }, [cat.status, cat.data]);
     const saveBalas = async (b, renomeacoes = []) => salvarCatalogo({ balas: b }, renomeacoes);
     const saveFuncEsc = async (l) => { await func.save({ ...func.data, escala: l }); };
     const saveFuncCon = async (l) => { await func.save({ ...func.data, consumo: l }); };
