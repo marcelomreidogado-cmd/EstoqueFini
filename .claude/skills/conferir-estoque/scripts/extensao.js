@@ -12,10 +12,11 @@ execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${TMP}/k.pem -out ${
 // Portal falso: imita a grade do PrimeFaces com 3 produtos em páginas de 2 (para provar o setRowsPerPage) e o comando do carrinho.
 const portal = `<!doctype html><html><body><div>Comprando para a unidade:\n70270F | Pátio Petrópolis Shopping</div><div id="grade"></div><script>
 const todos=[{id:"7",n:"A SAQUINHO",p:"R$ 0,28",m:2000},{id:"229",n:"TORTUGAS BR 1KG",p:"R$ 35,25",m:0},{id:"398",n:"BOLA COLECIONAVEL (valor unitário R$12,00 e caixa com múltiplo de 30)",p:"R$ 360,00",m:0}];
+todos.push({id:"98",n:"BANANAS 500G",p:"R$ 16,39",m:12,s:1}); // 2.2: produto Sem estoque vem sem o campo de quantidade
 for(let i=0;i<97;i++)todos.push({id:String(1000+i),n:"PRODUTO TESTE "+i,p:"R$ 1"+i+",00",m:0});window.carrinho={};
-function desenha(rows){document.getElementById("grade").innerHTML=todos.slice(0,rows).map(t=>'<div class="ui-datagrid-column"><img class="comercial-compras-produto-card-image" src="https://sults-bucket.s3.amazonaws.com/fini/ComercialProduto/'+t.id+'/x.png"><div class="comercial-compras-produto-badge">GRANEL</div><span class="info-produto-title">'+t.n+'</span><label>Ref. R'+t.id+'</label><span>'+t.p+'</span>'+(t.m?'<div>Vendido em múltiplos de '+t.m+'</div>':'')+'<swc-x id="input-'+t.id+'" step="1"></swc-x><input id="input-'+t.id+'-jsf" value="0"></div>').join("");
+function desenha(rows){document.getElementById("grade").innerHTML=todos.slice(0,rows).map(t=>'<div class="ui-datagrid-column"><img class="comercial-compras-produto-card-image" src="https://sults-bucket.s3.amazonaws.com/fini/ComercialProduto/'+t.id+'/x.png"><div class="comercial-compras-produto-badge">GRANEL</div><span class="info-produto-title">'+t.n+'</span><label>Ref. R'+t.id+'</label><span>'+t.p+'</span>'+(t.m?'<div>Vendido em múltiplos de '+t.m+'</div>':'')+(t.s?'<div>Sem estoque</div>':'<swc-x id="input-'+t.id+'" step="1"></swc-x><input id="input-'+t.id+'-jsf" value="0">')+'</div>').join("");
  todos.slice(0,rows).forEach(t=>{window["changeQnt"+t.id+"RmtCmd"]=()=>{const v=document.getElementById("input-"+t.id+"-jsf").value;window.carrinho[t.id]=v;}});}
-let fila=0;window.PrimeFaces={ajax:{Queue:{isEmpty:()=>fila===0}},widgets:{mainDatagridWVar:{cfg:{paginator:{rowCount:100,rows:12}},paginator:{setRowsPerPage(n){fila++;setTimeout(()=>{desenha(n);this.cfg=1;fila--;},300)}}}}};
+let fila=0;window.PrimeFaces={ajax:{Queue:{isEmpty:()=>fila===0}},widgets:{mainDatagridWVar:{cfg:{paginator:{rowCount:101,rows:12}},paginator:{setRowsPerPage(n){fila++;setTimeout(()=>{desenha(n);this.cfg=1;fila--;},300)}}}}};
 window.PF=n=>PrimeFaces.widgets[n];desenha(12);
 </script></body></html>`;
 (async () => {
@@ -40,7 +41,7 @@ window.PF=n=>PrimeFaces.widgets[n];desenha(12);
   for (let i = 0; i < 40 && !dialogs.length; i++) await page.waitForTimeout(500);
   const prods = await page.evaluate(() => (window.__STORE__.fini_catalogo_compras || {}).atual);
   const dialogs0 = dialogs[0] || ""; console.log("ATUALIZAR:", dialogs0);
-  console.log("gravados:", prods && prods.produtos.filter(p => ["7","229","398"].includes(p.id)).map(p => [p.id, p.nome.slice(0, 20), p.preco, p.multiplo, p.disponivelCompra]));
+  console.log("gravados:", prods && prods.produtos.filter(p => ["7","229","398","98"].includes(p.id)).map(p => [p.id, p.nome.slice(0, 20), p.preco, p.multiplo, p.disponivelCompra]));
   // pedido
   dialogs.length = 0;
   await page.getByLabel("Quantidade de TORTUGAS BR 1KG para o pedido", { exact: true }).fill("3");
@@ -54,9 +55,10 @@ window.PF=n=>PrimeFaces.widgets[n];desenha(12);
 
   await ctx.close(); portalServidor.close();
   const falhas = [];
-  if (!/100 produto\(s\) lido/.test(dialogs0)) falhas.push("Atualizar catálogo não leu os 100 produtos: " + dialogs0);
+  if (!/101 produto\(s\) lido/.test(dialogs0)) falhas.push("Atualizar catálogo não leu os 101 produtos (com 1 Sem estoque): " + dialogs0);
+  const sem = prods && prods.produtos.find(p => p.id === "98"); if (!sem || sem.disponivelCompra !== false) falhas.push("produto Sem estoque não ficou indisponível para compra");
   if (!/2 produto\(s\) adicionado/.test(pedidoMsg)) falhas.push("Enviar ao carrinho não adicionou os 2 produtos: " + pedidoMsg);
   if (!(portalFim || "").includes("/carrinho")) falhas.push("O carrinho do portal não foi aberto no fim");
-  console.log(falhas.length ? "FALHOU:\n- " + falhas.join("\n- ") : "TUDO OK: extensão carregada, leitura 100/100 em páginas de 12 e carrinho com 2 itens");
+  console.log(falhas.length ? "FALHOU:\n- " + falhas.join("\n- ") : "TUDO OK: extensão carregada, leitura 101/101 (1 sem estoque) em páginas de 12 e carrinho com 2 itens");
   process.exit(falhas.length ? 1 : 0);
 })().catch(e => { console.error("ERRO", e); process.exit(1); });

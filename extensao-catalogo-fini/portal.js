@@ -18,7 +18,9 @@ async function finiLerCatalogoPortal(unidadeEsperada) {
 
   const w = grade(), total = Number(w.cfg?.paginator?.rowCount || 0);
   const ajaxLivre = () => !window.PrimeFaces?.ajax?.Queue || PrimeFaces.ajax.Queue.isEmpty();
-  const cartoes = () => [...document.querySelectorAll(".ui-datagrid-column")].filter(c => c.querySelector('[id^="input-"][id$="-jsf"]'));
+  // 2.2 (14/12/2026): produto "Sem estoque" aparece SEM o campo de quantidade — conta pelo campo OU pela foto (ComercialProduto/<id>/),
+  // senão a leitura esperava 2 min pelos que nunca ganham o campo e recusava tudo.
+  const cartoes = () => [...document.querySelectorAll(".ui-datagrid-column")].filter(c => c.querySelector('[id^="input-"][id$="-jsf"]') || c.querySelector('img[src*="ComercialProduto/"]'));
   if (total && cartoes().length < total) {
     w.paginator.setRowsPerPage(Math.max(total, 500));
     for (let i = 0; i < 240 && (cartoes().length < total || !ajaxLivre()); i++) await esperar(500);
@@ -30,10 +32,11 @@ async function finiLerCatalogoPortal(unidadeEsperada) {
   const produtos = [], descartados = [];
   for (const c of lista) {
     const jsf = c.querySelector('[id^="input-"][id$="-jsf"]');
-    const id = (jsf.id.match(/^input-(\d+)-jsf$/) || [])[1];
     const img = c.querySelector("img.comercial-compras-produto-card-image") || c.querySelector('img[src*="ComercialProduto/"]');
     const src = img ? String(img.getAttribute("src") || "").split("?")[0] : "";
     const idFoto = (src.match(/ComercialProduto\/(\d+)\//) || [])[1] || null;
+    const id = jsf ? (jsf.id.match(/^input-(\d+)-jsf$/) || [])[1] : idFoto;
+    const semEstoque = !jsf || /\bSem estoque\b/i.test(c.innerText);
     const nome = (c.querySelector(".info-produto-title")?.innerText || "").trim();
     const referencia = ([...c.querySelectorAll("label")].map(l => l.innerText.trim()).find(t => /^Ref\./i.test(t)) || "").replace(/^Ref\.\s*/i, "");
     const categoria = (c.querySelector(".comercial-compras-produto-badge")?.innerText || "").trim();
@@ -45,7 +48,7 @@ async function finiLerCatalogoPortal(unidadeEsperada) {
     const preco = numero(precoTxt);
     // Conferência por cartão: o código do campo de quantidade e o da foto têm de ser o mesmo produto.
     if (!id || !nome || !(preco > 0) || (idFoto && idFoto !== id)) { descartados.push({ id, idFoto, nome }); continue; }
-    produtos.push({ id, nome, categoria, referencia, preco, imagem: src.startsWith("http") ? src : (src ? new URL(src, location.href).href : ""), multiplo, disponivelCompra: true });
+    produtos.push({ id, nome, categoria, referencia, preco, imagem: src.startsWith("http") ? src : (src ? new URL(src, location.href).href : ""), multiplo, disponivelCompra: !semEstoque });
   }
   const ids = new Set(produtos.map(p => p.id));
   if (ids.size !== produtos.length) return falha("LEITURA_MISTURADA", "Apareceram produtos repetidos na leitura. Nada foi alterado; tente de novo.");
