@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V100</title>
+<title>FINI Petrópolis · Gestão V101</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -382,6 +382,11 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .mov100-dica{margin:-2px 0 8px}
 .btn.danger100{background:#b4233c;color:#fff;border-color:#b4233c}
 .saida100{color:#b4233c;font-weight:700}
+.senha101{max-width:340px}
+.senha101 .inp{width:100%;margin:6px 0}
+.saida101-valor{padding:9px 0;font-weight:700;text-align:left}
+.saidas101{padding:10px 12px;margin:10px 0}
+.saidas101-num{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0}
 .sel100{min-height:30px;padding:3px 6px;font-size:12.5px;max-width:160px}
 .conf100{white-space:nowrap}
 /* V97: escolha de ordem nas listas */
@@ -677,9 +682,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "14/12/2026 - V100_DESPERDICIO_CONFERIDO_E_SAIDA";
+const FINI_BUILD = "14/12/2026 - V101_SAIDA_RESPONSAVEL_CUSTO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "14/12/2026 · V100_DESPERDICIO_CONFERIDO_E_SAIDA";
+const APP_VERSION = "14/12/2026 · V101_SAIDA_RESPONSAVEL_CUSTO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3911,6 +3916,15 @@ function conferirRetiradas84(ents, retiradas, ultimaAnterior) {
     const pend = perdas.filter(p => p.d > antes), pendConf = pend.filter(p => p.conf);
     return { linhas, pendente: { kg: pend.reduce((s, p) => s + p.kg, 0), un: pend.reduce((s, p) => s + p.un, 0), desde: antes, kgConf: pendConf.reduce((s, p) => s + p.kg, 0), nConf: pendConf.length, n: pend.length } };
 }
+function SenhaConferencia101({ onOk, onFechar }) {
+    const [senha, setSenha] = useState(""), [erro, setErro] = useState("");
+    const ok = () => { if (String(senha).trim() === SENHA_ADMIN_PONTO) onOk(); else setErro("Senha inválida."); };
+    return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onFechar(); } }, h25("div", { className: "mbox senha101", role: "dialog", "aria-label": "Senha para conferir" },
+        h25("h2", null, "🔐 Conferir perdas"), h25("p", { className: "clean-note" }, "Digite a senha do administrador. A conferência fica liberada enquanto esta tela estiver aberta."),
+        h25("input", { className: "inp", type: "password", inputMode: "numeric", autoFocus: true, autoComplete: "off", value: senha, placeholder: "••••", onChange: e => { setSenha(e.target.value.replace(/\D/g, "")); setErro(""); }, onKeyDown: e => { if (e.key === "Enter") ok(); if (e.key === "Escape") onFechar(); } }),
+        erro && h25("p", { className: "desp82-falta" }, erro),
+        h25("div", { className: "ma" }, h25("button", { className: "btn ghost", onClick: onFechar }, "Cancelar"), h25("button", { className: "btn primary", onClick: ok }, "Liberar"))));
+}
 function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
     const [ano, setAno] = useState(hjD.getFullYear()), [mes, setMes] = useState(hjD.getMonth()), [form, setForm] = useState(false), [formRet, setFormRet] = useState(false);
     const doc = useFireDoc("fini_desperdicio", keyMes(ano, mes), { entradas: [], retiradas: [] }, { vivo: true });
@@ -3931,7 +3945,10 @@ function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
     const respRet100 = r => { const t = (doc.data.responsaveisRetirada || {})[String(r.registradoEm || `${r.data}_${r.pesoKg}`)]; return (t && t.nome) || r.responsavel || ""; };
     const nomesRet100 = [NOME_ADMIN100, ...nomes.filter(x => x !== NOME_ADMIN100)];
     const delRet = i => { if (!admin) return; if (!confirm("Excluir esta retirada?")) return; doc.updateAndSave(d => ({ retiradas: (d.retiradas || []).filter((_, j) => j !== i) })); };
-    const conferir100 = async (e, v) => { if (!admin) return; try { await gravarChave100(keyMes(ano, mes), "conferencias", chavePerda100(e), v ? { por: NOME_ADMIN100, em: new Date().toISOString() } : null); } catch (err) { alert(`Não foi possível marcar a conferência. ${err.message || ""}`); } };
+    // V101: no computador da loja a conferência é liberada com a senha do administrador, só enquanto esta tela estiver aberta
+    const [liberado101, setLiberado101] = useState(false), [senha101, setSenha101] = useState(null);
+    const podeConferir101 = admin || liberado101;
+    const conferir100 = async (e, v) => { if (!podeConferir101) { setSenha101({ e, v }); return; } try { await gravarChave100(keyMes(ano, mes), "conferencias", chavePerda100(e), v ? { por: NOME_ADMIN100, em: new Date().toISOString(), aparelho: admin ? "admin" : "loja" } : null); } catch (err) { alert(`Não foi possível marcar a conferência. ${err.message || ""}`); } };
     const del = i => { if (!admin) return; if (!confirm("Excluir este registro de perda?")) return; doc.updateAndSave(d => ({ entradas: (d.entradas || []).filter((_, j) => i !== j) })); };
     const totalKg = ents.filter(e => e.unidade === "KG").reduce((s, e) => s + num(e.quantidade), 0);
     const totalUn = ents.filter(e => e.unidade === "UN").reduce((s, e) => s + num(e.quantidade), 0);
@@ -3959,7 +3976,7 @@ function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
                     h25("td", { className: "num" }, e.unidade === "KG" ? brl(num(e.quantidade) * PRECO_DESPERDICIO_KG) : "—"),
                     h25("td", null, e.motivo || "—"),
                     h25("td", null, e.responsavel || h25("span", { className: "pfalta79-tag" }, "sem responsável")),
-                    h25("td", { className: "conf100" }, admin ? h25("label", { className: "ret84-lanc", title: e.conferidoEm ? `Conferido em ${new Date(e.conferidoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "Marque depois de conferir esta perda" }, h25("input", { type: "checkbox", checked: !!e.conferidoPor, onChange: ev => conferir100(e, ev.target.checked) }), e.conferidoPor ? `✓ ${e.conferidoPor}` : "conferir") : (e.conferidoPor ? `✓ ${e.conferidoPor}` : h25("span", { className: "pmini" }, "a conferir"))),
+                    h25("td", { className: "conf100" }, h25("label", { className: "ret84-lanc", title: e.conferidoEm ? `Conferido em ${new Date(e.conferidoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "Marque depois de conferir esta perda" }, h25("input", { type: "checkbox", checked: !!e.conferidoPor, onChange: ev => conferir100(e, ev.target.checked) }), e.conferidoPor ? `✓ ${e.conferidoPor}` : "conferir")),
                     admin && h25("td", null, h25("button", { className: "rm", onClick: () => del(i), title: "Excluir registro (só admin)" }, "×"))); }),
                 !ents.length && h25("tr", null, h25("td", { colSpan: admin ? 9 : 8, className: "desp82-vazio" }, "Nenhuma perda registrada."))))),
         h25("div", { className: "panel ret84" },
@@ -3977,6 +3994,7 @@ function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
                     admin && h25("td", null, h25("button", { className: "rm", onClick: () => delRet(l.i), title: "Excluir retirada (só admin)" }, "×")))),
                     !retiradas.length && h25("tr", null, h25("td", { colSpan: admin ? 8 : 7, className: "desp82-vazio" }, "Nenhuma retirada registrada neste mês.")))))),
         form && h25(RegistrarPerda82, { ano, mes, produtos, nomes, onRegistrar: registrar, onFechar: () => setForm(false) }),
+        senha101 && h25(SenhaConferencia101, { onOk: () => { setLiberado101(true); const p = senha101; setSenha101(null); gravarChave100(keyMes(ano, mes), "conferencias", chavePerda100(p.e), p.v ? { por: NOME_ADMIN100, em: new Date().toISOString(), aparelho: "loja" } : null).catch(err => alert(`Não foi possível marcar a conferência. ${err.message || ""}`)); }, onFechar: () => setSenha101(null) }),
         formRet && h25(RegistrarRetirada84, { ano, mes, nomes, pendente: conf84.pendente, onRegistrar: registrarRetirada, onFechar: () => setFormRet(false) }));
 }
 
@@ -5021,14 +5039,19 @@ function FechamentoCaixaV69({ simples }) {
                 h25("span", { className: "cx82-acoes" }, h25("button", { className: "btn ghost sm", onClick: () => setVerRec(r) }, "Ver"), h25("button", { className: "btn ghost sm", disabled: !!form, onClick: () => abrirParaCorrigir(r) }, "Corrigir"), admin && h25("button", { className: "btn ghost sm cx82-excluir", onClick: () => excluirFechamento82(r) }, "Excluir"))))) : h25("p", { className: "clean-note" }, "Nenhum fechamento enviado ainda.")),
         verRec && h25(VerFechamento82, { r: verRec, admin, onFechar: () => setVerRec(null), onCorrigir: () => abrirParaCorrigir(verRec), onExcluir: () => excluirFechamento82(verRec) }));
 }
-function EntradasV62({ itens, balas, simples }) {
+function EntradasV62({ itens, balas, simples, funcEsc = D_ESC }) {
     const { hist, vinculosDoc } = useAnaliseEstoque62(itens, balas);
+    const custos101 = useValorizacaoCatalogo25();
+    const nomesResp101 = useMemo(() => [NOME_ADMIN100, ...listaFuncionarias(funcEsc).filter(f => f && f.nome && f.nome !== NOME_ADMIN100).map(f => f.nome)], [funcEsc]);
+    // V101: valor de custo da saída (preço do catálogo) — a saída é cobrada pelo custo e sai do valor das balas/itens do mês
+    const custoSaida101 = (tipo, nome, qtd) => { const q = Math.abs(num(qtd)); const c = tipo === "bala" ? custos101.custoBala(nome, q, 0) : custos101.custoItem(nome, q); return c && c.valor !== null && c.valor > 0 ? Math.round(c.valor * 100) / 100 : null; };
+    const valorSaida101 = e => e.valorCusto !== undefined && e.valorCusto !== null ? num(e.valorCusto) : custoSaida101(e.tipo, e.nome, e.quantidade);
     const catalogo = useFireDoc("fini_catalogo_compras", "atual", { produtos: D_CATALOGO_COMPRA });
     const produtosCat = Array.isArray(catalogo.data.produtos) ? catalogo.data.produtos : [];
     const vinculos = vinculosDoc.data.vinculos || {};
     const [pedidos, setPedidos] = useState([]), [carregandoPedidos, setCarregandoPedidos] = useState(true), [recebendo, setRecebendo] = useState(null), [salvando, setSalvando] = useState(false), [lendoNF, setLendoNF] = useState("");
     const fotoNFRef = useRef(null);
-    const [form, setForm] = useState({ data: HOJE, tipo: "item", nome: "", quantidade: "", unidadeBala: "pacotes", obs: "", mov: "entrada" });
+    const [form, setForm] = useState({ data: HOJE, tipo: "item", nome: "", quantidade: "", unidadeBala: "pacotes", obs: "", mov: "entrada", resp: "" });
     const saida100 = form.mov === "saida";
     const carregarPedidos = async () => { setCarregandoPedidos(true); try { const s = await db.collection("fini_pedidos_enviados").get(); setPedidos(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)))); } catch (e) { console.error(e); } setCarregandoPedidos(false); };
     const [buscandoPortal, setBuscandoPortal] = useState("");
@@ -5127,11 +5150,13 @@ function EntradasV62({ itens, balas, simples }) {
         if (!q || Number.isNaN(q)) { alert(form.tipo === "bala" && form.unidadeBala === "kg" ? "Digite o peso em kg. Ex.: 2,5" : "Digite a quantidade (número inteiro)."); return; }
         if (form.tipo === "bala" && form.unidadeBala === "pacotes" && !(fatorBala(form.nome) > 0)) { alert("Essa bala ainda não tem 'kg por pacote' no vínculo. Lance em kg ou confirme o vínculo no Catálogo."); return; }
         const kgOuUn = quantidadeFormKg();
+        if (saida100 && !form.resp) { alert("Escolha quem fez a saída."); return; }
+        const valorCusto101 = saida100 ? custoSaida101(form.tipo, form.nome, kgOuUn) : null;
         // V100: saída (transferência para outra loja, devolução) = movimento negativo — tira do estoque sem contar como venda
-        if (!confirm(`Lançar ${saida100 ? "SAÍDA" : "entrada"} de ${form.tipo === "bala" ? kgF(kgOuUn) : `${kgOuUn} un`} de ${form.nome} em ${fmtD(form.data)}?`)) return;
+        if (!confirm(`Lançar ${saida100 ? "SAÍDA" : "entrada"} de ${form.tipo === "bala" ? kgF(kgOuUn) : `${kgOuUn} un`} de ${form.nome} em ${fmtD(form.data)}?${saida100 ? `\nFeita por: ${form.resp}\nValor de custo: ${valorCusto101 === null ? "sem preço no catálogo" : brl(valorCusto101)}` : ""}`)) return;
         setSalvando(true);
         try {
-            await lancarEntradas62([{ data: form.data, tipo: form.tipo, nome: form.nome, quantidade: saida100 ? -kgOuUn : kgOuUn, unidade: form.tipo === "bala" ? "kg" : "un", pacotes: form.tipo === "bala" && form.unidadeBala === "pacotes" ? (saida100 ? -1 : 1) * num(form.quantidade) : null, origem: saida100 ? "saida" : "avulsa", ...(saida100 ? { movimento: "saida" } : {}), obs: form.obs.trim() }], saida100 ? "SAIDA_ESTOQUE" : "ENTRADA_AVULSA");
+            await lancarEntradas62([{ data: form.data, tipo: form.tipo, nome: form.nome, quantidade: saida100 ? -kgOuUn : kgOuUn, unidade: form.tipo === "bala" ? "kg" : "un", pacotes: form.tipo === "bala" && form.unidadeBala === "pacotes" ? (saida100 ? -1 : 1) * num(form.quantidade) : null, origem: saida100 ? "saida" : "avulsa", ...(saida100 ? { movimento: "saida", responsavel: form.resp, valorCusto: valorCusto101 } : {}), obs: form.obs.trim() }], saida100 ? "SAIDA_ESTOQUE" : "ENTRADA_AVULSA");
             setForm(f => ({ ...f, nome: "", quantidade: "", obs: "" })); hist.recarregar();
         } catch (e) { alert(`Não foi possível lançar. ${e.message || ""}`); }
         setSalvando(false);
@@ -5142,6 +5167,9 @@ function EntradasV62({ itens, balas, simples }) {
         hist.recarregar();
     };
     const recentes = [...(hist.entradas || [])].reverse().slice(0, 80);
+    const NOMES_MES101 = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+    const mesAnt101 = (() => { const [a, m] = HOJE.slice(0, 7).split("-").map(Number); return m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, "0")}`; })();
+    const resumos101 = [HOJE.slice(0, 7), mesAnt101].map(mes => { const lista = (hist.entradas || []).filter(e => e.origem === "saida" && String(e.data || "").slice(0, 7) === mes); const tot = tipo => lista.filter(e => e.tipo === tipo).reduce((s, e) => s + (valorSaida101(e) || 0), 0); return { mes, n: lista.length, bala: tot("bala"), item: tot("item"), semCusto: lista.filter(e => valorSaida101(e) === null).length }; }).filter(r => r.n);
     const pendentes = pedidos.filter(p => p.status !== "recebido" && p.status !== "dispensado");
     return h25(React.Fragment, null,
         h25("div", { className: "htop" }, h25("div", null, h25("h1", null, simples ? "Chegou mercadoria?" : "Entradas no estoque"), h25("div", { className: "hsub" }, simples ? "Fotografe a nota fiscal, confira as quantidades e toque em Lançar entradas. Sem nota, use a entrada avulsa." : "Tudo que chega na loja: pedido do portal ou compra avulsa. Sem entrada, a análise acha que o produto apareceu do nada."))),
@@ -5168,12 +5196,15 @@ function EntradasV62({ itens, balas, simples }) {
                     form.tipo === "bala" && h25("div", { className: "field" }, h25("label", null, "Medida"), h25("div", { className: "view-switch tipo62" }, h25("button", { className: form.unidadeBala === "pacotes" ? "on" : "", onClick: () => setForm(f => ({ ...f, unidadeBala: "pacotes" })) }, "Pacotes"), h25("button", { className: form.unidadeBala === "kg" ? "on" : "", onClick: () => setForm(f => ({ ...f, unidadeBala: "kg" })) }, "kg"))),
                     h25("div", { className: "field" }, h25("label", { htmlFor: "entrada62-qtd" }, form.tipo === "item" ? "Quantidade (un)" : form.unidadeBala === "kg" ? "Peso (kg)" : "Pacotes"), h25("input", { id: "entrada62-qtd", className: "inp num", inputMode: form.tipo === "bala" && form.unidadeBala === "kg" ? "decimal" : "numeric", value: form.quantidade, onChange: e => setForm(f => ({ ...f, quantidade: e.target.value })) }),
                         form.tipo === "bala" && form.unidadeBala === "pacotes" && form.nome && h25("small", { className: "clean-note" }, fatorBala(form.nome) > 0 ? `= ${kgF(quantidadeFormKg())} (${kgF(fatorBala(form.nome))} por pacote)` : "Sem kg por pacote no vínculo: lance em kg")),
+                    saida100 && h25("div", { className: "field" }, h25("label", { htmlFor: "saida101-resp" }, "Quem fez a saída *"), h25("select", { id: "saida101-resp", className: "inp", value: form.resp, onChange: e => setForm(f => ({ ...f, resp: e.target.value })) }, h25("option", { value: "" }, "Escolha…"), nomesResp101.map(n => h25("option", { key: n, value: n }, n)))),
+                    saida100 && form.nome && form.quantidade && h25("div", { className: "field" }, h25("label", null, "Valor de custo"), h25("div", { className: "saida101-valor num" }, (() => { const v = custoSaida101(form.tipo, form.nome, quantidadeFormKg()); return v === null ? "sem preço no catálogo" : brl(v); })())),
                     h25("div", { className: "field form62-largo" }, h25("label", null, "Observação"), h25("input", { className: "inp", value: form.obs, placeholder: saida100 ? "Ex.: transferência para FINI Teresópolis" : "Ex.: compra no atacado", onChange: e => setForm(f => ({ ...f, obs: e.target.value })) })),
                     h25("button", { className: `btn ${saida100 ? "danger100" : "primary"}`, disabled: salvando, onClick: salvarAvulsa }, salvando ? "Salvando…" : saida100 ? "Lançar saída" : "Lançar entrada")))),
+        resumos101.map(r => h25("div", { key: r.mes, className: "panel saidas101" }, h25("b", null, `📤 Saídas de ${NOMES_MES101[Number(r.mes.slice(5, 7)) - 1]} pelo valor de custo`), h25("div", { className: "saidas101-num" }, h25("span", null, "Balas ", h25("b", { className: "num" }, brl(r.bala))), h25("span", null, "Itens ", h25("b", { className: "num" }, brl(r.item))), h25("span", null, "Total ", h25("b", { className: "num" }, brl(r.bala + r.item)))), h25("div", { className: "pmini" }, `Descontar do valor das balas/itens do mês (cobrado pelo custo).${r.semCusto ? ` ${r.semCusto} saída(s) sem preço no catálogo.` : ""}`))),
         h25("div", { className: "cat" }, h25("span", null, "Últimas entradas e saídas"), h25("span", { className: "ct" }, hist.carregando ? "carregando…" : `${(hist.entradas || []).length} no total`)),
         h25("div", { className: "panel table-wrap" }, h25("table", { className: "tabela62" },
             h25("thead", null, h25("tr", null, h25("th", null, "Data"), h25("th", null, "Produto"), h25("th", { className: "num" }, "Quantidade"), h25("th", null, "Origem"), h25("th", null, ""))),
-            h25("tbody", null, recentes.map(e => h25("tr", { key: e.id }, h25("td", null, fmtD(e.data)), h25("td", null, e.nome, e.obs && h25("div", { className: "pmini" }, e.obs)), h25("td", { className: "num" }, formatarQtd62(e.quantidade, e.tipo), e.pacotes ? h25("div", { className: "pmini" }, `${e.pacotes} pct.`) : null), h25("td", null, e.origem === "saida" ? h25("span", { className: "saida100" }, "📤 Saída") : e.origem === "pedido" ? "Pedido portal" : e.origem === "nota" ? `Nota ${e.nf || ""}` : "Avulsa"), h25("td", { className: "count-action" }, h25("button", { className: "btn ghost sm", onClick: () => desfazer(e) }, "Desfazer")))),
+            h25("tbody", null, recentes.map(e => h25("tr", { key: e.id }, h25("td", null, fmtD(e.data)), h25("td", null, e.nome, e.obs && h25("div", { className: "pmini" }, e.obs)), h25("td", { className: "num" }, formatarQtd62(e.quantidade, e.tipo), e.pacotes ? h25("div", { className: "pmini" }, `${e.pacotes} pct.`) : null), h25("td", null, e.origem === "saida" ? h25(React.Fragment, null, h25("span", { className: "saida100" }, "📤 Saída"), h25("div", { className: "pmini" }, [e.responsavel, valorSaida101(e) === null ? "sem custo" : brl(valorSaida101(e))].filter(Boolean).join(" · "))) : e.origem === "pedido" ? "Pedido portal" : e.origem === "nota" ? `Nota ${e.nf || ""}` : "Avulsa"), h25("td", { className: "count-action" }, h25("button", { className: "btn ghost sm", onClick: () => desfazer(e) }, "Desfazer")))),
                 !recentes.length && h25("tr", null, h25("td", { colSpan: 5, className: "vazio62" }, "Nenhuma entrada lançada ainda."))))),
         recebendo && h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget && !salvando) setRecebendo(null); } }, h25("div", { className: "mbox modal62", role: "dialog", "aria-label": "Receber pedido" },
             h25("h2", null, recebendo.nf ? "🧾 Conferir a nota" : "📦 Receber pedido"),
@@ -5734,7 +5765,7 @@ function App() {
         return React.createElement("div", { className: "recebimento62" },
             React.createElement("header", { className: "recebimento62-topo" }, React.createElement("div", { className: "logo" }, "FINI ", React.createElement("em", null, "Petr\u00F3polis")), React.createElement("a", { href: "estoque.html?aba=entradas" }, "Abrir o sistema")),
             React.createElement("nav", { className: "link69-abas", "aria-label": "O que enviar" }, React.createElement("a", { href: "estoque.html?modo=recebimento", className: modoLink === "recebimento" ? "on" : "", "aria-current": modoLink === "recebimento" ? "page" : undefined }, "📥 Nota de entrada"), React.createElement("a", { href: "estoque.html?modo=caixa", className: modoLink === "caixa" ? "on" : "", "aria-current": modoLink === "caixa" ? "page" : undefined }, "🧾 Fechamento de caixa")),
-            React.createElement("main", { className: "main" }, modoLink === "caixa" ? React.createElement(FechamentoCaixaV69, { simples: true }) : React.createElement(EntradasV62, { itens: itens, balas: balas, simples: true })));
+            React.createElement("main", { className: "main" }, modoLink === "caixa" ? React.createElement(FechamentoCaixaV69, { simples: true }) : React.createElement(EntradasV62, { itens: itens, balas: balas, simples: true, funcEsc })));
     return React.createElement("div", { className: "app" },
         React.createElement("nav", { className: "side" },
             React.createElement("div", { className: "logo" },
@@ -5750,7 +5781,7 @@ function App() {
             aba === "estoque" && React.createElement(EstoqueV25, { itens: itens, onSaveItens: saveItens, alvoCorrecao: correcaoContagem, onConsumirCorrecao: () => setCorrecaoContagem(null) }),
             aba === "balas" && React.createElement(BalasV25, { balas: balas, onSaveBalas: saveBalas, alvoCorrecao: correcaoContagem, onConsumirCorrecao: () => setCorrecaoContagem(null) }),
             aba === "comp" && React.createElement(ConsultarV26, { itens: itens, balas: balas, onCorrigir: abrirCorrecaoContagem }),
-            aba === "entradas" && React.createElement(EntradasV62, { itens: itens, balas: balas }),
+            aba === "entradas" && React.createElement(EntradasV62, { itens: itens, balas: balas, funcEsc }),
             aba === "painelbalas" && React.createElement(PainelBalasV62, { itens: itens, balas: balas }),
             aba === "catalogo" && React.createElement(CatalogoComprasV51, { itens: itens, balas: balas }),
             aba === "desp" && React.createElement(DesperdicioV25, { itens, balas, funcEsc }),
