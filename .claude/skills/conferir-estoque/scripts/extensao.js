@@ -3,11 +3,13 @@
 // Uso: node extensao.js     (precisa de openssl; roda o Chromium completo em modo sem janela)
 const { chromium } = (() => { try { return require("playwright"); } catch (e) { return require(require("path").join(process.env.ESTOQUE_QA_CACHE || require("path").join(process.env.HOME, ".cache/estoque-fini-qa"), "node_modules/playwright")); } })(); const fs = require("fs"), path = require("path"), https = require("https"), os = require("os"), { execSync } = require("child_process");
 const RAIZ = execSync("git rev-parse --show-toplevel", { cwd: __dirname }).toString().trim();
-const EXT = path.join(RAIZ, "extensao-catalogo-fini");
+const EXT_ORIGEM = path.join(RAIZ, "extensao-catalogo-fini");
 const CACHE = process.env.ESTOQUE_QA_CACHE || path.join(process.env.HOME, ".cache/estoque-fini-qa");
 const html = fs.readFileSync(path.join(RAIZ, "estoque.html"), "utf8");
 const react = fs.readFileSync(path.join(CACHE, "react/umd/react.production.min.js"), "utf8"), reactDom = fs.readFileSync(path.join(CACHE, "react-dom/umd/react-dom.production.min.js"), "utf8");
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "fini-ext-"));
+// cópia da pasta: o teste da atualização sozinha (2.3) troca a versão do manifest.json, como acontece no Mac quando a pasta é atualizada
+const EXT = path.join(TMP, "extensao"); fs.cpSync(EXT_ORIGEM, EXT, { recursive: true });
 execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${TMP}/k.pem -out ${TMP}/c.pem -days 1 -subj "/CN=fini.sults.com.br"`, { stdio: "ignore" });
 // Portal falso: imita a grade do PrimeFaces com 3 produtos em páginas de 2 (para provar o setRowsPerPage) e o comando do carrinho.
 const portal = `<!doctype html><html><body><div>Comprando para a unidade:\n70270F | Pátio Petrópolis Shopping</div><div id="grade"></div><script>
@@ -53,12 +55,17 @@ window.PF=n=>PrimeFaces.widgets[n];desenha(12);
   const portalPage = ctx.pages().find(p => p.url().includes("fini.sults.com.br"));
   const portalFim = portalPage && portalPage.url(); console.log("aba do portal no fim:", portalFim);
 
+  // 2.3: a pasta recebe arquivos novos → a extensão percebe e se recarrega sozinha (o recarregar em si não funciona no Chromium
+  // de teste com extensão carregada pela linha de comando; ele é conferido no Chrome do Mac).
+  const m = JSON.parse(fs.readFileSync(path.join(EXT, "manifest.json"), "utf8")); m.version = "9.9.9"; fs.writeFileSync(path.join(EXT, "manifest.json"), JSON.stringify(m));
+  const percebeu = await sw.evaluate(() => mudouNaPasta()).catch(e => "erro " + e.message); console.log("percebeu a pasta nova:", percebeu);
   await ctx.close(); portalServidor.close();
   const falhas = [];
   if (!/101 produto\(s\) lido/.test(dialogs0)) falhas.push("Atualizar catálogo não leu os 101 produtos (com 1 Sem estoque): " + dialogs0);
   const sem = prods && prods.produtos.find(p => p.id === "98"); if (!sem || sem.disponivelCompra !== false) falhas.push("produto Sem estoque não ficou indisponível para compra");
+  if (percebeu !== true) falhas.push("a extensão não percebeu a versão nova na pasta: " + percebeu);
   if (!/2 produto\(s\) adicionado/.test(pedidoMsg)) falhas.push("Enviar ao carrinho não adicionou os 2 produtos: " + pedidoMsg);
   if (!(portalFim || "").includes("/carrinho")) falhas.push("O carrinho do portal não foi aberto no fim");
-  console.log(falhas.length ? "FALHOU:\n- " + falhas.join("\n- ") : "TUDO OK: extensão carregada, leitura 101/101 (1 sem estoque) em páginas de 12 e carrinho com 2 itens");
+  console.log(falhas.length ? "FALHOU:\n- " + falhas.join("\n- ") : "TUDO OK: extensão carregada, leitura 101/101 (1 sem estoque) em páginas de 12 e carrinho com 2 itens; atualização sozinha da extensão ok");
   process.exit(falhas.length ? 1 : 0);
 })().catch(e => { console.error("ERRO", e); process.exit(1); });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V102</title>
+<title>FINI Petrópolis · Gestão V103</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -682,9 +682,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "14/12/2026 - V102_CONFERIDO_DESPERDICIO";
+const FINI_BUILD = "14/12/2026 - V103_EXTENSAO_AUTOATUALIZA";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "14/12/2026 · V102_CONFERIDO_DESPERDICIO";
+const APP_VERSION = "14/12/2026 · V103_EXTENSAO_AUTOATUALIZA";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -5410,7 +5410,15 @@ function SugestaoCompraV37({ itens, balas, produtos, vinculosDoc }) {
         h25("div", { className: "clean-note", style: { marginTop: 10 } }, "Lance as compras recebidas em Entradas: sem elas, a mercadoria que chegou parece \"sobra\" e a semana fica fora do cálculo. Revise a sugestão antes de fechar o pedido."));
 }
 
-function mensagemExtensaoCatalogo(tipo, timeoutMs = 90000, dados = {}) {
+// V103: a extensão 2.3 se atualiza sozinha quando os arquivos da pasta mudam; o 1º pedido depois disso volta
+// "EXTENSAO_ATUALIZANDO" e aqui ele é repetido sozinho (ela leva ~1 s para voltar e religar a ponte).
+async function mensagemExtensaoCatalogo(tipo, timeoutMs = 90000, dados = {}) {
+    for (let tentativa = 0; ; tentativa++) {
+        try { return await mensagemExtensaoCatalogoUmaVez(tipo, timeoutMs, dados); }
+        catch (e) { if (e?.codigo !== "EXTENSAO_ATUALIZANDO" || tentativa >= 2) throw e; await new Promise(r => setTimeout(r, 4000)); }
+    }
+}
+function mensagemExtensaoCatalogoUmaVez(tipo, timeoutMs = 90000, dados = {}) {
     return new Promise((resolve, reject) => {
         const id = `fini_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
         const limpar = () => { clearTimeout(timer); window.removeEventListener("message", aoResponder); };

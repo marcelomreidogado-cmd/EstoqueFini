@@ -52,7 +52,26 @@ async function tratar(msg) {
   return { ok: false, codigo: "TIPO_DESCONHECIDO", mensagem: "Pedido desconhecido." };
 }
 
+// 2.3 (14/12/2026): atualização sozinha. Extensão "sem compactação" lê os arquivos da pasta, mas só passa a usar os novos depois
+// de recarregada. A cada minuto (e antes de cada pedido) ela compara a versão do manifest.json da pasta com a que está rodando;
+// mudou → se recarrega e religa a ponte nas abas do Estoque já abertas (sem precisar de chrome://extensions nem de Cmd+R).
+const PAGINA_ESTOQUE = "https://marcelomreidogado-cmd.github.io/EstoqueFini/*";
+async function versaoNaPasta() {
+  try { const r = await fetch(chrome.runtime.getURL("manifest.json"), { cache: "no-store" }); return (await r.json()).version || null; } catch (e) { return null; }
+}
+async function mudouNaPasta() { const v = await versaoNaPasta(); return !!v && v !== chrome.runtime.getManifest().version; }
+async function religarPonte() {
+  const abas = await chrome.tabs.query({ url: PAGINA_ESTOQUE });
+  for (const a of abas) { try { await chrome.scripting.executeScript({ target: { tabId: a.id }, files: ["ponte.js"] }); } catch (e) { /* aba fechando ou sem permissão */ } }
+}
+chrome.runtime.onInstalled.addListener(() => { religarPonte(); });
+chrome.alarms.create("fini-conferir-versao", { periodInMinutes: 1 });
+chrome.alarms.onAlarm.addListener(async a => { if (a.name === "fini-conferir-versao" && await mudouNaPasta()) chrome.runtime.reload(); });
+
 chrome.runtime.onMessage.addListener((msg, _remetente, responder) => {
-  tratar(msg).then(responder).catch(e => responder({ ok: false, codigo: e.codigo || "ERRO_EXTENSAO", mensagem: e.message || String(e) }));
+  mudouNaPasta().then(mudou => {
+    if (mudou) { responder({ ok: false, codigo: "EXTENSAO_ATUALIZANDO", mensagem: "A extensão FINI acabou de se atualizar. Tente de novo em alguns segundos." }); setTimeout(() => chrome.runtime.reload(), 300); return; }
+    tratar(msg).then(responder).catch(e => responder({ ok: false, codigo: e.codigo || "ERRO_EXTENSAO", mensagem: e.message || String(e) }));
+  });
   return true;
 });
