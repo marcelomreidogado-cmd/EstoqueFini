@@ -16,10 +16,12 @@
     }
     return out;
   };
-  const snap = (id, d, col) => ({ id, exists: d !== undefined, data: () => clone(d), ref: col ? docRef(col, id) : undefined });
+  const snap = (id, d, col, pendente) => ({ id, exists: d !== undefined, data: () => clone(d), ref: col ? docRef(col, id) : undefined, metadata: { hasPendingWrites: !!pendente, fromCache: !!pendente } });
   // como o Firestore: quem escuta um documento (onSnapshot) é avisado a cada gravação nele
   const ouvintes = {};
-  const avisar = (col, id) => setTimeout(() => (ouvintes[col + "/" + id] || []).forEach(cb => cb(snap(id, (store[col] || {})[id], col))), 0);
+  // como o Firestore real: a gravação deste aparelho chega primeiro com hasPendingWrites=true; a confirmação do servidor
+  // (hasPendingWrites=false) só chega para quem pediu { includeMetadataChanges: true }
+  const avisar = (col, id) => setTimeout(() => (ouvintes[col + "/" + id] || []).forEach(o => { o.cb(snap(id, (store[col] || {})[id], col, true)); if (o.meta) setTimeout(() => o.cb(snap(id, (store[col] || {})[id], col, false)), 30); }), 0);
   const docRef = (col, id) => ({
     id,
     get: async () => snap(id, (store[col] || {})[id], col),
@@ -32,7 +34,7 @@
         const ult = partes[partes.length - 1]; if (v === FV_DELETE) delete o[ult]; else o[ult] = clone(v); }
       store[col][id] = atual; avisar(col, id); },
     delete: async () => { if (store[col]) delete store[col][id]; avisar(col, id); },
-    onSnapshot: (cb) => { const k = col + "/" + id; (ouvintes[k] = ouvintes[k] || []).push(cb); cb(snap(id, (store[col] || {})[id], col)); return () => { ouvintes[k] = (ouvintes[k] || []).filter(x => x !== cb); }; },
+    onSnapshot: (a, b) => { const meta = typeof a === "object" && !!(a && a.includeMetadataChanges), cb = typeof a === "function" ? a : b, k = col + "/" + id, o = { cb, meta }; (ouvintes[k] = ouvintes[k] || []).push(o); cb(snap(id, (store[col] || {})[id], col)); return () => { ouvintes[k] = (ouvintes[k] || []).filter(x => x !== o); }; },
   });
   let auto = 0;
   const colRef = col => ({
