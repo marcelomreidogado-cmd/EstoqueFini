@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V99</title>
+<title>FINI Petrópolis · Gestão V100</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -377,6 +377,13 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .cx82-ver{max-width:480px}.cx82-dados{display:grid;grid-template-columns:1fr;gap:2px;margin:12px 0}.cx82-linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:14px}.cx82-linha b{white-space:nowrap}
 .anot89-antiga{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff3dc;border:1px solid #f0c98a;font-size:12px;white-space:pre-wrap;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .print-notas89{margin:10px 0 0;font-size:11px;white-space:pre-wrap}
+/* V100: conferência do desperdício e saída de produtos */
+.mov100{margin:2px 0 8px}
+.mov100-dica{margin:-2px 0 8px}
+.btn.danger100{background:#b4233c;color:#fff;border-color:#b4233c}
+.saida100{color:#b4233c;font-weight:700}
+.sel100{min-height:30px;padding:3px 6px;font-size:12.5px;max-width:160px}
+.conf100{white-space:nowrap}
 /* V97: escolha de ordem nas listas */
 .ordem97-rot{align-self:center;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint);margin-right:2px}
 /* V96: mesmo produto no unitário e no granel */
@@ -670,9 +677,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "10/12/2026 - V99_NOME_DO_PORTAL_NAS_BALAS";
+const FINI_BUILD = "14/12/2026 - V100_DESPERDICIO_CONFERIDO_E_SAIDA";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "10/12/2026 · V99_NOME_DO_PORTAL_NAS_BALAS";
+const APP_VERSION = "14/12/2026 · V100_DESPERDICIO_CONFERIDO_E_SAIDA";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -3857,8 +3864,9 @@ function RegistrarPerda82({ ano, mes, produtos, nomes, onRegistrar, onFechar }) 
 const TOLERANCIA_RETIRADA84 = { kg: 0.05, pct: 0.1 };
 function RegistrarRetirada84({ ano, mes, nomes, pendente, onRegistrar, onFechar }) {
     const ini = isoDia(ano, mes, 1), fim = isoDia(ano, mes, diMes(ano, mes)), hojeNoMes = HOJE >= ini && HOJE <= fim ? HOJE : fim;
-    const [f, setF] = useState({ data: hojeNoMes, pesoKg: "", unidades: "", responsavel: "", obs: "" });
+    const [f, setF] = useState({ data: hojeNoMes, pesoKg: "", unidades: "", responsavel: adminAparelho78() ? NOME_ADMIN100 : "", obs: "" });
     const set = (k, v) => setF(x => ({ ...x, [k]: v }));
+    const nomesRet = [NOME_ADMIN100, ...nomes.filter(x => x !== NOME_ADMIN100)];
     useEffect(() => { const t = e => { if (e.key === "Escape") onFechar(); }; window.addEventListener("keydown", t); return () => window.removeEventListener("keydown", t); }, []);
     const faltas = [];
     if (!(num(f.pesoKg) > 0) && !(num(f.unidades) > 0)) faltas.push("peso retirado (kg) ou unidades");
@@ -3868,46 +3876,62 @@ function RegistrarRetirada84({ ano, mes, nomes, pendente, onRegistrar, onFechar 
     return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onFechar(); } }, h25("div", { className: "mbox desp82-form", role: "dialog", "aria-label": "Registrar retirada do desperdício" },
         h25("h2", null, "Registrar retirada (descarte)"),
         h25("div", { className: "pmini" }, `Pese tudo o que vai ser jogado fora. A hora entra sozinha (${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}).`),
-        pendente && h25("div", { className: "ret84-pendente" }, `Perdas lançadas desde a última retirada: ${kgF(pendente.kg)}${pendente.un ? ` e ${pendente.un.toLocaleString("pt-BR")} un` : ""}.`),
+        pendente && h25("div", { className: "ret84-pendente" }, pendente.n ? `Perdas conferidas desde a última retirada: ${kgF(pendente.kgConf)} (${pendente.nConf} de ${pendente.n} registros conferidos). O peso tem que bater com o conferido.` : "Nenhuma perda registrada desde a última retirada."),
         h25("div", { className: "desp82-grade" },
             h25("label", null, "Dia da retirada *", h25("input", { className: "inp", type: "date", min: ini, max: fim, value: f.data, onChange: e => set("data", e.target.value) })),
-            h25("label", null, "Responsável *", h25("select", { className: "inp", value: f.responsavel, onChange: e => set("responsavel", e.target.value) }, h25("option", { value: "" }, "Escolha…"), nomes.map(x => h25("option", { key: x }, x)))),
+            h25("label", null, "Responsável pela retirada *", h25("select", { className: "inp", value: f.responsavel, onChange: e => set("responsavel", e.target.value) }, h25("option", { value: "" }, "Escolha…"), nomesRet.map(x => h25("option", { key: x }, x)))),
             h25("label", null, "Peso retirado (kg) *", h25("input", { className: "inp num", inputMode: "decimal", placeholder: "0,000", value: f.pesoKg, onChange: e => set("pesoKg", e.target.value) })),
             h25("label", null, "Unidades (itens inteiros)", h25("input", { className: "inp num", inputMode: "numeric", placeholder: "0", value: f.unidades, onChange: e => set("unidades", e.target.value) })),
             h25("label", { className: "desp82-larga" }, "Observação", h25("input", { className: "inp", placeholder: "Opcional", value: f.obs, onChange: e => set("obs", e.target.value) }))),
         faltas.length > 0 && h25("div", { className: "desp82-falta" }, `Falta preencher: ${faltas.join(", ")}`),
         h25("div", { className: "ma" }, h25("button", { className: "btn ghost", onClick: onFechar }, "Cancelar"), h25("button", { className: "btn primary", disabled: faltas.length > 0, onClick: registrar }, "Registrar retirada"))));
 }
+// V100: quem confere as perdas e faz a retirada no aparelho do administrador
+const NOME_ADMIN100 = "Marcelo";
+// Conferência e troca de responsável ficam em mapas próprios do documento (conferencias / responsaveisRetirada), gravados
+// por chave com FieldPath: não regravam a lista de perdas, então nada que a loja registre ao mesmo tempo se perde.
+const chavePerda100 = e => String(e.registradoEm || `${e.data}_${e.produto}_${e.quantidade}_${e.responsavel}`);
+const comConferencia100 = (ents, conf) => (ents || []).map(e => { const c = (conf || {})[chavePerda100(e)]; return c ? { ...e, conferidoPor: c.por, conferidoEm: c.em } : e; });
+async function gravarChave100(mesDoc, mapa, chave, valor) {
+    const ref = db.collection("fini_desperdicio").doc(mesDoc), FP = new firebase.firestore.FieldPath(mapa, chave);
+    await ref.update(FP, valor === null ? firebase.firestore.FieldValue.delete() : valor);
+}
 function conferirRetiradas84(ents, retiradas, ultimaAnterior) {
     // perdas: data efetiva = último dia do período; retirada cobre (retirada anterior, esta]
-    const perdas = ents.map(e => ({ d: e.dataFim || e.data, kg: e.unidade === "KG" ? num(e.quantidade) : 0, un: e.unidade === "UN" ? num(e.quantidade) : 0 })).filter(p => p.d);
+    // V100: a retirada (pesado) é comparada só com as perdas CONFERIDAS do período (✓ conferido por)
+    const perdas = ents.map(e => ({ d: e.dataFim || e.data, conf: !!e.conferidoPor, kg: e.unidade === "KG" ? num(e.quantidade) : 0, un: e.unidade === "UN" ? num(e.quantidade) : 0 })).filter(p => p.d);
     const ord = retiradas.map((r, i) => ({ r, i })).sort((a, b) => String(a.r.data).localeCompare(String(b.r.data)) || String(a.r.registradoEm || "").localeCompare(String(b.r.registradoEm || "")));
     let antes = ultimaAnterior || "";
     const linhas = ord.map(({ r, i }) => {
-        const doPeriodo = perdas.filter(p => p.d > antes && p.d <= r.data), kg = doPeriodo.reduce((s, p) => s + p.kg, 0), un = doPeriodo.reduce((s, p) => s + p.un, 0);
-        const pesado = num(r.pesoKg), dif = pesado - kg, ok = Math.abs(dif) <= Math.max(TOLERANCIA_RETIRADA84.kg, kg * TOLERANCIA_RETIRADA84.pct);
-        const linha = { r, i, desde: antes, kg, un, pesado, dif, ok }; antes = r.data; return linha;
+        const doPeriodo = perdas.filter(p => p.d > antes && p.d <= r.data), confs = doPeriodo.filter(p => p.conf);
+        const kg = confs.reduce((s, p) => s + p.kg, 0), un = confs.reduce((s, p) => s + p.un, 0);
+        const pesado = num(r.pesoKg), dif = pesado - kg, ok = confs.length > 0 && Math.abs(dif) <= Math.max(TOLERANCIA_RETIRADA84.kg, kg * TOLERANCIA_RETIRADA84.pct);
+        const linha = { r, i, desde: antes, kg, un, pesado, dif, ok, nConf: confs.length, nPerdas: doPeriodo.length }; antes = r.data; return linha;
     });
-    const pend = perdas.filter(p => p.d > antes);
-    return { linhas, pendente: { kg: pend.reduce((s, p) => s + p.kg, 0), un: pend.reduce((s, p) => s + p.un, 0), desde: antes } };
+    const pend = perdas.filter(p => p.d > antes), pendConf = pend.filter(p => p.conf);
+    return { linhas, pendente: { kg: pend.reduce((s, p) => s + p.kg, 0), un: pend.reduce((s, p) => s + p.un, 0), desde: antes, kgConf: pendConf.reduce((s, p) => s + p.kg, 0), nConf: pendConf.length, n: pend.length } };
 }
 function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
     const [ano, setAno] = useState(hjD.getFullYear()), [mes, setMes] = useState(hjD.getMonth()), [form, setForm] = useState(false), [formRet, setFormRet] = useState(false);
     const doc = useFireDoc("fini_desperdicio", keyMes(ano, mes), { entradas: [], retiradas: [] }, { vivo: true });
     const ant84 = mes === 0 ? [ano - 1, 11] : [ano, mes - 1], docAnt = useFireDoc("fini_desperdicio", keyMes(ant84[0], ant84[1]), { entradas: [], retiradas: [] });
     const admin = adminAparelho78();
-    const ents = doc.data.entradas || [];
+    const ents = comConferencia100(doc.data.entradas, doc.data.conferencias);
     const produtos = useMemo(() => ["Bala a granel (vários sabores)", ...[].concat(...(balas || []).map(c => c.itens || [])), ...(itens || [])], [itens, balas]);
     const nomes = useMemo(() => listaFuncionarias(funcEsc).filter(f => f && f.nome).map(f => f.nome), [funcEsc]);
     const registrar = e => { doc.updateAndSave(d => ({ entradas: [...(d.entradas || []), e] })); setForm(false); };
     const retiradas = doc.data.retiradas || [];
     const ultimaAnt = (docAnt.data.retiradas || []).map(r => r.data).filter(Boolean).sort().pop() || ""; // sem retirada no mês anterior: começa a contar neste mês
     // perdas do mês anterior que ficaram depois da última retirada de lá também entram na 1ª retirada deste mês
-    const entsComAnt = [...(docAnt.data.entradas || []).filter(e => (e.dataFim || e.data) > ultimaAnt && ultimaAnt), ...ents];
+    const entsComAnt = [...comConferencia100(docAnt.data.entradas, docAnt.data.conferencias).filter(e => (e.dataFim || e.data) > ultimaAnt && ultimaAnt), ...ents];
     const conf84 = conferirRetiradas84(entsComAnt, retiradas, ultimaAnt);
     const registrarRetirada = r => { doc.updateAndSave(d => ({ retiradas: [...(d.retiradas || []), r] })); setFormRet(false); };
     const marcarLancado = (i, v) => { if (!admin) return; doc.updateAndSave(d => ({ retiradas: (d.retiradas || []).map((r, j) => j === i ? { ...r, lancadoSaidas: v ? new Date().toISOString() : "" } : r) })); };
+    const trocarRespRet100 = async (r, v) => { if (!admin) return; try { await gravarChave100(keyMes(ano, mes), "responsaveisRetirada", String(r.registradoEm || `${r.data}_${r.pesoKg}`), v ? { nome: v, em: new Date().toISOString() } : null); } catch (err) { alert(`Não foi possível trocar o responsável. ${err.message || ""}`); } };
+    const respRet100 = r => { const t = (doc.data.responsaveisRetirada || {})[String(r.registradoEm || `${r.data}_${r.pesoKg}`)]; return (t && t.nome) || r.responsavel || ""; };
+    const nomesRet100 = [NOME_ADMIN100, ...nomes.filter(x => x !== NOME_ADMIN100)];
     const delRet = i => { if (!admin) return; if (!confirm("Excluir esta retirada?")) return; doc.updateAndSave(d => ({ retiradas: (d.retiradas || []).filter((_, j) => j !== i) })); };
+    const conferir100 = async (e, v) => { if (!admin) return; try { await gravarChave100(keyMes(ano, mes), "conferencias", chavePerda100(e), v ? { por: NOME_ADMIN100, em: new Date().toISOString() } : null); } catch (err) { alert(`Não foi possível marcar a conferência. ${err.message || ""}`); } };
     const del = i => { if (!admin) return; if (!confirm("Excluir este registro de perda?")) return; doc.updateAndSave(d => ({ entradas: (d.entradas || []).filter((_, j) => i !== j) })); };
     const totalKg = ents.filter(e => e.unidade === "KG").reduce((s, e) => s + num(e.quantidade), 0);
     const totalUn = ents.filter(e => e.unidade === "UN").reduce((s, e) => s + num(e.quantidade), 0);
@@ -3923,9 +3947,9 @@ function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
             h25("div", { className: "tt" }, h25("span", null, "Bala desperdiçada"), h25("div", { className: "waste-kpi" }, h25("b", { className: "hl" }, kgF(totalKg)), h25("small", null, `${totalUn.toLocaleString("pt-BR")} un`))),
             h25("div", { className: "tt" }, h25("span", null, "Custo do desperdício em kg"), h25("b", { className: "hl" }, brl(totalValor))),
             h25("div", { className: "tt" }, h25("span", null, "Retirado (pesado)"), h25("b", null, kgF(conf84.linhas.reduce((t, l) => t + l.pesado, 0)))),
-            h25("div", { className: "tt" }, h25("span", null, "Aguardando retirada"), h25("div", { className: "waste-kpi" }, h25("b", null, kgF(conf84.pendente.kg)), h25("small", null, conf84.pendente.un ? `${conf84.pendente.un.toLocaleString("pt-BR")} un` : "")))),
+            h25("div", { className: "tt" }, h25("span", null, "Aguardando retirada"), h25("div", { className: "waste-kpi" }, h25("b", null, kgF(conf84.pendente.kg)), h25("small", null, `${kgF(conf84.pendente.kgConf)} conferido${conf84.pendente.un ? ` · ${conf84.pendente.un.toLocaleString("pt-BR")} un` : ""}`)))),
         h25("div", { className: "panel table-wrap" }, h25("table", { className: "desp82-tabela cards94" },
-            h25("thead", null, h25("tr", null, h25("th", null, "Dia"), h25("th", null, "Registrado"), h25("th", null, "Produto"), h25("th", { className: "num" }, "Qtd."), h25("th", { className: "num" }, "Valor"), h25("th", null, "Motivo"), h25("th", null, "Responsável"), admin && h25("th", null))),
+            h25("thead", null, h25("tr", null, h25("th", null, "Dia"), h25("th", null, "Registrado"), h25("th", null, "Produto"), h25("th", { className: "num" }, "Qtd."), h25("th", { className: "num" }, "Valor"), h25("th", null, "Motivo"), h25("th", null, "Responsável"), h25("th", null, "Conferido por"), admin && h25("th", null))),
             h25("tbody", null, ordem.map(({ e, i }) => { const falta = faltasDesperdicio82(e), nd = diasPeriodo82(e);
                 return h25("tr", { key: i, className: falta.length ? "pfalta79" : "", title: falta.length ? `Faltou: ${falta.join(", ")}` : e.obs || undefined },
                     h25("td", { className: "desp82-dia" }, nd > 1 ? h25(React.Fragment, null, h25("b", null, `${ddmm(e.data)}–${ddmm(e.dataFim)}`), h25("div", { className: "pmini" }, `${nd} dias`)) : ddmm(e.data)),
@@ -3935,19 +3959,20 @@ function DesperdicioV25({ itens = D_ITENS, balas = D_BALAS, funcEsc = D_ESC }) {
                     h25("td", { className: "num" }, e.unidade === "KG" ? brl(num(e.quantidade) * PRECO_DESPERDICIO_KG) : "—"),
                     h25("td", null, e.motivo || "—"),
                     h25("td", null, e.responsavel || h25("span", { className: "pfalta79-tag" }, "sem responsável")),
+                    h25("td", { className: "conf100" }, admin ? h25("label", { className: "ret84-lanc", title: e.conferidoEm ? `Conferido em ${new Date(e.conferidoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "Marque depois de conferir esta perda" }, h25("input", { type: "checkbox", checked: !!e.conferidoPor, onChange: ev => conferir100(e, ev.target.checked) }), e.conferidoPor ? `✓ ${e.conferidoPor}` : "conferir") : (e.conferidoPor ? `✓ ${e.conferidoPor}` : h25("span", { className: "pmini" }, "a conferir"))),
                     admin && h25("td", null, h25("button", { className: "rm", onClick: () => del(i), title: "Excluir registro (só admin)" }, "×"))); }),
-                !ents.length && h25("tr", null, h25("td", { colSpan: admin ? 8 : 7, className: "desp82-vazio" }, "Nenhuma perda registrada."))))),
+                !ents.length && h25("tr", null, h25("td", { colSpan: admin ? 9 : 8, className: "desp82-vazio" }, "Nenhuma perda registrada."))))),
         h25("div", { className: "panel ret84" },
-            h25("div", { className: "ret84-cab" }, h25("h3", null, "Retiradas (descarte)"), h25("span", { className: "pmini" }, "O peso retirado é comparado com as perdas lançadas desde a retirada anterior. Tolerância: 50 g ou 10%.")),
+            h25("div", { className: "ret84-cab" }, h25("h3", null, "Retiradas (descarte)"), h25("span", { className: "pmini" }, "O peso retirado tem que bater com as perdas conferidas (✓) desde a retirada anterior. Tolerância: 50 g ou 10%.")),
             h25("div", { className: "table-wrap" }, h25("table", { className: "desp82-tabela ret84-tabela cards94" },
-                h25("thead", null, h25("tr", null, h25("th", null, "Dia"), h25("th", null, "Registrado"), h25("th", { className: "num" }, "Pesado"), h25("th", { className: "num" }, "Perdas lançadas"), h25("th", { className: "num" }, "Diferença"), h25("th", null, "Responsável"), h25("th", null, "Saídas"), admin && h25("th", null))),
+                h25("thead", null, h25("tr", null, h25("th", null, "Dia"), h25("th", null, "Registrado"), h25("th", { className: "num" }, "Pesado"), h25("th", { className: "num" }, "Conferido"), h25("th", { className: "num" }, "Diferença"), h25("th", null, "Responsável pela retirada"), h25("th", null, "Saídas"), admin && h25("th", null))),
                 h25("tbody", null, conf84.linhas.map(l => h25("tr", { key: l.i, className: l.ok ? "" : "ret84-nao", title: l.r.obs || undefined },
                     h25("td", { className: "desp82-dia" }, ddmm(l.r.data), h25("div", { className: "pmini" }, l.desde ? `perdas depois de ${ddmm(l.desde)}` : "perdas até aqui")),
                     h25("td", { className: "desp82-hora" }, l.r.registradoEm ? new Date(l.r.registradoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"),
                     h25("td", { className: "num" }, kgF(l.pesado), num(l.r.unidades) > 0 && h25("div", { className: "pmini" }, `${l.r.unidades} un`)),
-                    h25("td", { className: "num" }, kgF(l.kg), l.un > 0 && h25("div", { className: "pmini" }, `${l.un.toLocaleString("pt-BR")} un`)),
-                    h25("td", { className: `num ${l.ok ? "ret84-ok" : "ret84-dif"}` }, l.ok ? "✓ bate" : `${l.dif > 0 ? "+" : "−"}${kgF(Math.abs(l.dif))}`),
-                    h25("td", null, l.r.responsavel || "—"),
+                    h25("td", { className: "num" }, kgF(l.kg), h25("div", { className: "pmini" }, `${l.nConf} de ${l.nPerdas} conferidas${l.un > 0 ? ` · ${l.un.toLocaleString("pt-BR")} un` : ""}`)),
+                    h25("td", { className: `num ${l.ok ? "ret84-ok" : "ret84-dif"}` }, l.ok ? "✓ bate" : !l.nConf ? "conferir as perdas" : `${l.dif > 0 ? "+" : "−"}${kgF(Math.abs(l.dif))}`),
+                    h25("td", null, admin ? h25("select", { className: "inp sel100", value: respRet100(l.r), "aria-label": "Responsável pela retirada", onChange: e => trocarRespRet100(l.r, e.target.value) }, h25("option", { value: "" }, "—"), [...new Set([...nomesRet100, respRet100(l.r)].filter(Boolean))].map(x => h25("option", { key: x }, x))) : (respRet100(l.r) || "—")),
                     h25("td", null, admin ? h25("label", { className: "ret84-lanc" }, h25("input", { type: "checkbox", checked: !!l.r.lancadoSaidas, onChange: e => marcarLancado(l.i, e.target.checked) }), l.r.lancadoSaidas ? "lançado" : "lançar") : (l.r.lancadoSaidas ? "✓ lançado" : "pendente")),
                     admin && h25("td", null, h25("button", { className: "rm", onClick: () => delRet(l.i), title: "Excluir retirada (só admin)" }, "×")))),
                     !retiradas.length && h25("tr", null, h25("td", { colSpan: admin ? 8 : 7, className: "desp82-vazio" }, "Nenhuma retirada registrada neste mês.")))))),
@@ -5003,7 +5028,8 @@ function EntradasV62({ itens, balas, simples }) {
     const vinculos = vinculosDoc.data.vinculos || {};
     const [pedidos, setPedidos] = useState([]), [carregandoPedidos, setCarregandoPedidos] = useState(true), [recebendo, setRecebendo] = useState(null), [salvando, setSalvando] = useState(false), [lendoNF, setLendoNF] = useState("");
     const fotoNFRef = useRef(null);
-    const [form, setForm] = useState({ data: HOJE, tipo: "item", nome: "", quantidade: "", unidadeBala: "pacotes", obs: "" });
+    const [form, setForm] = useState({ data: HOJE, tipo: "item", nome: "", quantidade: "", unidadeBala: "pacotes", obs: "", mov: "entrada" });
+    const saida100 = form.mov === "saida";
     const carregarPedidos = async () => { setCarregandoPedidos(true); try { const s = await db.collection("fini_pedidos_enviados").get(); setPedidos(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)))); } catch (e) { console.error(e); } setCarregandoPedidos(false); };
     const [buscandoPortal, setBuscandoPortal] = useState("");
     const buscarPedidosPortal = async (silencioso = false) => {
@@ -5101,16 +5127,17 @@ function EntradasV62({ itens, balas, simples }) {
         if (!q || Number.isNaN(q)) { alert(form.tipo === "bala" && form.unidadeBala === "kg" ? "Digite o peso em kg. Ex.: 2,5" : "Digite a quantidade (número inteiro)."); return; }
         if (form.tipo === "bala" && form.unidadeBala === "pacotes" && !(fatorBala(form.nome) > 0)) { alert("Essa bala ainda não tem 'kg por pacote' no vínculo. Lance em kg ou confirme o vínculo no Catálogo."); return; }
         const kgOuUn = quantidadeFormKg();
-        if (!confirm(`Lançar entrada de ${form.tipo === "bala" ? kgF(kgOuUn) : `${kgOuUn} un`} de ${form.nome} em ${fmtD(form.data)}?`)) return;
+        // V100: saída (transferência para outra loja, devolução) = movimento negativo — tira do estoque sem contar como venda
+        if (!confirm(`Lançar ${saida100 ? "SAÍDA" : "entrada"} de ${form.tipo === "bala" ? kgF(kgOuUn) : `${kgOuUn} un`} de ${form.nome} em ${fmtD(form.data)}?`)) return;
         setSalvando(true);
         try {
-            await lancarEntradas62([{ data: form.data, tipo: form.tipo, nome: form.nome, quantidade: kgOuUn, unidade: form.tipo === "bala" ? "kg" : "un", pacotes: form.tipo === "bala" && form.unidadeBala === "pacotes" ? num(form.quantidade) : null, origem: "avulsa", obs: form.obs.trim() }], "ENTRADA_AVULSA");
+            await lancarEntradas62([{ data: form.data, tipo: form.tipo, nome: form.nome, quantidade: saida100 ? -kgOuUn : kgOuUn, unidade: form.tipo === "bala" ? "kg" : "un", pacotes: form.tipo === "bala" && form.unidadeBala === "pacotes" ? (saida100 ? -1 : 1) * num(form.quantidade) : null, origem: saida100 ? "saida" : "avulsa", ...(saida100 ? { movimento: "saida" } : {}), obs: form.obs.trim() }], saida100 ? "SAIDA_ESTOQUE" : "ENTRADA_AVULSA");
             setForm(f => ({ ...f, nome: "", quantidade: "", obs: "" })); hist.recarregar();
         } catch (e) { alert(`Não foi possível lançar. ${e.message || ""}`); }
         setSalvando(false);
     };
     const desfazer = async e => {
-        if (!confirm(`Desfazer a entrada de ${formatarQtd62(e.quantidade, e.tipo)} de ${e.nome} (${fmtD(e.data)})?`)) return;
+        if (!confirm(`Desfazer a ${e.origem === "saida" ? "saída" : "entrada"} de ${formatarQtd62(e.quantidade, e.tipo)} de ${e.nome} (${fmtD(e.data)})?`)) return;
         await salvarDocumentoSeguro("fini_entradas_estoque", e.id, { removido: true, removidoEm: new Date().toISOString() }, "ENTRADA_DESFEITA");
         hist.recarregar();
     };
@@ -5131,20 +5158,22 @@ function EntradasV62({ itens, balas, simples }) {
                 h25("button", { className: "btn primary", disabled: !!lendoNF, onClick: () => fotoNFRef.current && fotoNFRef.current.click() }, lendoNF || "📷 Fotografar / escolher a nota"),
                 lendoNF && h25("p", { className: "clean-note" }, "Leva de 20 a 60 segundos. Não feche a tela.")),
             h25("section", { className: "panel entradas62-box" },
-                h25("h2", { className: "box62-titulo" }, "✍️ Entrada avulsa"),
+                h25("h2", { className: "box62-titulo" }, saida100 ? "📤 Saída de produtos" : "✍️ Entrada avulsa"),
+                h25("div", { className: "view-switch tipo62 mov100", role: "group", "aria-label": "Entrada ou saída" }, h25("button", { className: !saida100 ? "on" : "", onClick: () => setForm(f => ({ ...f, mov: "entrada" })) }, "📥 Entrada"), h25("button", { className: saida100 ? "on" : "", onClick: () => setForm(f => ({ ...f, mov: "saida" })) }, "📤 Saída")),
+                saida100 && h25("div", { className: "pmini mov100-dica" }, "Produto que saiu da loja sem ser vendido. Escreva na observação para onde foi. Sai do estoque e não conta como venda na análise."),
                 h25("div", { className: "form62" },
-                    h25("div", { className: "field" }, h25("label", null, "Data que chegou"), h25("input", { className: "inp", type: "date", value: form.data, max: HOJE, onChange: e => setForm(f => ({ ...f, data: e.target.value })) })),
+                    h25("div", { className: "field" }, h25("label", null, saida100 ? "Data que saiu" : "Data que chegou"), h25("input", { className: "inp", type: "date", value: form.data, max: HOJE, onChange: e => setForm(f => ({ ...f, data: e.target.value })) })),
                     h25("div", { className: "field" }, h25("label", null, "Tipo"), h25("div", { className: "view-switch tipo62" }, h25("button", { className: form.tipo === "item" ? "on" : "", onClick: () => setForm(f => ({ ...f, tipo: "item", nome: "" })) }, "Item"), h25("button", { className: form.tipo === "bala" ? "on" : "", onClick: () => setForm(f => ({ ...f, tipo: "bala", nome: "" })) }, "Bala"))),
                     h25("div", { className: "field form62-largo" }, h25("label", { htmlFor: "entrada62-produto" }, "Produto"), h25("input", { id: "entrada62-produto", className: "inp", list: "entrada62-lista", value: form.nome, placeholder: "Digite e escolha", onChange: e => setForm(f => ({ ...f, nome: e.target.value })) }), h25("datalist", { id: "entrada62-lista" }, nomesTipo.map(n => h25("option", { key: n, value: n })))),
                     form.tipo === "bala" && h25("div", { className: "field" }, h25("label", null, "Medida"), h25("div", { className: "view-switch tipo62" }, h25("button", { className: form.unidadeBala === "pacotes" ? "on" : "", onClick: () => setForm(f => ({ ...f, unidadeBala: "pacotes" })) }, "Pacotes"), h25("button", { className: form.unidadeBala === "kg" ? "on" : "", onClick: () => setForm(f => ({ ...f, unidadeBala: "kg" })) }, "kg"))),
                     h25("div", { className: "field" }, h25("label", { htmlFor: "entrada62-qtd" }, form.tipo === "item" ? "Quantidade (un)" : form.unidadeBala === "kg" ? "Peso (kg)" : "Pacotes"), h25("input", { id: "entrada62-qtd", className: "inp num", inputMode: form.tipo === "bala" && form.unidadeBala === "kg" ? "decimal" : "numeric", value: form.quantidade, onChange: e => setForm(f => ({ ...f, quantidade: e.target.value })) }),
                         form.tipo === "bala" && form.unidadeBala === "pacotes" && form.nome && h25("small", { className: "clean-note" }, fatorBala(form.nome) > 0 ? `= ${kgF(quantidadeFormKg())} (${kgF(fatorBala(form.nome))} por pacote)` : "Sem kg por pacote no vínculo: lance em kg")),
-                    h25("div", { className: "field form62-largo" }, h25("label", null, "Observação"), h25("input", { className: "inp", value: form.obs, placeholder: "Ex.: compra no atacado", onChange: e => setForm(f => ({ ...f, obs: e.target.value })) })),
-                    h25("button", { className: "btn primary", disabled: salvando, onClick: salvarAvulsa }, salvando ? "Salvando…" : "Lançar entrada")))),
-        h25("div", { className: "cat" }, h25("span", null, "Últimas entradas"), h25("span", { className: "ct" }, hist.carregando ? "carregando…" : `${(hist.entradas || []).length} no total`)),
+                    h25("div", { className: "field form62-largo" }, h25("label", null, "Observação"), h25("input", { className: "inp", value: form.obs, placeholder: saida100 ? "Ex.: transferência para FINI Teresópolis" : "Ex.: compra no atacado", onChange: e => setForm(f => ({ ...f, obs: e.target.value })) })),
+                    h25("button", { className: `btn ${saida100 ? "danger100" : "primary"}`, disabled: salvando, onClick: salvarAvulsa }, salvando ? "Salvando…" : saida100 ? "Lançar saída" : "Lançar entrada")))),
+        h25("div", { className: "cat" }, h25("span", null, "Últimas entradas e saídas"), h25("span", { className: "ct" }, hist.carregando ? "carregando…" : `${(hist.entradas || []).length} no total`)),
         h25("div", { className: "panel table-wrap" }, h25("table", { className: "tabela62" },
             h25("thead", null, h25("tr", null, h25("th", null, "Data"), h25("th", null, "Produto"), h25("th", { className: "num" }, "Quantidade"), h25("th", null, "Origem"), h25("th", null, ""))),
-            h25("tbody", null, recentes.map(e => h25("tr", { key: e.id }, h25("td", null, fmtD(e.data)), h25("td", null, e.nome, e.obs && h25("div", { className: "pmini" }, e.obs)), h25("td", { className: "num" }, formatarQtd62(e.quantidade, e.tipo), e.pacotes ? h25("div", { className: "pmini" }, `${e.pacotes} pct.`) : null), h25("td", null, e.origem === "pedido" ? "Pedido portal" : e.origem === "nota" ? `Nota ${e.nf || ""}` : "Avulsa"), h25("td", { className: "count-action" }, h25("button", { className: "btn ghost sm", onClick: () => desfazer(e) }, "Desfazer")))),
+            h25("tbody", null, recentes.map(e => h25("tr", { key: e.id }, h25("td", null, fmtD(e.data)), h25("td", null, e.nome, e.obs && h25("div", { className: "pmini" }, e.obs)), h25("td", { className: "num" }, formatarQtd62(e.quantidade, e.tipo), e.pacotes ? h25("div", { className: "pmini" }, `${e.pacotes} pct.`) : null), h25("td", null, e.origem === "saida" ? h25("span", { className: "saida100" }, "📤 Saída") : e.origem === "pedido" ? "Pedido portal" : e.origem === "nota" ? `Nota ${e.nf || ""}` : "Avulsa"), h25("td", { className: "count-action" }, h25("button", { className: "btn ghost sm", onClick: () => desfazer(e) }, "Desfazer")))),
                 !recentes.length && h25("tr", null, h25("td", { colSpan: 5, className: "vazio62" }, "Nenhuma entrada lançada ainda."))))),
         recebendo && h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget && !salvando) setRecebendo(null); } }, h25("div", { className: "mbox modal62", role: "dialog", "aria-label": "Receber pedido" },
             h25("h2", null, recebendo.nf ? "🧾 Conferir a nota" : "📦 Receber pedido"),

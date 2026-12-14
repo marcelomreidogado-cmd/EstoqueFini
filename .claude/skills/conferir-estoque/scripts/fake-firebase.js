@@ -17,19 +17,22 @@
     return out;
   };
   const snap = (id, d, col) => ({ id, exists: d !== undefined, data: () => clone(d), ref: col ? docRef(col, id) : undefined });
+  // como o Firestore: quem escuta um documento (onSnapshot) é avisado a cada gravação nele
+  const ouvintes = {};
+  const avisar = (col, id) => setTimeout(() => (ouvintes[col + "/" + id] || []).forEach(cb => cb(snap(id, (store[col] || {})[id], col))), 0);
   const docRef = (col, id) => ({
     id,
     get: async () => snap(id, (store[col] || {})[id], col),
-    set: async (d, opt) => { store[col] = store[col] || {}; store[col][id] = opt && opt.merge ? merge(store[col][id], d) : clone(d); },
+    set: async (d, opt) => { store[col] = store[col] || {}; store[col][id] = opt && opt.merge ? merge(store[col][id], d) : clone(d); avisar(col, id); },
     update: async (d, ...resto) => { store[col] = store[col] || {}; const atual = clone(store[col][id]) || {};
       // como o Firestore: update(obj) troca o campo de 1º nível inteiro; "a.b" e FieldPath mexem só naquela chave; FieldValue.delete() apaga
       const pares = d instanceof FieldPath || typeof d === "string" && resto.length ? [[d, resto[0]], ...Array.from({ length: (resto.length - 1) / 2 }, (_, i) => [resto[1 + 2 * i], resto[2 + 2 * i]])] : Object.entries(d || {});
       for (const [k, v] of pares) { const partes = k instanceof FieldPath ? k.segs : String(k).split("."); let o = atual;
         partes.slice(0, -1).forEach(pp => { o[pp] = o[pp] && typeof o[pp] === "object" ? o[pp] : {}; o = o[pp]; });
         const ult = partes[partes.length - 1]; if (v === FV_DELETE) delete o[ult]; else o[ult] = clone(v); }
-      store[col][id] = atual; },
-    delete: async () => { if (store[col]) delete store[col][id]; },
-    onSnapshot: (cb) => { cb(snap(id, (store[col] || {})[id])); return () => {}; },
+      store[col][id] = atual; avisar(col, id); },
+    delete: async () => { if (store[col]) delete store[col][id]; avisar(col, id); },
+    onSnapshot: (cb) => { const k = col + "/" + id; (ouvintes[k] = ouvintes[k] || []).push(cb); cb(snap(id, (store[col] || {})[id], col)); return () => { ouvintes[k] = (ouvintes[k] || []).filter(x => x !== cb); }; },
   });
   let auto = 0;
   const colRef = col => ({
