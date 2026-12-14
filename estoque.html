@@ -2,8 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"/>
+<link rel="manifest" href="app/manifest.webmanifest"><link rel="icon" href="app/icone-192.png"><link rel="apple-touch-icon" href="app/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Estoque FINI"><meta name="application-name" content="Estoque FINI"><meta name="theme-color" content="#d81b60">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V103</title>
+<title>FINI Petrópolis · Gestão V104</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -682,9 +683,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "14/12/2026 - V103_EXTENSAO_AUTOATUALIZA";
+const FINI_BUILD = "14/12/2026 - V104_APLICATIVO";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "14/12/2026 · V103_EXTENSAO_AUTOATUALIZA";
+const APP_VERSION = "14/12/2026 · V104_APLICATIVO";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -5836,3 +5837,4 @@ catch (e) {
 <!-- Versao V63 2026-11-28: painel das balas separa parada (nao vende) de estoque alto; queda so com estoque; campea zerada -->
 <!-- Versao V64 2026-11-29: Entradas — nota fiscal por foto (leitura no aparelho, confere quantidades, ids ent_nf_<numero>_<linha>) -->
 <!-- Versao V65 2026-11-29: link só de recebimento (recebimento.html → estoque.html?modo=recebimento) -->
+<!-- Versao V104 2026-12-14: instalar como aplicativo no computador (manifesto + ícones em app/, sem cache próprio) -->

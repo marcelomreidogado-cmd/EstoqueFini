@@ -1,0 +1,17 @@
+{
+  "id": "/EstoqueFini/",
+  "name": "Estoque FINI Petrópolis",
+  "short_name": "Estoque FINI",
+  "description": "Estoque, escala, ponto, compras e vendas do quiosque FINI Pátio Petrópolis",
+  "lang": "pt-BR",
+  "start_url": "../index.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#fff7fa",
+  "theme_color": "#d81b60",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

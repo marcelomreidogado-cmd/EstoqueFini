@@ -69,6 +69,7 @@ jobs:
           mkdir -p _site
           cp estoque.html index.html recebimento.html caixa.html _site/
           cp -r extensao-catalogo-fini _site/
+          cp -r app _site/
       - uses: actions/configure-pages@v5
         if: steps.modo.outputs.tipo == 'workflow'
       - uses: actions/upload-pages-artifact@v4
