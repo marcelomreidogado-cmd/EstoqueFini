@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <link rel="manifest" href="app/manifest.webmanifest"><link rel="icon" href="app/icone-192.png"><link rel="apple-touch-icon" href="app/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Estoque FINI"><meta name="application-name" content="Estoque FINI"><meta name="theme-color" content="#d81b60">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V104</title>
+<title>FINI Petrópolis · Gestão V105</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -511,6 +511,9 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .link69-abas{display:flex;gap:6px;padding:10px 16px 0;max-width:1100px;margin:0 auto;overflow-x:auto}
 .link69-abas a{flex:1 1 0;text-align:center;white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink-soft);border-radius:12px;padding:10px 12px;font:800 13px 'DM Sans';text-decoration:none}
 .link69-abas a.on{background:var(--fini);border-color:var(--fini);color:#fff}
+.cx104-quem{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px;font-size:13px}
+.cx104-rec{flex-basis:100%}
+.cx69-campo select.inp{text-align:left;text-align-last:left}
 .cx69-inicio{padding:14px;display:flex;flex-direction:column;gap:8px;max-width:520px;margin-bottom:12px}
 .cx69-form{padding:14px;margin-bottom:12px}
 .cx69-topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
@@ -683,9 +686,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "14/12/2026 - V104_APLICATIVO";
+const FINI_BUILD = "14/12/2026 - V105_QUEM_FECHOU_CAIXA";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "14/12/2026 · V104_APLICATIVO";
+const APP_VERSION = "14/12/2026 · V105_QUEM_FECHOU_CAIXA";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -4902,6 +4905,7 @@ function VerFechamento82({ r, admin, onFechar, onCorrigir, onExcluir }) {
     const linha = (rot, v) => h25("div", { className: "cx82-linha" }, h25("span", null, rot), h25("b", { className: "num" }, v));
     return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onFechar(); } }, h25("div", { className: "mbox cx82-ver", role: "dialog", "aria-label": "Fechamento enviado" },
         h25("h2", null, `Fechamento de ${fmtD(r.id)}`),
+        quemFechou104(r) && h25("div", { className: "cx104-quem" }, `Fechamento ${quemFechou104(r)}${r.corrigidoPor ? ` · corrigido por ${r.corrigidoPor} ${horaCurta104(r.corrigidoEm)}` : ""}`),
         r.atualizadoEm && h25("div", { className: "pmini" }, `Enviado em ${new Date(r.atualizadoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`),
         h25("div", { className: "cx82-dados" },
             linha("Venda bruta", brl(r.vendaBruta)), linha("Suprimento", brl(r.suprimento || 0)), linha("Sangria", brl(r.sangria || 0)), linha("Fundo inicial", r.fundoInicial === null || r.fundoInicial === undefined ? "—" : brl(r.fundoInicial)), linha("TC", `${r.tc || 0} cupons`),
@@ -4911,7 +4915,13 @@ function VerFechamento82({ r, admin, onFechar, onCorrigir, onExcluir }) {
         fotos.length > 0 && h25("div", { className: "cx69-fotos" }, fotos.map((f, i) => h25("a", { key: i, href: f, target: "_blank", rel: "noopener" }, h25("img", { src: f, alt: `Foto ${i + 1} do cupom` })))),
         h25("div", { className: "ma" }, admin && h25("button", { className: "btn ghost cx82-excluir", onClick: onExcluir }, "Excluir"), h25("button", { className: "btn ghost", onClick: onCorrigir }, "Corrigir"), h25("button", { className: "btn primary", onClick: onFechar }, "Fechar"))));
 }
-function FechamentoCaixaV69({ simples }) {
+// V104: quem fecha o caixa e a hora em que começou (ao tocar em Fotografar ou Digitar) ficam gravados no fechamento
+const horaCurta104 = iso => iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+const quemFechou104 = r => [r.responsavel && `por ${r.responsavel}`, r.iniciadoEm && `começou ${horaCurta104(r.iniciadoEm)}`, r.enviadoEm && `enviou ${horaCurta104(r.enviadoEm)}`].filter(Boolean).join(" · ");
+function FechamentoCaixaV69({ simples, funcEsc = D_ESC }) {
+    const nomesResp104 = useMemo(() => [...listaFuncionarias(funcEsc).filter(f => f && f.nome && f.nome !== NOME_ADMIN100).map(f => f.nome), NOME_ADMIN100], [funcEsc]);
+    const [quem104, setQuem104] = useState(""), inicio104 = useRef(null);
+    const comecar104 = () => { if (!quem104) { alert("Escolha primeiro quem está fechando o caixa."); return false; } inicio104.current = new Date().toISOString(); return true; };
     const [form, setForm] = useState(null), [lendo, setLendo] = useState(""), [salvando, setSalvando] = useState(false), [recentes, setRecentes] = useState([]);
     const fotoRef = useRef(null);
     const carregar = async () => { try { const s = await db.collection("fini_fechamentos_caixa").get(); setRecentes(s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.id)).sort((a, b) => b.id.localeCompare(a.id)).slice(0, 14)); } catch (e) { console.warn(e); } };
@@ -4954,7 +4964,7 @@ function FechamentoCaixaV69({ simples }) {
                 base.lidoResultado = lido.resultado; base.lido = true; base.lidoIncerto = !lido.contasFecharam;
             }
             if (!dataLida && lido && valida(lido.dataProvavel)) base.dataDica = lido.dataProvavel;
-            setForm({ ...base, fotos });
+            setForm({ ...base, fotos, responsavel: quem104, iniciadoEm: inicio104.current || new Date().toISOString() });
         } catch (e) { alert(`Não foi possível abrir a foto. ${e.message || ""}`); }
         finally { setLendo(""); if (fotoRef.current) fotoRef.current.value = ""; }
     };
@@ -4969,7 +4979,7 @@ function FechamentoCaixaV69({ simples }) {
         FORMAS_CAIXA69.forEach(([k]) => { const f = (r.formas || {})[k]; if (f && f.manual !== null && f.manual !== undefined) base.manual[k] = fmtCaixa69(f.manual); });
         base.lidoSistema = Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, (r.formas || {})[k] ? r.formas[k].sistema : null]));
         base.lidoResultado = r.resultadoLido ?? null; base.origemId = r.id; base.fotoIds = r.fotos || [];
-        setVerRec(null); setForm({ ...base, fotos });
+        setVerRec(null); setForm({ ...base, fotos, responsavel: r.responsavel || "", iniciadoEm: r.iniciadoEm || null, corrigindo: true, corrigidoPor: "" });
     };
     const excluirFechamento82 = async (r, silencioso) => {
         if (!silencioso && !confirm(`Excluir o fechamento de ${fmtD(r.id)}? A venda desse dia em Vendas Diárias também sai (se veio do fechamento).`)) return false;
@@ -4989,6 +4999,8 @@ function FechamentoCaixaV69({ simples }) {
     const mudar = (k, x) => setForm(f => ({ ...f, [k]: x }));
     const mudarManual = (k, x) => setForm(f => ({ ...f, manual: { ...f.manual, [k]: x } }));
     const enviar = async () => {
+        if (!form.corrigindo && !form.responsavel) { alert("Escolha quem está fechando o caixa."); return; }
+        if (form.corrigindo && !form.corrigidoPor) { alert("Escolha quem está corrigindo o fechamento."); return; }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(form.data) || form.data > HOJE) { alert("Escolha a data do fechamento (o dia que está no cupom, em \"Data Abertura\")."); return; }
         if (invalidos.length) { alert("Tem número escrito errado. Use só números e vírgula, ex.: 1.087,10"); return; }
         if (v.vendaBruta === null || v.tc === null) { alert("Preencha a venda bruta e o TC (total de cupons)."); return; }
@@ -5008,7 +5020,7 @@ function FechamentoCaixaV69({ simples }) {
             const formas = Object.fromEntries(FORMAS_CAIXA69.map(([k]) => [k, { manual: v.manual[k] === null ? 0 : v.manual[k], sistema: sistema ? sistema[k] : null }]));
             const fotosIds = [];
             if (form.origemId && form.fotoIds && form.fotoIds.length && form.origemId === form.data) fotosIds.push(...form.fotoIds); else for (let i = 0; i < form.fotos.length; i++) { const id = `${form.data}_${i + 1}`; await salvarDocumentoSeguro("fini_fechamentos_caixa_fotos", id, { data: form.data, ordem: i + 1, imagem: form.fotos[i], criadoEm: new Date().toISOString() }, "FECHAMENTO_CAIXA_FOTO"); fotosIds.push(id); }
-            await salvarDocumentoSeguro("fini_fechamentos_caixa", form.data, { data: form.data, vendaBruta: v.vendaBruta, suprimento: supr, sangria: sang, resultado, fundoInicial: v.fundoInicial, tc: v.tc, formas, sistemaDaFoto: !!sistema, resultadoLido: form.lidoResultado ?? null, totalContado: Math.round(totalContado * 100) / 100, diferenca: Math.round((totalContado - resultado) * 100) / 100, contasOk: !!sistema, fotos: fotosIds, lidoDaFoto: !!form.lido, enviadoEm: new Date().toISOString(), origem: simples ? "link" : "sistema" }, "FECHAMENTO_CAIXA");
+            await salvarDocumentoSeguro("fini_fechamentos_caixa", form.data, { data: form.data, vendaBruta: v.vendaBruta, suprimento: supr, sangria: sang, resultado, fundoInicial: v.fundoInicial, tc: v.tc, formas, sistemaDaFoto: !!sistema, resultadoLido: form.lidoResultado ?? null, totalContado: Math.round(totalContado * 100) / 100, diferenca: Math.round((totalContado - resultado) * 100) / 100, contasOk: !!sistema, fotos: fotosIds, lidoDaFoto: !!form.lido, enviadoEm: form.corrigindo ? (recentes.find(x => x.id === form.origemId) || {}).enviadoEm || new Date().toISOString() : new Date().toISOString(), origem: simples ? "link" : "sistema", responsavel: form.responsavel || null, iniciadoEm: form.iniciadoEm || null, ...(form.corrigindo ? { corrigidoPor: form.corrigidoPor, corrigidoEm: new Date().toISOString() } : {}) }, "FECHAMENTO_CAIXA");
             await salvarDocumentoSeguro("fini_vendas_diarias", periodo, { dias: { [dia]: { vendas: v.vendaBruta.toFixed(2), tc: String(Math.round(v.tc)), origem: "fechamento" } } }, "VENDA_DO_FECHAMENTO");
             if (form.origemId && form.origemId !== form.data) await excluirFechamento82({ ...(recentes.find(x => x.id === form.origemId) || { id: form.origemId }) }, true); // data corrigida: o antigo sai
             setForm(null); await carregar(); alert("Fechamento enviado. Obrigado!");
@@ -5019,11 +5031,16 @@ function FechamentoCaixaV69({ simples }) {
     return h25(React.Fragment, null,
         h25("div", { className: "htop" }, h25("div", null, h25("h1", null, "Fechamento de caixa"), h25("div", { className: "hsub" }, "No fim do dia, fotografe o cupom FECHAMENTO DE CAIXA inteiro (pode ser em 2 fotos). Confira com o papel e toque em Enviar."))),
         !form && h25("section", { className: "panel cx69-inicio" },
+            h25("label", { className: "cx69-campo" }, h25("span", null, "Quem está fechando o caixa? *"), h25("select", { className: "inp", value: quem104, onChange: e => setQuem104(e.target.value), "aria-label": "Quem está fechando o caixa" }, h25("option", { value: "" }, "Escolha…"), nomesResp104.map(n => h25("option", { key: n, value: n }, n)))),
             h25("input", { ref: fotoRef, type: "file", accept: "image/*", capture: "environment", multiple: true, className: "nf62-arquivo", "aria-label": "Foto do fechamento de caixa", onChange: e => lerFotos(e.target.files) }),
-            h25("button", { className: "btn primary", disabled: !!lendo, onClick: () => fotoRef.current && fotoRef.current.click() }, lendo || "📷 Fotografar o fechamento"),
-            h25("button", { className: "btn ghost", disabled: !!lendo, onClick: () => setForm(formVazioCaixa69()) }, "Digitar sem foto"),
+            h25("button", { className: "btn primary", disabled: !!lendo, onClick: () => { if (comecar104() && fotoRef.current) fotoRef.current.click(); } }, lendo || "📷 Fotografar o fechamento"),
+            h25("button", { className: "btn ghost", disabled: !!lendo, onClick: () => { if (comecar104()) setForm({ ...formVazioCaixa69(), responsavel: quem104, iniciadoEm: inicio104.current }); } }, "Digitar sem foto"),
             h25("p", { className: "clean-note" }, lendo ? "Leva de 20 a 60 segundos. Não feche a tela." : "Dica: cupom esticado, reto, com luz de cima e sem sombra da mão. Foto tirada aqui sai melhor que a do WhatsApp.")),
         form && h25("section", { className: "panel cx69-form" },
+            h25("div", { className: "cx104-quem" }, form.responsavel && (!form.corrigindo || form.responsavelTravado !== false) && !form.escolherQuem ? h25("span", null, "Fechamento de ", h25("b", null, form.responsavel), form.iniciadoEm ? ` · começou às ${horaCurta104(form.iniciadoEm)}` : "")
+                    : form.corrigindo ? h25("span", null, "Fechamento sem responsável registrado")
+                    : h25("label", { className: "cx69-campo" }, h25("span", null, "Quem está fechando o caixa? *"), h25("select", { className: "inp", value: form.responsavel || "", onChange: e => setForm(f => ({ ...f, responsavel: e.target.value, escolherQuem: true })), "aria-label": "Quem está fechando o caixa" }, h25("option", { value: "" }, "Escolha…"), nomesResp104.map(n => h25("option", { key: n, value: n }, n)))),
+                form.corrigindo && h25("label", { className: "cx69-campo" }, h25("span", null, "Quem está corrigindo? *"), h25("select", { className: "inp", value: form.corrigidoPor, onChange: e => mudar("corrigidoPor", e.target.value), "aria-label": "Quem está corrigindo" }, h25("option", { value: "" }, "Escolha…"), nomesResp104.map(n => h25("option", { key: n, value: n }, n))))),
             h25("div", { className: "cx69-topo" },
                 h25("label", { className: `cx69-campo${form.data ? "" : " cx82-semdata"}` }, h25("span", null, "Dia do fechamento * (Data Abertura do cupom)"), h25("input", { className: "inp", type: "date", value: form.data, max: HOJE, onChange: e => mudar("data", e.target.value) }),
                     !form.data ? h25(React.Fragment, null, h25("small", { className: "cx82-aviso" }, form.dataDica ? `No cupom parece ${fmtD(form.dataDica)} — confira no papel.` : "Escolha o dia que está no cupom."), form.dataDica && h25("button", { className: "btn ghost sm", onClick: () => mudar("data", form.dataDica) }, `Usar ${fmtD(form.dataDica)}`)) : form.data === HOJE ? h25("small", { className: "cx82-aviso" }, "É de hoje mesmo? Confira no cupom.") : h25("small", { className: "clean-note" }, new Date(form.data + "T12:00").toLocaleDateString("pt-BR", { weekday: "long" }))),
@@ -5038,6 +5055,7 @@ function FechamentoCaixaV69({ simples }) {
             h25("div", { className: "ma" }, h25("button", { className: "btn ghost", disabled: salvando, onClick: () => setForm(null) }, "Cancelar"), h25("button", { className: "btn primary", disabled: salvando, onClick: enviar }, salvando ? "Enviando…" : "Enviar fechamento"))),
         h25("section", { className: "panel cx69-recentes" }, h25("h2", { className: "box62-titulo" }, "Últimos fechamentos enviados"),
             recentes.length ? h25("ul", null, recentes.map(r => h25("li", { key: r.id }, h25("b", null, fmtD(r.id)), h25("span", { className: "num" }, brl(r.vendaBruta)), h25("span", { className: "num" }, `${r.tc || 0} cupons`), (r.fotos || []).length > 0 && h25("span", { title: "Com foto" }, "📷"),
+                quemFechou104(r) && h25("span", { className: "pmini cx104-rec" }, quemFechou104(r)),
                 h25("span", { className: "cx82-acoes" }, h25("button", { className: "btn ghost sm", onClick: () => setVerRec(r) }, "Ver"), h25("button", { className: "btn ghost sm", disabled: !!form, onClick: () => abrirParaCorrigir(r) }, "Corrigir"), admin && h25("button", { className: "btn ghost sm cx82-excluir", onClick: () => excluirFechamento82(r) }, "Excluir"))))) : h25("p", { className: "clean-note" }, "Nenhum fechamento enviado ainda.")),
         verRec && h25(VerFechamento82, { r: verRec, admin, onFechar: () => setVerRec(null), onCorrigir: () => abrirParaCorrigir(verRec), onExcluir: () => excluirFechamento82(verRec) }));
 }
@@ -5775,7 +5793,7 @@ function App() {
         return React.createElement("div", { className: "recebimento62" },
             React.createElement("header", { className: "recebimento62-topo" }, React.createElement("div", { className: "logo" }, "FINI ", React.createElement("em", null, "Petr\u00F3polis")), React.createElement("a", { href: "estoque.html?aba=entradas" }, "Abrir o sistema")),
             React.createElement("nav", { className: "link69-abas", "aria-label": "O que enviar" }, React.createElement("a", { href: "estoque.html?modo=recebimento", className: modoLink === "recebimento" ? "on" : "", "aria-current": modoLink === "recebimento" ? "page" : undefined }, "📥 Nota de entrada"), React.createElement("a", { href: "estoque.html?modo=caixa", className: modoLink === "caixa" ? "on" : "", "aria-current": modoLink === "caixa" ? "page" : undefined }, "🧾 Fechamento de caixa")),
-            React.createElement("main", { className: "main" }, modoLink === "caixa" ? React.createElement(FechamentoCaixaV69, { simples: true }) : React.createElement(EntradasV62, { itens: itens, balas: balas, simples: true, funcEsc })));
+            React.createElement("main", { className: "main" }, modoLink === "caixa" ? React.createElement(FechamentoCaixaV69, { simples: true, funcEsc }) : React.createElement(EntradasV62, { itens: itens, balas: balas, simples: true, funcEsc })));
     return React.createElement("div", { className: "app" },
         React.createElement("nav", { className: "side" },
             React.createElement("div", { className: "logo" },

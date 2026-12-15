@@ -72,6 +72,7 @@ Gestão do quiosque FINI Pátio Petrópolis (franquia de balas): estoque, balas 
 - **Extensão 2.2 (14/12/2026):** o portal passou a mostrar produto "Sem estoque" sem o campo de quantidade; a leitura esperava 2 min pelos 160 e recusava (158 de 160). Agora conta o cartão pelo campo ou pela foto e marca `disponivelCompra:false`. Teste da extensão com 1 produto sem estoque.
 - **V102 (14/12/2026):** `useFireDoc` vivo assina com `includeMetadataChanges: true` — o Firestore real manda a própria gravação só como pendente (ignorada) e sem isso a confirmação não chegava: o "Conferido" do desperdício não aparecia. O banco falso dos testes agora imita isso.
 - **V104 (14/12/2026): aplicativo no computador** — `app/manifest.webmanifest` + ícones (rosa FINI); `start_url` = `index.html` (que já redireciona com `?v=`), sem service worker: o app abre sempre a versão publicada. O build do Pages copia a pasta `app/`.
+- **V104 (14/12/2026): quem fechou o caixa** — o fechamento (link `caixa.html` e aba no recebimento) pede "Quem está fechando o caixa?" (funcionárias da escala + Marcelo) antes de Fotografar/Digitar; a hora desse toque é o início. Grava `responsavel`, `iniciadoEm`, `enviadoEm`; Corrigir pede "Quem está corrigindo?" (`corrigidoPor`, `corrigidoEm`) e mantém o original. Aparece em "Últimos fechamentos" e no Ver.
 - Sugestão: sem sugestão para produto não contado na última contagem completa ou com < 2 semanas válidas; "Embalagem grande" quando a compra mínima dura > max(3× cobertura, 6) semanas.
 
 ## Automação do projeto (`.claude/`)

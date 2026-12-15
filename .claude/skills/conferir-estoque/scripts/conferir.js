@@ -256,6 +256,7 @@ async function nova(browser, w, h, aba, opts = {}) {
     for (const [w, hh] of [[390, 844], [1440, 900]]) {
       const { ctx, page, erros } = await nova(browser, w, hh, "entradas&modo=caixa", { extra: falso });
       await page.waitForTimeout(600);
+      await page.selectOption('select[aria-label="Quem está fechando o caixa"]', { index: 1 }); // V104
       await page.getByLabel("Foto do fechamento de caixa").setInputFiles({ name: "cupom.png", mimeType: "image/png", buffer: png });
       await page.locator(".cx69-form").waitFor({ timeout: 8000 });
       const r = { abas: await page.locator(".link69-abas a").count(), mostraSistema: await page.locator(".cx69-form").evaluate(e => /sistema|operacional|troco/i.test(e.innerText)), manualCredito: await page.getByLabel("Crédito contado").inputValue(), sw: await page.evaluate(() => document.documentElement.scrollWidth), erros };
