@@ -34,6 +34,8 @@ jobs:
         run: bash .claude/skills/conferir-estoque/scripts/preparar.sh
       - name: Conferir todas as abas e fluxos (banco falso)
         run: node .claude/skills/conferir-estoque/scripts/conferir.js --saida conferencia
+      - name: Conferir larguras (celular com letra grande, tablet, notebook)
+        run: node .claude/skills/conferir-estoque/scripts/larguras.js --saida conferencia
       - name: Testar a extensão do Chrome (portal simulado)
         run: node .claude/skills/conferir-estoque/scripts/extensao.js
       - name: Guardar fotos e relatório
