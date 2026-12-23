@@ -31,7 +31,7 @@ node .claude/skills/conferir-estoque/scripts/conferir.js --saida /tmp/conferenci
 ## O que ele garante
 - Nenhuma aba passa da largura da tela (390 e 1440 px) e nenhuma dá erro de JavaScript.
 - **Itens:** 5+3 = 8; Corrigir troca por 4; depois de "Salvar o dia" os números continuam na tela e o banco recebe `rascunho:false`; somar 2 depois de salvar = 6.
-- **Balas:** 2 baleiros + 3,5 kg brutos = 1,980 kg líquido; peso de 50 kg mostra aviso.
+- **Balas:** 2 baleiros + 3,5 kg brutos = 2,074 kg líquido; peso de 50 kg mostra aviso.
 - **Catálogo:** recusa extensão 1.x e leitura incompleta; ignora cartão misturado (foto de outro produto); 7 Tortugas com múltiplo 6 vão ao carrinho como 12.
 - **Vínculos e Sugestão** abrem sem erro e cabem na tela.
 
