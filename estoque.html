@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <link rel="manifest" href="app/manifest.webmanifest"><link rel="icon" href="app/icone-192.png"><link rel="apple-touch-icon" href="app/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Estoque FINI"><meta name="application-name" content="Estoque FINI"><meta name="theme-color" content="#d81b60">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FINI Petrópolis · Gestão V106</title>
+<title>FINI Petrópolis · Gestão V107</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -683,6 +683,24 @@ tr.pfalta79>td{background:#fde4df!important}tr.pfalta79 .pdate{color:#b4281f}.pf
 .pinput-mini{padding-left:4px!important;padding-right:4px!important;min-width:84px}
 @media(max-width:430px){.bala-count-row{grid-template-columns:1fr 1fr}.bala-count-row .bala-cell[data-label="Peso bruto"]{grid-column:1/-1;order:3}}
 .barras62-btn{grid-template-columns:minmax(0,1.2fr) minmax(36px,1fr) auto}
+/* V107: regras da sugestão da escala */
+.regras107{max-width:520px}
+.regras107-grupo{border-top:1px solid var(--line-soft);padding:10px 0 4px;display:grid;gap:6px}
+.regras107-tit{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint)}
+.regra107{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line-soft);border-radius:10px;cursor:pointer}
+.regra107.on{border-color:var(--fini);background:#fff3f7}
+.regra107 input{margin-top:3px}
+.regra107 span{display:grid;gap:1px}.regra107 small{color:var(--ink-faint);font-size:11.5px}
+.regras107-turnos{display:grid;gap:6px;padding:4px 0 0 4px}
+.regras107-turnos label{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.4fr);gap:8px;align-items:center;font-size:13px}
+/* V107: dias do mês vizinho na 1ª e na última semana da Escala */
+.ecell.viz107{display:block;text-align:left;font:inherit;color:var(--ink-soft);background:#faf6f8;border:1px dashed var(--line);cursor:pointer;opacity:.9;padding:0}
+.ecell.viz107:hover{border-color:var(--fini);opacity:1}
+.viz107-mes{margin-left:4px;font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--ink-faint)}
+.viz107-rows{display:grid;gap:3px;padding:4px 8px 8px;font-size:12px;line-height:1.3}
+.viz107-folga{color:#b4233c;font-weight:700}.viz107-fech,.viz107-vazio{color:var(--ink-faint)}
+@media (max-width:1439px){.egrid .ecell.viz107{display:grid!important;grid-template-columns:58px minmax(0,1fr)}.egrid .ecell.viz107 .dnum{grid-row:1/span 2}}
+.regime107{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#fff3f7;color:var(--fini);font-size:12px;font-weight:700;white-space:nowrap}
 </style>
 <script>
 window.addEventListener('error', function(e){
@@ -697,9 +715,9 @@ window.addEventListener('error', function(e){
 <div id="root"></div>
 <script>
 const { useState, useEffect, useCallback, useMemo, useRef } = React;
-const FINI_BUILD = "21/12/2026 - V106_LARGURAS_CELULAR";
+const FINI_BUILD = "29/12/2026 - V107_ESCALA_JANEIRO_REGRAS";
 console.log("FINI BUILD", FINI_BUILD);
-const APP_VERSION = "21/12/2026 · V106_LARGURAS_CELULAR";
+const APP_VERSION = "29/12/2026 · V107_ESCALA_JANEIRO_REGRAS";
 /* Firebase */
 const firebaseConfig = {
     apiKey: "AIzaSyAsHpGbvRwEinIanr9EKeJPb9L3pXbZ4-k",
@@ -1325,15 +1343,13 @@ function ModalFuncEsc({ funcs, onSave, onClose }) {
             React.createElement("div", { className: "mscroll" }, lista.map((f, i) => React.createElement("div", { className: "le-row", key: i },
                 React.createElement("input", { className: "le-sm", style: { width: 76 }, value: f.id || "", onChange: e => upd(i, "id", e.target.value.replace(/\D/g, "")), placeholder: "ID", title: "ID usado para bater ponto" }),
                 React.createElement("input", { className: "le-inp", value: f.nome, onChange: e => upd(i, "nome", e.target.value), placeholder: "Nome da funcion\u00E1ria" }),
-                React.createElement("select", { className: "le-sm", style: { width: 96 }, value: f.jornada || "7:20h", onChange: e => upd(i, "jornada", e.target.value), title: "Jornada padr\u00E3o da funcion\u00E1ria" }, PONTO_JORNADAS.map(j => React.createElement("option", { key: j }, j))),
-                React.createElement("select", { className: "le-sm", style: { width: 82 }, value: f.regime || "6x1", onChange: e => upd(i, "regime", e.target.value), title: "Regime de escala" }, PONTO_REGIMES.map(r => React.createElement("option", { key: r }, r))),
+                React.createElement("span", { className: "regime107", title: "Desde 13/12/2026 todas são 5x2: 2 folgas por semana e 8h24 por dia (42 h/semana)" }, "5x2 · 8h24"),
                 React.createElement("div", { className: "cchips" }, CORES.map(c => React.createElement("span", { key: c, className: "cc" + (f.cor === c ? " sel" : ""), style: { background: c }, onClick: () => upd(i, "cor", c) }))),
                 React.createElement("button", { className: "rm", onClick: () => setLista(l => l.filter((_, j) => j !== i)) }, "\uD83D\uDDD1\uFE0F")))),
             React.createElement("div", { className: "add-row" },
                 React.createElement("input", { placeholder: "ID", value: novo.id, onChange: e => setNovo(p => ({ ...p, id: e.target.value.replace(/\D/g, "") })), style: { width: 80 } }),
                 React.createElement("input", { placeholder: "Nova funcion\u00E1ria\u2026", value: novo.nome, onChange: e => setNovo(p => ({ ...p, nome: e.target.value })), onKeyDown: e => e.key === "Enter" && add(), style: { flex: 1, minWidth: 150 } }),
-                React.createElement("select", { value: novo.jornada || "7:20h", onChange: e => setNovo(p => ({ ...p, jornada: e.target.value })), style: { width: 110 } }, PONTO_JORNADAS.map(j => React.createElement("option", { key: j }, j))),
-                React.createElement("select", { value: novo.regime || "6x1", onChange: e => setNovo(p => ({ ...p, regime: e.target.value })), style: { width: 90 } }, PONTO_REGIMES.map(r => React.createElement("option", { key: r }, r))),
+                React.createElement("span", { className: "regime107", title: "Desde 13/12/2026 todas são 5x2: 2 folgas por semana e 8h24 por dia (42 h/semana)" }, "5x2 · 8h24"),
                 React.createElement("div", { className: "cchips" }, CORES.map(c => React.createElement("span", { key: c, className: "cc" + (novo.cor === c ? " sel" : ""), style: { background: c }, onClick: () => setNovo(p => ({ ...p, cor: c })) }))),
                 React.createElement("button", { className: "btn ghost sm", onClick: add }, "+ Adicionar")),
             React.createElement("div", { className: "ma" },
@@ -1820,6 +1836,17 @@ function gerarSugestaoEscalaMes25(ano, mes, funcsOriginais, feriadosMes = {}) {
    escala do Estoque convertida em letras (A abre, B fecha, F folga, X loja fechada). A sugestão só aparece numa prévia; nada é gravado
    sem o "Usar a sugestão". ── */
 let ESCF_CFG_ATUAL74 = null;
+// V107: regras da sugestão 5x2 escolhidas na tela (fini_config/escala_regras). Padrão: folga de domingo emenda com a segunda;
+// nas outras semanas as 2 folgas ficam separadas; turnos em rodízio semanal (ou fixo por funcionária: A = abertura, B = fechamento).
+const REGRAS_ESCALA_PADRAO107 = { domingoSegunda: true, outrasSemanas: "separadas", rodizio: "semanal", turnos: {} };
+function regrasEscala107(r) { return { ...REGRAS_ESCALA_PADRAO107, ...(r || {}), turnos: { ...((r || {}).turnos || {}) } }; }
+function cfgEscala107({ nomes, feriadoFn, periodo, ant, dAnt, travados, regras }) {
+    const r = regrasEscala107(regras);
+    return { minSemana: 2, minSabado: 3, minDomingo: 2, fechados: "25/12, 01/01",
+        regras: { regime: "5x2", domMulher: "2x1", domHomemCada: 3, folgaSemanaDomingo: r.domingoSegunda ? "seguidas" : "qualquer", folgaOutraSemana: r.outrasSemanas, diasFolga: "seg-sex", intercalar: true, rodizio: r.rodizio === "fixo" ? "fixo" : "semanal" },
+        funcs: nomes.map(n => ({ nome: n, sexo: "F", ativo: true, turno: r.turnos[n] === "A" || r.turnos[n] === "B" ? r.turnos[n] : "" })),
+        feriadoFn, docs: { [ant.pp]: { dias: dAnt }, [periodo]: { travados: travados || {} } } };
+}
 function escfCfg() { return ESCF_CFG_ATUAL74; }
 function escfDoc(pp) { return (ESCF_CFG_ATUAL74.docs || {})[pp] || null; }
 function escfAtivas(c) { return c.funcs; }
@@ -1892,6 +1919,8 @@ function gerarEscalaFiniCompleta(periodo,opts={}){
       }
       { const at=noMes.filter(d=>!fora(f,d)).length+(ini<1?dias.filter(d=>d<1).length:0); if(at<7) alvo=Math.min(alvo,escfAlvoSemana(c,at));
       }
+      // V107: dia de loja fechada (25/12, 01/01) conta como uma das folgas da semana — a pessoa trabalha os outros 5 dias
+      alvo=Math.max(0,alvo-(noMes.filter(d=>fechado(d)).length+dias.filter(d=>d<1&&(docAnt?.dias?.[f.nome]?.[String(ant.nd+d).padStart(2,'0')]||'')==='X').length));
       falta[f.nome]=Math.max(0,alvo-noMes.filter(d=>folga[f.nome].has(d)).length);
     });
     for(let r=0; funcs.some(f=>falta[f.nome]>0) && r<7; r++){
@@ -1921,7 +1950,8 @@ function gerarEscalaFiniCompleta(periodo,opts={}){
   const vAntD=(f,d)=>docAnt?.dias?.[f.nome]?.[String(ant.nd+d).padStart(2,'0')]||'';
   const semAlvo={}; funcs.forEach(f=>{ semAlvo[f.nome]=semanas.map(ini=>{ const ds=Array.from({length:7},(_,k)=>ini+k), antes=ds.filter(d=>d<1), conhecidoAnt=antes.length&&antes.every(d=>vAntD(f,d));
     const fAnt=antes.filter(d=>vAntD(f,d)==='F').length, ativa=ds.filter(d=>d>=1&&!fora(f,d)).length+(conhecidoAnt?antes.length:0);
-    return {ini,ds:ds.filter(d=>d>=1&&d<=NE),fAnt,alvo:escfAlvoSemana(c,ativa)}; }); });
+    const fech=ds.filter(d=>d>=1&&d<=NE&&fechado(d)).length+antes.filter(d=>vAntD(f,d)==='X').length; // V107: loja fechada conta como folga
+    return {ini,ds:ds.filter(d=>d>=1&&d<=NE),fAnt,alvo:Math.max(0,escfAlvoSemana(c,ativa)-fech)}; }); });
   const movel=(f,d)=>(diaUtilFolga(d)||(d>=1&&d<=NE&&dow(d)===0&&!fechado(d)&&limite(f)<99))&&!travado(f,d)&&!fora(f,d);
   const domHist={}; funcs.forEach(f=>{ const s0=escfDomingosSeguidos(periodo,f.nome); domHist[f.nome]=s0===null?0:s0; });
   const custo=()=>{
@@ -1932,8 +1962,8 @@ function gerarEscalaFiniCompleta(periodo,opts={}){
       semAlvo[f.nome].forEach(w=>{ const nS=w.fAnt+w.ds.filter(d=>folga[f.nome].has(d)).length; t+=50*Math.abs(nS-w.alvo); });
       // domingo: no máximo "limite" domingos seguidos trabalhados (3x1); folga de domingo emenda com a segunda quando a regra pede
       if(limite(f)<99){ let r=domHist[f.nome]; for(let d=1; d<=Math.min(NE,ult[f.nome]); d++){ if(dow(d)!==0||fechado(d)) continue; r=folga[f.nome].has(d)?0:r+1; if(r>limite(f)) t+=100*(r-limite(f)); } }
-      if(R.folgaSemanaDomingo==='seguidas') [...folga[f.nome]].forEach(d=>{ if(dow(d)===0&&d+1<=NE&&diaUtilFolga(d+1)&&!folga[f.nome].has(d+1)) t+=3; });
-      if(R.folgaOutraSemana==='separadas') [...folga[f.nome]].forEach(d=>{ if(folga[f.nome].has(d+1)&&dow(d)!==0) t+=2; });
+      if(R.folgaSemanaDomingo==='seguidas') [...folga[f.nome]].forEach(d=>{ if(dow(d)===0&&d+1<=NE&&diaUtilFolga(d+1)&&!folga[f.nome].has(d+1)) t+=20; /* V107: regra do Marcelo, pesa mais que a separação */ });
+      if(R.folgaOutraSemana==='separadas') [...folga[f.nome]].forEach(d=>{ if(folga[f.nome].has(d+1)&&dow(d)!==0) t+=8; });
       if(R.folgaOutraSemana==='seguidas') [...folga[f.nome]].forEach(d=>{ if(dow(d)!==0&&!folga[f.nome].has(d+1)&&!folga[f.nome].has(d-1)) t+=1; });
     });
     return t;
@@ -2075,8 +2105,8 @@ function avisosEscala74(letras, nomes, ano, mes, aPartirDe) {
     nomes.forEach(n => {
         for (let ini = 1; ini <= nd; ini++) {
             const dt = new Date(ano, mes, ini); if (dt.getDay() !== ESCF_INICIO_SEMANA || ini + 6 > nd || iso(ini) < aPartirDe) continue;
-            const semana = Array.from({ length: 7 }, (_, k) => ini + k), f = semana.filter(d => v(n, d) === "F").length;
-            if (f !== 2) out.push({ nome: n, dia: ini, txt: `${n}: ${f} folga(s) na semana de ${pad(ini)}/${pad(mes + 1)} (o certo são 2)` });
+            const semana = Array.from({ length: 7 }, (_, k) => ini + k), f = semana.filter(d => v(n, d) === "F").length, alvo = Math.max(0, 2 - semana.filter(d => v(n, d) === "X").length);
+            if (f < alvo || f > 2) out.push({ nome: n, dia: ini, txt: `${n}: ${f} folga(s) na semana de ${pad(ini)}/${pad(mes + 1)} (o certo são ${alvo})` });
         }
         let dom = 0, seg = 0;
         for (let d = 1; d <= nd; d++) {
@@ -2143,9 +2173,10 @@ function conferirEscala76(letras, nomes, isoIni, isoFim) {
         const dias7 = Array.from({ length: 7 }, (_, k) => somarDias76(seg, k));
         if (dias7.some(d => !letras[d])) continue;
         const regra = seg < INICIO_5X2 ? "6x1" : "5x2", alvo = regra === "6x1" ? 1 : 2;
-        const pessoas = nomes.map(n => { const folgas = dias7.filter(d => letras[d][n] === "F").length, comp = dias7.filter(d => letras[d][n] === "C").length; return { nome: n, folgas, comp, ok: folgas === alvo }; });
+        // V107: dia de loja fechada conta como uma das folgas da semana
+        const pessoas = nomes.map(n => { const folgas = dias7.filter(d => letras[d][n] === "F").length, comp = dias7.filter(d => letras[d][n] === "C").length, fech = dias7.filter(d => letras[d][n] === "X").length, alvoP = Math.max(0, alvo - fech); return { nome: n, folgas, comp, fech, alvoP, ok: folgas >= alvoP && folgas <= alvo }; }); // com loja fechada vale 1 ou 2
         const sem = { seg, fim: dias7[6], regra, alvo, pessoas, avisos: [] };
-        pessoas.filter(p => !p.ok).forEach(p => sem.avisos.push(`${p.nome}: ${p.folgas} folga${p.folgas === 1 ? "" : "s"} na semana (${regra}: ${alvo})${p.comp ? ` + ${p.comp} de feriado` : ""}`));
+        pessoas.filter(p => !p.ok).forEach(p => sem.avisos.push(`${p.nome}: ${p.folgas} folga${p.folgas === 1 ? "" : "s"} na semana — o certo é ${p.fech ? `${p.alvoP} ou ${alvo} (a loja fechada já vale 1)` : alvo}${p.comp ? ` + ${p.comp} de feriado` : ""}`));
         semanas.push(sem);
     }
     const ini = somarDias76(isoIni, -14);
@@ -2168,7 +2199,7 @@ function conferirEscala76(letras, nomes, isoIni, isoFim) {
 const CHAVE_ADMIN_APARELHO78 = "fini_admin_aparelho";
 function adminAparelho78() { try { return localStorage.getItem(CHAVE_ADMIN_APARELHO78) === "1"; } catch (e) { return false; } }
 function marcarAdminAparelho78(sim) { try { if (sim) localStorage.setItem(CHAVE_ADMIN_APARELHO78, "1"); else localStorage.removeItem(CHAVE_ADMIN_APARELHO78); } catch (e) { } }
-function PainelConferencia76({ ano, mes, nomes, especialFn, diasAtual, onSugerir, onSair }) {
+function PainelConferencia76({ ano, mes, nomes, especialFn, diasAtual, onSugerir, onRegras, onSair }) {
     const [aberto, setAberto] = useState(false);
     const ant = mes === 0 ? [ano - 1, 11] : [ano, mes - 1], prox = mes === 11 ? [ano + 1, 0] : [ano, mes + 1];
     const docAnt = useFireDoc("fini_escala", keyMes(ant[0], ant[1]), { dias: {} }, { vivo: true });
@@ -2190,15 +2221,32 @@ function PainelConferencia76({ ano, mes, nomes, especialFn, diasAtual, onSugerir
                 h25("span", { className: "esc76-seta" }, aberto ? "▴" : "▾")),
             alterados82.length > 0 && h25("span", { className: "esc82-aviso", title: "Dias em vermelho no calendário: passe o mouse para ver quem mudou e o quê" }, `✎ ${alterados82.length} dia${alterados82.length > 1 ? "s" : ""} alterado${alterados82.length > 1 ? "s" : ""} pela loja (${alterados82.map(Number).join(", ")})`),
             `${keyMes(ano, mes)}-31` >= INICIO_5X2 && h25("button", { className: "btn ghost sm", onClick: onSugerir }, "✨ Ver sugestão 5x2"),
+            onRegras && h25("button", { className: "btn ghost sm", onClick: onRegras, title: "Como a sugestão escolhe folgas e turnos" }, "⚙ Regras da sugestão"),
             h25("button", { className: "btn ghost sm", onClick: onSair, title: "Esconder a conferência neste aparelho (para usar na loja)" }, "Sair do admin")),
         aberto && h25(React.Fragment, null,
-            h25("div", { className: "pmini" }, `Atualiza sozinha a cada mudança. Cada semana (${NOME_SEMANA81}) segue a regra do 1º dia da semana: até 12/12 é 6x1 (1 folga; +F = folga de feriado, conta à parte), a partir de 13/12 é 5x2 (2 folgas). Também confere 7 dias seguidos, 3º domingo seguido e quem fecha e abre no dia seguinte.`),
+            h25("div", { className: "pmini" }, `O que é: o sistema confere sozinho, a cada mudança, se a escala está dentro da lei. Cada linha é uma semana (${NOME_SEMANA81}) e cada coluna mostra quantas folgas a pessoa tem nela: ✓ = certo (2 folgas; na semana com a loja fechada, 1 já basta), ⚠ = mexer. Embaixo de cada semana aparecem os avisos: 7 dias seguidos sem folga, 3º domingo seguido trabalhado (o certo é 2 trabalhados e 1 de folga) e quem fecha num dia e abre no outro. A conferência junta o fim do mês anterior e o começo do próximo.`),
             h25("div", { className: "table-wrap" }, h25("table", { className: "tabela62 esc74-tabela esc76-tabela" },
                 h25("thead", null, h25("tr", null, h25("th", null, "Semana"), nomes.map(n => h25("th", { key: n }, n)))),
                 h25("tbody", null, semanas.map(sem => h25(React.Fragment, { key: sem.seg }, h25("tr", { className: sem.avisos.length ? "dif" : "" },
                     h25("td", null, h25("b", null, `${ddmm(sem.seg)}–${ddmm(sem.fim)}`), h25("div", { className: "pmini" }, `${sem.regra} · ${sem.alvo} folga${sem.alvo > 1 ? "s" : ""}`)),
                     sem.pessoas.map(p => h25("td", { key: p.nome, className: p.ok ? "esc76-ok" : "esc76-ruim" }, `${p.ok ? "✓" : "⚠"} ${p.folgas}${p.comp ? ` +${p.comp}F` : ""}`))),
                     h25("tr", { className: `esc76-av${sem.avisos.length ? " dif" : ""}` }, h25("td", { colSpan: nomes.length + 1 }, sem.avisos.length ? h25("ul", { className: "esc76-lista" }, sem.avisos.map((a, k) => h25("li", { key: k }, a))) : h25("span", { className: "pmini" }, "Tudo certo"))))))))));
+}
+// V107: regras que a sugestão 5x2 segue (o que o Marcelo decide; o resto é lei e não muda: 2 folgas por semana, domingo 2x1, até 6 dias seguidos, nunca fecha e abre no dia seguinte)
+function RegrasEscala107({ regras, nomes, onSalvar, onFechar }) {
+    const [r, setR] = useState(() => regrasEscala107(regras)), set = (k, v) => setR(x => ({ ...x, [k]: v }));
+    const opcao = (k, v, rotulo, dica) => h25("label", { className: `regra107${r[k] === v ? " on" : ""}` }, h25("input", { type: "radio", name: `regra107-${k}`, checked: r[k] === v, onChange: () => set(k, v) }), h25("span", null, h25("b", null, rotulo), dica && h25("small", null, dica)));
+    return h25("div", { className: "ov", onClick: e => { if (e.target === e.currentTarget) onFechar(); } }, h25("div", { className: "mbox regras107", role: "dialog", "aria-label": "Regras da sugestão da escala" },
+        h25("h2", null, "⚙ Regras da sugestão 5x2"),
+        h25("p", { className: "clean-note" }, "A sugestão sempre cumpre a lei: 2 folgas por semana (domingo a sábado), domingo 2 trabalhados × 1 de folga, no máximo 6 dias seguidos e quem fecha não abre no dia seguinte. Dia de loja fechada (25/12, 01/01) conta como uma das folgas daquela semana. Ela começa olhando o fim do mês anterior."),
+        h25("div", { className: "regras107-grupo" }, h25("div", { className: "regras107-tit" }, "Semana em que a pessoa folga no domingo"),
+            h25("label", { className: `regra107${r.domingoSegunda ? " on" : ""}` }, h25("input", { type: "checkbox", checked: !!r.domingoSegunda, onChange: e => set("domingoSegunda", e.target.checked) }), h25("span", null, h25("b", null, "Folga domingo e segunda (seguidas)"), h25("small", null, "A 2ª folga daquela semana é a segunda-feira.")))),
+        h25("div", { className: "regras107-grupo" }, h25("div", { className: "regras107-tit" }, "Nas outras semanas, as 2 folgas ficam"),
+            opcao("outrasSemanas", "separadas", "Intercaladas", "Ex.: terça e quinta"), opcao("outrasSemanas", "seguidas", "Seguidas", "Ex.: terça e quarta"), opcao("outrasSemanas", "qualquer", "Tanto faz", "O que cobrir melhor a loja")),
+        h25("div", { className: "regras107-grupo" }, h25("div", { className: "regras107-tit" }, "Turnos"),
+            opcao("rodizio", "semanal", "Rodízio", "Cada semana a pessoa abre ou fecha; troca na semana seguinte"), opcao("rodizio", "fixo", "Turno fixo por pessoa", "Quem fecha fica sempre no fechamento"),
+            r.rodizio === "fixo" && h25("div", { className: "regras107-turnos" }, nomes.map(n => h25("label", { key: n }, h25("span", null, n), h25("select", { className: "inp", value: r.turnos[n] || "", onChange: e => setR(x => ({ ...x, turnos: { ...x.turnos, [n]: e.target.value } })) }, h25("option", { value: "" }, "Revezando"), h25("option", { value: "A" }, "Sempre abertura"), h25("option", { value: "B" }, "Sempre fechamento")))))),
+        h25("div", { className: "ma" }, h25("button", { className: "btn ghost", onClick: onFechar }, "Cancelar"), h25("button", { className: "btn primary", onClick: () => onSalvar(r) }, "Salvar regras"))));
 }
 function EntrarAdmin78({ onEntrar, onFechar }) {
     const [senha, setSenha] = useState(""), [erro, setErro] = useState("");
@@ -2224,6 +2272,12 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
     const [mes, setMes] = useState(hjD.getMonth());
     const [showM, setShowM] = useState(false);
     const doc = useFireDoc("fini_escala", keyMes(ano, mes), { dias: {}, anotacoes: "", feriados: {} }, { vivo: true });
+    const regras107 = useFireDoc("fini_config", "escala_regras", { ...REGRAS_ESCALA_PADRAO107 });
+    // V107: 1ª e última semana mostram os dias do mês vizinho (só para ver; tocar abre aquele mês)
+    const vizAnt107 = mes === 0 ? [ano - 1, 11] : [ano, mes - 1], vizProx107 = mes === 11 ? [ano + 1, 0] : [ano, mes + 1];
+    const docAnt107 = useFireDoc("fini_escala", keyMes(vizAnt107[0], vizAnt107[1]), { dias: {}, feriados: {} }, { vivo: true });
+    const docProx107 = useFireDoc("fini_escala", keyMes(vizProx107[0], vizProx107[1]), { dias: {}, feriados: {} }, { vivo: true });
+    const [verRegras107, setVerRegras107] = useState(false);
     const pontoHistorico = useFireDoc("fini_folha_ponto", keyMes(ano, mes), { funcionarias: {} }, { vivo: true });
     const mesChave = keyMes(ano, mes);
     const compensacao = useCompensacoesFeriado(mesChave, doc, pontoHistorico);
@@ -2348,7 +2402,7 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
                 const diasAtuais = {}; for (let i = 1; i <= diMes(ano, mes); i++) { const dd = pad(i), dt = new Date(ano, mes, i), iso = isoDia(ano, mes, i); diasAtuais[dd] = getEscala(dd, dt, iso); }
                 const letrasAtual = letrasEscala74(diasAtuais, nomes, ano, mes, especialFn), periodo = `${ano}-${pad(mes + 1)}`, ant = escfMesAnterior(periodo);
                 const travados = {}; nomes.forEach(n => { travados[n] = {}; Object.entries(letrasAtual[n] || {}).forEach(([dd, v]) => { if (isoDia(ano, mes, Number(dd)) < aPartirDe && v) travados[n][dd] = v; }); });
-                ESCF_CFG_ATUAL74 = { minSemana: 2, minSabado: 3, minDomingo: 2, fechados: "25/12, 01/01", regras: { regime: "5x2", domMulher: "2x1", domHomemCada: 3, folgaSemanaDomingo: "seguidas", folgaOutraSemana: "qualquer", diasFolga: "seg-sex", intercalar: true, rodizio: "semanal" }, funcs: nomes.map(n => ({ nome: n, sexo: "F", ativo: true })), feriadoFn: iso => !!ehFeriado(iso), docs: { [ant.pp]: { dias: letrasEscala74(diasAnt, nomes, anoAnt, mesAnt, especialFn) }, [periodo]: { travados } } };
+                ESCF_CFG_ATUAL74 = cfgEscala107({ nomes, feriadoFn: iso => !!ehFeriado(iso), periodo, ant, dAnt: letrasEscala74(diasAnt, nomes, anoAnt, mesAnt, especialFn), travados, regras: regras107.data });
                 const letrasSug = gerarEscalaFiniCompleta(periodo).mes;
                 const sugerida = aplicarCompensacao75(diasDeLetras74(letrasSug, nomes, ano, mes, diasAtuais, especialFn, aPartirDe), ano, mes);
                 setPrevia74({ atual: diasAtuais, sugerida, aPartirDe, avisosAtual: avisosEscala74(letrasEscala74(diasAtuais, nomes, ano, mes, especialFn, true), nomes, ano, mes, aPartirDe), avisosSugerida: avisosEscala74(letrasEscala74(sugerida, nomes, ano, mes, especialFn, true), nomes, ano, mes, aPartirDe) });
@@ -2447,12 +2501,24 @@ function Escala({ funcEsc, onSaveFuncEsc }) {
                 React.createElement("b", { className: totalAlertas ? "hl" : "" }, totalAlertas))),
         pendente82 && React.createElement(QuemAlterou82, { nomes: funcs.filter(f => f && f.nome).map(f => f.nome), onEscolher: nome => { setQuem82(nome); const p = pendente82; setPendente82(null); gravarDia82(p.dd, p.next, nome); }, onCancelar: () => setPendente82(null) }),
         pedirSenha78 && !admin78 && React.createElement(EntrarAdmin78, { onEntrar: () => { setAdmin78(true); setPedirSenha78(false); }, onFechar: () => setPedirSenha78(false) }),
-        admin78 && React.createElement(PainelConferencia76, { ano, mes, nomes: funcs.filter(f => f && f.nome).map(f => f.nome), especialFn: (date, iso) => especial(date, iso), diasAtual: dias, onSugerir: sugerirEscalaMes, onSair: () => { marcarAdminAparelho78(false); setAdmin78(false); } }),
+        admin78 && React.createElement(PainelConferencia76, { ano, mes, nomes: funcs.filter(f => f && f.nome).map(f => f.nome), especialFn: (date, iso) => especial(date, iso), diasAtual: dias, onSugerir: sugerirEscalaMes, onRegras: () => setVerRegras107(true), onSair: () => { marcarAdminAparelho78(false); setAdmin78(false); } }),
+        verRegras107 && React.createElement(RegrasEscala107, { regras: regras107.data, nomes: funcs.filter(f => f && f.nome).map(f => f.nome), onFechar: () => setVerRegras107(false), onSalvar: async r => { const ok = await regras107.updateAndSave({ ...r, atualizadoEm: new Date().toISOString() }); if (ok !== false) { registrarAuditoria("fini_config", "escala_regras", r, "ADMIN", "REGRAS_SUGESTAO_ESCALA").catch(() => { }); setVerRegras107(false); } } }),
         React.createElement("div", { className: "egrid" },
             WD.map((w, i) => React.createElement("div", { className: "ewd" + (i === 0 ? " dom" : i === 6 ? " sab" : ""), key: w }, w)),
             cells.map((c, idx) => {
-                if (!c.dentro)
-                    return React.createElement("div", { className: "ecell out", key: idx });
+                if (!c.dentro) {
+                    const antes = c.date < new Date(ano, mes, 1), dv = antes ? docAnt107 : docProx107, y = c.date.getFullYear(), m = c.date.getMonth();
+                    const espV = c.date.getDay() === 0 || !!feriadosNacionais25(y)[c.iso] || !!((dv.data.feriados || {})[c.iso]);
+                    const escV = normalizarEscalaDia((dv.data.dias || {})[pad(c.date.getDate())], espV, funcs), nomesV = escV.slots.filter(sl => sl.nome);
+                    const fechadoV = ["12-25", "01-01"].includes(c.iso.slice(5));
+                    return React.createElement("button", { className: "ecell viz107", key: idx, onClick: () => { setAno(y); setMes(m); }, title: `Dia de ${MESES[m]} — toque para abrir ${MESES[m]}` },
+                        React.createElement("div", { className: "dnum" }, React.createElement("span", null, c.date.getDate(), React.createElement("small", { className: "viz107-mes" }, MESES[m].slice(0, 3).toLowerCase()), React.createElement("small", { className: "ewd94" }, WD[c.date.getDay()]))),
+                        React.createElement("div", { className: "viz107-rows" },
+                            fechadoV ? React.createElement("span", { className: "viz107-fech" }, "Loja fechada")
+                                : [escV.folga && React.createElement("span", { key: "f", className: "viz107-folga" }, `Folga: ${escV.folga}`),
+                                    ...nomesV.map((sl, k) => React.createElement("span", { key: k }, `${sl.hora} ${sl.nome}`)),
+                                    !escV.folga && !nomesV.length && React.createElement("span", { key: "v", className: "viz107-vazio" }, "sem escala")]));
+                }
                 const dd = pad(c.date.getDate());
                 const isFer = ehFeriado(c.iso);
                 const esc = getEscala(dd, c.date, c.iso);
@@ -3348,7 +3414,7 @@ function FolhaPonto({ funcEsc, onSaveFuncEsc }) {
                     React.createElement("option", null, "Compensado/Pago")))),
         React.createElement("section", { className: "print-area point-print" },
             React.createElement("div", { className: "print-title" }, `Folha de Ponto \u00B7 ${funcAtual.nome}`),
-            React.createElement("div", { className: "print-subtitle" }, `FINI Petr\u00F3polis \u00B7 ${MESES[mes]} ${ano} \u00B7 6x1 \u00B7 7h20 + 1h de almo\u00E7o`),
+            React.createElement("div", { className: "print-subtitle" }, `FINI Petr\u00F3polis \u00B7 ${MESES[mes]} ${ano} \u00B7 ${keyMes(ano, mes) > "2026-12" ? "5x2 \u00B7 8h24" : keyMes(ano, mes) === "2026-12" ? "6x1 at\u00E9 12/12, 5x2 (8h24) desde 13/12" : "6x1 \u00B7 7h20"} + 1h de almo\u00E7o`),
             React.createElement("table", null,
                 React.createElement("thead", null,
                     React.createElement("tr", null, ["Data", "Situa\u00E7\u00E3o", "Entrada", "Almo\u00E7o", "Retorno", "Sa\u00EDda", "Trab.", "Banco", "Observa\u00E7\u00E3o"].map(t => React.createElement("th", { key: t }, t)))),
